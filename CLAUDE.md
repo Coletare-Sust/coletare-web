@@ -9,10 +9,10 @@ Coletapp is solid-waste collection management for municipalities. Three reposito
 | Repo | Role | Stack | Default / working branch |
 | --- | --- | --- | --- |
 | `coletapp-backend` | REST + WebSocket API | Java 25, Spring Boot 4, MongoDB | **`main`** is the default; `development` is the integration branch. |
-| `coletare-web` (this one) | City-admin panel | Next.js 14, React 18, TypeScript | **`refactor/migrate-backend`** is where work happens and will become the default. Do **not** base work on `main`, `master` or `development` here. |
-| `coletare-mobile` | Citizen + collection-vehicle app | Expo 53 / React Native 0.79 | **`refactor/migrate-backend`** likewise. |
+| `coletare-web` (this one) | City-admin panel | Next.js 14, React 18, TypeScript | **`main`** is the default and where work happens. Branch new work from it. |
+| `coletare-mobile` | Citizen + collection-vehicle app | Expo 53 / React Native 0.79 | **`main`** likewise. |
 
-- `refactor/migrate-backend` is the migration of this app from Firebase (Auth, Realtime DB, Storage, direct logic in the client) to the `coletapp-backend` REST API. Branch feature/fix work from it and merge back into it. Local `origin/HEAD` still points to `master`; ignore that.
+- The migration of this app from Firebase (Auth, Realtime DB, Storage, direct logic in the client) to the `coletapp-backend` REST API is merged into `main`, which is now the default branch. Branch feature/fix work from `main` and merge back into it.
 - Git preferences: atomic commits, conventional-commit style (`feat(...)`, `fix(security): ...`, `docs: ...`), one topic per branch, **do not add a Co-Authored-By trailer**, do not push or open PRs unless asked.
 - The working tree may contain uncommitted changes that are not yours. Never revert them; stage only the files you changed.
 
