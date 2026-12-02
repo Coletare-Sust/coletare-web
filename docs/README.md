@@ -15,7 +15,7 @@ Painel web da prefeitura do Coletapp (Next.js 14). Orientações para agentes de
 | Repositório | Papel | Branch de trabalho |
 | --- | --- | --- |
 | `coletapp-backend` | API REST + WebSocket (Spring Boot 4, MongoDB) | `main` é a padrão; integração em `development` |
-| `coletare-web` (este) | Painel da prefeitura | **`refactor/migrate-backend`** (futura padrão) |
-| `coletare-mobile` | App do cidadão e do veículo | **`refactor/migrate-backend`** |
+| `coletare-web` (este) | Painel da prefeitura | **`main`** |
+| `coletare-mobile` | App do cidadão e do veículo | **`main`** |
 
 A documentação do backend (`coletapp-backend/docs`) é a referência para endpoints, permissões e WebSocket.
