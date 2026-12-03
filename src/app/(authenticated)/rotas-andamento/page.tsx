@@ -11,6 +11,7 @@ import {
 import { useEffect, useState, useMemo, useRef } from "react";
 import { ChevronRight, Truck } from "lucide-react";
 import Title from "@/components/atoms/Title/title";
+import AnimatedPosition from "@/components/molecules/AnimatedPosition/animatedPosition";
 
 import { Client, ReconnectionTimeMode } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
@@ -580,18 +581,6 @@ const RotasAndamento = () => {
                           />
                         )}
 
-                        {truck.routePath.length > 1 && (
-                          <Polyline
-                            path={truck.routePath}
-                            options={{
-                              strokeColor: "#004A55",
-                              strokeOpacity: 0.95,
-                              strokeWeight: 6,
-                              zIndex: 2
-                            }}
-                          />
-                        )}
-
                         {currentRoute &&
                           currentRoute.waypoints?.map(
                             (wp: any, idx: number) => (
@@ -610,58 +599,80 @@ const RotasAndamento = () => {
                             )
                           )}
 
-                        <OverlayViewF
-                          position={{ lat: truck.lat, lng: truck.lng }}
-                          mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
-                          getPixelPositionOffset={(width, height) => ({
-                            x: -(width / 2),
-                            y: -(height / 2)
-                          })}
-                        >
-                          <button
-                            type="button"
-                            aria-label={`Acompanhar ${truck.vehicleName}`}
-                            onMouseEnter={() => setHoveredTruck(truck)}
-                            onMouseLeave={() => setHoveredTruck(null)}
-                            onClick={() => focusTruck(truck)}
-                            className="flex h-[54px] w-[54px] cursor-pointer items-center justify-center bg-transparent p-0"
-                          >
-                            <img
-                              src="/truck-3d-top.png"
-                              alt=""
-                              className="h-[54px] w-[54px] select-none object-contain drop-shadow-[0_4px_4px_rgba(15,23,42,0.35)] transition-transform duration-700 ease-out"
-                              style={{
-                                transform: `rotate(${truck.heading}deg)`
-                              }}
-                            />
-                          </button>
-                        </OverlayViewF>
+                        <AnimatedPosition lat={truck.lat} lng={truck.lng}>
+                          {(position) => (
+                            <>
+                              {truck.routePath.length > 1 && (
+                                <Polyline
+                                  // O último ponto acompanha o caminhão para o traço não passar na frente dele.
+                                  path={[
+                                    ...truck.routePath.slice(0, -1),
+                                    position
+                                  ]}
+                                  options={{
+                                    strokeColor: "#004A55",
+                                    strokeOpacity: 0.95,
+                                    strokeWeight: 6,
+                                    zIndex: 2
+                                  }}
+                                />
+                              )}
 
-                        {hoveredTruck?.id === truck.id && (
-                          <OverlayViewF
-                            position={{ lat: truck.lat, lng: truck.lng }}
-                            mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
-                            getPixelPositionOffset={(width, height) => ({
-                              x: -(width / 2),
-                              y: -height - 20
-                            })}
-                          >
-                            <div className="pointer-events-none flex flex-col items-center">
-                              <div className="relative rounded-lg bg-greenBlue-1000 px-4 py-3 shadow-xl">
-                                <div className="flex flex-col items-center gap-1">
-                                  <span className="whitespace-nowrap text-xs font-bold text-white-900">
-                                    {truck.vehicleName}
-                                  </span>
-                                  <span className="whitespace-nowrap text-[10px] font-medium text-greenAqua-200">
-                                    {truck.carPlate}
-                                  </span>
-                                </div>
+                              <OverlayViewF
+                                position={position}
+                                mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
+                                getPixelPositionOffset={(width, height) => ({
+                                  x: -(width / 2),
+                                  y: -(height / 2)
+                                })}
+                              >
+                                <button
+                                  type="button"
+                                  aria-label={`Acompanhar ${truck.vehicleName}`}
+                                  onMouseEnter={() => setHoveredTruck(truck)}
+                                  onMouseLeave={() => setHoveredTruck(null)}
+                                  onClick={() => focusTruck(truck)}
+                                  className="flex h-[54px] w-[54px] cursor-pointer items-center justify-center bg-transparent p-0"
+                                >
+                                  <img
+                                    src="/truck-3d-top.png"
+                                    alt=""
+                                    className="h-[54px] w-[54px] select-none object-contain drop-shadow-[0_4px_4px_rgba(15,23,42,0.35)] transition-transform duration-700 ease-out"
+                                    style={{
+                                      transform: `rotate(${truck.heading}deg)`
+                                    }}
+                                  />
+                                </button>
+                              </OverlayViewF>
 
-                                <div className="absolute -bottom-1 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-greenBlue-1000"></div>
-                              </div>
-                            </div>
-                          </OverlayViewF>
-                        )}
+                              {hoveredTruck?.id === truck.id && (
+                                <OverlayViewF
+                                  position={position}
+                                  mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
+                                  getPixelPositionOffset={(width, height) => ({
+                                    x: -(width / 2),
+                                    y: -height - 20
+                                  })}
+                                >
+                                  <div className="pointer-events-none flex flex-col items-center">
+                                    <div className="relative rounded-lg bg-greenBlue-1000 px-4 py-3 shadow-xl">
+                                      <div className="flex flex-col items-center gap-1">
+                                        <span className="whitespace-nowrap text-xs font-bold text-white-900">
+                                          {truck.vehicleName}
+                                        </span>
+                                        <span className="whitespace-nowrap text-[10px] font-medium text-greenAqua-200">
+                                          {truck.carPlate}
+                                        </span>
+                                      </div>
+
+                                      <div className="absolute -bottom-1 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-greenBlue-1000"></div>
+                                    </div>
+                                  </div>
+                                </OverlayViewF>
+                              )}
+                            </>
+                          )}
+                        </AnimatedPosition>
                       </div>
                     );
                   })()}
