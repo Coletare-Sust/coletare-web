@@ -48,7 +48,7 @@ URL da API (`config/api.ts`): `NEXT_PUBLIC_API_URL`; sem ela, `http://localhost:
 ## Tempo real (`rotas-andamento`)
 1. Conecta em `${apiUrl}/ws` com `@stomp/stompjs` e `SockJS` (nova instância a cada reconexão, `reconnectDelay` 3 s).
 2. Assina `/topic/locations/{cityId}` (o backend só permite a cidade do usuário).
-3. Cada mensagem (`LiveLocationPayload`: `collectId, vehicleId, vehicleName, carPlate, routeId, latitude, longitude, routePath[], hasEnded, timestamp`) atualiza o marcador/trajeto do veículo; `hasEnded=true` remove o veículo e mostra um toast.
+3. Cada mensagem (`LiveLocationPayload`: `collectId, vehicleId, vehicleName, carPlate, routeId, latitude, longitude, routePath[], points[], hasEnded, timestamp, recordedAt`) traz em `points[]` os pontos novos do lote enviado pelo app (ou só `latitude`/`longitude`, no backend antigo). Os pontos entram numa fila de reprodução e o marcador os percorre no ritmo em que foram medidos, 5 s atrás do tempo real (`utils/livePlayback.ts`, `hooks/usePlaybackFrame.ts`): com a rede do celular irregular, o caminhão anda contínuo em vez de parar e saltar. A diferença entre o relógio do celular e o do navegador é estimada pela menor diferença entre chegada e horário do ponto nas últimas mensagens. O trajeto anterior vem do `routePath[]` completo (backend antigo) ou de `GET /collect/{id}/track`, quando o backend manda só os pontos novos. Sem mensagem há 30 s, a lista mostra "Sem sinal há X s". `hasEnded=true` remove o veículo e mostra um toast.
 
 ## Rotas de servidor (`src/app/api`)
 - `POST /api/email`: envia e-mail via nodemailer; exige papel ADMIN/PLATFORM_ADMIN validado no backend (`serverSession.requireRole`).
