@@ -6,7 +6,7 @@ Ordem de deploy do ecossistema: **backend -> web -> mobile**. Suba o web só dep
 
 ## Branch
 
-Trabalho e releases saem de `refactor/migrate-backend` (futura padrão; hoje o GitHub ainda tem `master` como padrão). Antes de publicar: `git status` limpo, branch atualizada com `origin`, `yarn lint` e `yarn build` passando.
+Trabalho e releases saem de `main` (branch padrão). Antes de publicar: `git status` limpo, branch atualizada com `origin`, `yarn lint` e `yarn build` passando.
 
 ## Variáveis
 

@@ -1,6 +1,6 @@
 # Coletapp Web
 
-> **Documentação técnica e branches:** veja [`docs/README.md`](docs/README.md) e o [`CLAUDE.md`](CLAUDE.md). A branch de trabalho deste repositório é **`refactor/migrate-backend`** (futura padrão); o backend (`coletapp-backend`) usa `main`.
+> **Documentação técnica e branches:** veja [`docs/README.md`](docs/README.md) e o [`CLAUDE.md`](CLAUDE.md). A branch padrão e de trabalho deste repositório é **`main`**, assim como no backend (`coletapp-backend`).
 
 
 Este é o **README da versão Web do Coletapp**, uma plataforma de utilidade pública para coleta e registro de informações em campo, desenvolvida com **React (Next.js)**.

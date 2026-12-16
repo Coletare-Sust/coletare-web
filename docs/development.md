@@ -37,7 +37,7 @@ yarn dev            # http://localhost:3000
 - O README original cita deploy automático pela Vercel a partir da branch de produção e um ambiente de testes no Cloud Run. Confirme qual está ativo antes de mexer na configuração.
 
 ## Fluxo de Git
-- A branch de trabalho é **`refactor/migrate-backend`** (será a padrão). Crie branches de feature/fix a partir dela e faça merge de volta nela; não use `main`/`master`/`development` como base.
+- A branch padrão e de trabalho é **`main`**. Crie branches de feature/fix a partir dela e faça merge de volta nela; não use `development` como base.
 - Um assunto por branch, commits atômicos em *conventional commits* (`feat(...)`, `fix(security): ...`, `chore: ...`). Sem trailer de co-autor. Sem push/PR sem pedir.
 - O backend usa `main` (padrão) e `development` (integração). Mudanças que dependem de endpoints novos precisam do backend primeiro.
 
