@@ -1,17 +1,10 @@
 import { test, expect } from '../fixtures';
+import { ensureLoggedIn } from '../helpers/session';
 
 test.describe('Edit Colaborador', () => {
   test.beforeEach(async ({ page }) => {
     // 🔐 LOGIN REAL (fluxo de usuário)
-    await page.goto('http://localhost:3000');
-
-    await page.getByPlaceholder('Insira seu email')
-      .fill(process.env.E2E_EMAIL!);
-
-    await page.getByPlaceholder('Insira sua senha')
-      .fill(process.env.E2E_PASSWORD!);
-
-    await page.getByRole('button', { name: /Entrar/i }).click();
+    await ensureLoggedIn(page);
 
     // ✅ Espera efeito do login
     await page.waitForURL('**/dashboard', { timeout: 15000 });
@@ -44,9 +37,10 @@ test.describe('Edit Colaborador', () => {
     expect(currentCpf).toBeTruthy();
 
     // Make actual edits to the collaborator data
-    const editedName = currentName.includes('Editado') 
-      ? currentName.replace('Editado', 'Editado Novamente') 
-      : currentName + ' - Editado';
+    // Idempotent: always "<base name> - Editado". The old logic appended "Novamente" on every
+    // run (the shared record ended up with a huge name that the form eventually rejected).
+    const baseName = currentName.replace(/\s*-\s*Editado.*$/, '').trim();
+    const editedName = `${baseName} - Editado`;
     
     await nameInput.fill(editedName);
     
@@ -56,13 +50,11 @@ test.describe('Edit Colaborador', () => {
     await expect(saveButton).toBeEnabled();
     await saveButton.click();
 
-    // Wait for the update operation and verify success
-    await page.waitForTimeout(3000);
-    
+    // Verify success (no fixed sleep: the toast is awaited with a timeout)
     // Look for success message (toast shows "Colaborador atualizado!" and redirects to /veiculos-colaboradores)
     const successMessage = page.getByText(/Colaborador atualizado/i);
 
-    await expect(successMessage).toBeVisible({ timeout: 5000 });
+    await expect(successMessage).toBeVisible({ timeout: 15_000 });
     
     console.log('Successfully updated collaborator:', editedName);
   });

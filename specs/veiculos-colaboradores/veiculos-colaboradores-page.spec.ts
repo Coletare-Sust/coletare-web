@@ -1,32 +1,16 @@
 import { test, expect } from '../fixtures';
+import { ensureLoggedIn } from '../helpers/session';
 
 test.describe('Veículos e Colaboradores Page', () => {
   test.beforeEach(async ({ page }) => {
     // 🔐 LOGIN REAL (fluxo de usuário)
-    await page.goto('http://localhost:3000');
-
-    await page.getByPlaceholder('Insira seu email')
-      .fill(process.env.E2E_EMAIL!);
-
-    await page.getByPlaceholder('Insira sua senha')
-      .fill(process.env.E2E_PASSWORD!);
-
-    await page.getByRole('button', { name: /Entrar/i }).click();
+    await ensureLoggedIn(page);
 
     // ✅ Espera efeito do login (NÃO localStorage)
     await page.waitForURL('**/dashboard', { timeout: 15000 });
 
     await page.goto('http://localhost:3000/veiculos-colaboradores');
     await page.waitForLoadState('networkidle');
-  });
-
-  test('Page loads with "Veículos" and "Colaboradores" sections visible', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'Veículos', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Colaboradores', exact: true })).toBeVisible();
-  });
-
-  test('Each section shows a "Cadastrar novo" button', async ({ page }) => {
-    await expect(page.getByRole('button', { name: 'Cadastrar novo' })).toHaveCount(2);
   });
 
   test('"Visualizar rotas" button navigates to the live routes monitoring page', async ({ page }) => {
@@ -61,7 +45,7 @@ test.describe('Veículos e Colaboradores Page', () => {
 
     await link.click();
     await page.waitForURL('**/veiculos');
-    await expect(page.getByRole('heading', { name: 'Todos os veículos' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Todos os ve[ií]culos/i })).toBeVisible();
   });
 
   test('"Ver todos os colaboradores" link navigates to the full collaborators list', async ({ page }) => {

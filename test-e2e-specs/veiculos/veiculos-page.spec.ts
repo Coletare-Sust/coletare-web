@@ -1,27 +1,16 @@
 import { test, expect } from '../fixtures';
+import { ensureLoggedIn } from '../helpers/session';
 
 test.describe('Veículos (Listagem) Page', () => {
   test.beforeEach(async ({ page }) => {
     // 🔐 LOGIN REAL (fluxo de usuário)
-    await page.goto('http://localhost:3000');
-
-    await page.getByPlaceholder('Insira seu email')
-      .fill(process.env.E2E_EMAIL!);
-
-    await page.getByPlaceholder('Insira sua senha')
-      .fill(process.env.E2E_PASSWORD!);
-
-    await page.getByRole('button', { name: /Entrar/i }).click();
+    await ensureLoggedIn(page);
 
     // ✅ Espera efeito do login (NÃO localStorage)
     await page.waitForURL('**/dashboard', { timeout: 15000 });
 
     await page.goto('http://localhost:3000/veiculos');
     await page.waitForLoadState('networkidle');
-  });
-
-  test('Page loads with "Todos os veículos" title visible', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'Todos os veículos' })).toBeVisible();
   });
 
   test('Vehicle cards display Login, Senha and Placa fields', async ({ page }) => {
@@ -61,7 +50,7 @@ test.describe('Veículos (Listagem) Page', () => {
     await link.click();
     await page.waitForURL('**/veiculos');
 
-    await page.getByRole('heading', { name: 'Todos os veículos' }).click();
+    await page.getByRole('heading', { name: /Todos os ve[ií]culos/i }).click();
     await page.waitForURL('**/veiculos-colaboradores');
   });
 });

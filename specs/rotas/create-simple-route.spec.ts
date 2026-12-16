@@ -2,19 +2,23 @@
 // seed: specs/seed.spec.ts
 
 import { test, expect } from '../fixtures';
+import { ensureLoggedIn } from '../helpers/session';
+import { deleteRoutesByNamePrefix, getCityId } from '../helpers/routes';
 
 test.describe('Route Creation - Basic Functionality', () => {
+  // These specs drive the live Google Places autocomplete / Maps widgets, which are slow or
+  // return empty results under load (e.g. an address input ending up as "undefined"). Retrying
+  // only these specs absorbs that third-party flakiness without loosening the rest of the suite.
+  test.describe.configure({ retries: 2 });
+
+  // This spec really creates "Rota Centro" in the backend; remove it so reruns don't pile up routes
+  test.afterEach(async ({ page }) => {
+    await deleteRoutesByNamePrefix(page, await getCityId(page), 'Rota Centro');
+  });
+
   test.beforeEach(async ({ page }) => {
     // 🔐 LOGIN REAL (fluxo de usuário)// 🔐 1. LOGIN
-    await page.goto('http://localhost:3000');
-
-    await page.getByPlaceholder('Insira seu email')
-      .fill(process.env.E2E_EMAIL!);
-
-    await page.getByPlaceholder('Insira sua senha')
-      .fill(process.env.E2E_PASSWORD!);
-
-    await page.getByRole('button', { name: /Entrar/i }).click();
+    await ensureLoggedIn(page);
 
     // ✅ Espera efeito do login (NÃO localStorage)
     // await page.waitForURL('**/dashboard', { timeout: 15000 });
@@ -96,6 +100,31 @@ test.describe('Route Creation - Basic Functionality', () => {
 
     // Wait for map to render
     await page.waitForTimeout(1500);
+
+    // The route path is computed by the backend (POST /route/calculate-polyline), which in turn
+    // calls the Google Directions API, and 'Finalizar' refuses to save until that succeeded.
+    // This spec is about the creation form, not about Google: stub only that third-party call so
+    // the test does not depend on the backend's Google API key / quota (a denied key made the
+    // endpoint answer 502 "REQUEST_DENIED").
+    await page.route('**/route/calculate-polyline', async (route) => {
+      const waypoints = route.request().postDataJSON()?.waypoints ?? [];
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          polyline: '_p~iF~ps|U_ulLnnqC_mqNvxq`@',
+          polylinePoints: waypoints.map((w: { lat: number; lng: number }) => ({ lat: w.lat, lng: w.lng })),
+        }),
+      });
+    });
+
+    const polylineResponse = page.waitForResponse(
+      (res) => res.url().includes('/route/calculate-polyline') && res.request().method() === 'POST',
+      { timeout: 30_000 }
+    );
+    await page.getByRole('button', { name: 'Calcular rota' }).click();
+    expect((await polylineResponse).ok()).toBeTruthy();
+    await expect(page.getByText('Nao foi possivel calcular o caminho da rota.')).toHaveCount(0);
 
     // Click 'Finalizar' button to submit
     await page.getByRole('button', { name: 'Finalizar' }).click();

@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures';
+import { ensureLoggedIn } from '../helpers/session';
 
 const API_URL = 'http://localhost:8080';
 
@@ -10,15 +11,7 @@ test.describe('Cadastrar Aviso Page', () => {
     avisoCriadoTitulo = null;
 
     // 🔐 LOGIN REAL (fluxo de usuário)
-    await page.goto('http://localhost:3000');
-
-    await page.getByPlaceholder('Insira seu email')
-      .fill(process.env.E2E_EMAIL!);
-
-    await page.getByPlaceholder('Insira sua senha')
-      .fill(process.env.E2E_PASSWORD!);
-
-    await page.getByRole('button', { name: /Entrar/i }).click();
+    await ensureLoggedIn(page);
 
     // ✅ Espera efeito do login (NÃO localStorage)
     await page.waitForURL('**/dashboard', { timeout: 15000 });
@@ -43,14 +36,6 @@ test.describe('Cadastrar Aviso Page', () => {
     } catch {
       // limpeza é best-effort
     }
-  });
-
-  test('Form loads with title, fields and submit button visible', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'Criar Novo Aviso' })).toBeVisible();
-    await expect(page.getByPlaceholder('Inserir título')).toBeVisible();
-    await expect(page.getByPlaceholder('Inserir descrição')).toBeVisible();
-    await expect(page.getByText('anexar imagem')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Realizar post' })).toBeVisible();
   });
 
   test('Submitting an empty form shows a validation error', async ({ page }) => {

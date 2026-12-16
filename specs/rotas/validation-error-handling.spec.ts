@@ -2,13 +2,13 @@
 // seed: specs/seed.spec.ts
 
 import { expect, test } from '../fixtures';
+import { ensureLoggedIn } from '../helpers/session';
+import { watchGoogleMaps } from '../helpers/maps';
+
+let maps: ReturnType<typeof watchGoogleMaps>;
 
 async function login(page: any) {
-  await page.goto('http://localhost:3000');
-  await page.getByPlaceholder('Insira seu email').fill(process.env.E2E_EMAIL!);
-  await page.getByPlaceholder('Insira sua senha').fill(process.env.E2E_PASSWORD!);
-  await page.getByRole('button', { name: /Entrar/i }).click();
-  await page.waitForURL('**/dashboard', { timeout: 30_000 });
+  await ensureLoggedIn(page);
 }
 
 async function addAddress(page: any, inputSelector: string, address: string) {
@@ -21,12 +21,23 @@ async function addAddress(page: any, inputSelector: string, address: string) {
   // top of the one we want (both show the same suggestions), intercepting the
   // click - force it through since either copy's first item resolves to the
   // same address.
-  await expect(page.locator('.pac-item:visible').first()).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.pac-item:visible').first())
+    .toBeVisible({ timeout: 10_000 })
+    .catch((error) => {
+      maps.skipIfOverQuota(); // no suggestions because the Maps key is over quota
+      throw error;
+    });
   await page.locator('.pac-item:visible').first().click({ force: true });
 }
 
 test.describe('Route Validation and Error Handling', () => {
+  // These specs drive the live Google Places autocomplete / Maps widgets, which are slow or
+  // return empty results under load (e.g. an address input ending up as "undefined"). Retrying
+  // only these specs absorbs that third-party flakiness without loosening the rest of the suite.
+  test.describe.configure({ retries: 2 });
+
   test.beforeEach(async ({ page }) => {
+    maps = watchGoogleMaps(page);
     await login(page);
   });
 

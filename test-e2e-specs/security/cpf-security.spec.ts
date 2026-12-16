@@ -1,131 +1,98 @@
-/**
- * Testes de segurança do campo CPF (/cadastrar-colaborador).
- *
- * Pontos vulneráveis cobertos:
- *  1. A máscara deve neutralizar caracteres não numéricos (letras, símbolos, payloads XSS)
- *  2. A máscara deve truncar dígitos excedentes (limite de 11 dígitos)
- *  3. ⚠️ VULNERABILIDADE DOCUMENTADA: o schema valida apenas `min(11)` sobre a string
- *     JÁ MASCARADA ("123.456.789" tem 11 caracteres!), então um CPF INCOMPLETO com
- *     apenas 9 dígitos passa na validação client-side e é enviado ao backend.
- *     (src/validations/registerCollaborator.ts)
- *  4. ⚠️ VULNERABILIDADE DOCUMENTADA: não há validação de dígito verificador — CPFs
- *     matematicamente inválidos como 111.111.111-11 são aceitos e enviados.
- *
- * Os testes 3 e 4 usam `test.fail()`: eles assertam o comportamento SEGURO esperado
- * e hoje falham de propósito, documentando o bug. Quando a validação for corrigida,
- * o Playwright acusará "passed unexpectedly" e o `test.fail()` deve ser removido.
- * As requisições são mockadas — nenhum dado inválido é gravado no banco.
- */
+// CPF field of /cadastrar-colaborador: the mask (react-input-mask, "999.999.999-99") must neutralise
+// anything that is not a digit, and the schema (src/validations/registerCollaborator.ts) should refuse a CPF
+// that cannot be valid. POST /auth/register/employee is stubbed, so nothing is created.
+//
+// The backend validates the CPF itself (@CPF on RegisterEmployeeInput) and refuses it, so the defects marked
+// with test.fail() below are not a hole in the data, they are missing client validation: the user only
+// learns about the problem after a round trip, with the backend's message.
+// Migrated from test-e2e-specs/security/cpf-security.spec.ts (+ the wrong error message, new).
 
 import { test, expect } from '../fixtures';
+import { ensureLoggedIn } from '../helpers/session';
+import { stubApi } from '../helpers/stub';
 
-test.describe('Segurança do campo CPF — cadastrar colaborador', () => {
+const CPF = 'Digite o CPF do colaborador';
+
+test.describe('Segurança do campo CPF - cadastrar colaborador', () => {
   test.beforeEach(async ({ page }) => {
-    // Sessão autenticada vem do storageState (auth.json) gerado no globalSetup
+    await ensureLoggedIn(page);
     await page.goto('/cadastrar-colaborador');
-    await page.waitForLoadState('networkidle');
-    await expect(page.getByPlaceholder('Digite o CPF do colaborador')).toBeVisible();
+    await expect(page.getByPlaceholder(CPF)).toBeVisible({ timeout: 30_000 });
   });
 
-  test('máscara do CPF neutraliza letras e caracteres especiais', async ({ page }) => {
-    const cpfInput = page.getByPlaceholder('Digite o CPF do colaborador');
+  test('a máscara descarta letras e símbolos e mantém só os dígitos', async ({ page }) => {
+    const cpf = page.getByPlaceholder(CPF);
 
-    await cpfInput.fill('abc!@#$%&*()');
-    expect(await cpfInput.inputValue()).toBe('');
+    await cpf.fill('abc!@#$%&*()');
+    await expect(cpf).toHaveValue('');
 
-    // Mistura de dígitos e lixo: só os dígitos devem sobrar, já formatados
-    await cpfInput.fill('1a2b3c4d5e6f7g8h9i10j');
-    const valor = await cpfInput.inputValue();
-    expect(valor).toMatch(/^[\d.\-]*$/);
-    expect(valor.replace(/\D/g, '')).toBe('12345678910');
+    await cpf.fill('1a2b3c4d5e6f7g8h9i10j');
+    await expect(cpf).toHaveValue('123.456.789-10');
   });
 
-  test('máscara do CPF neutraliza payload de XSS', async ({ page }) => {
-    const cpfInput = page.getByPlaceholder('Digite o CPF do colaborador');
+  test('a máscara neutraliza um payload de XSS', async ({ page }) => {
+    const cpf = page.getByPlaceholder(CPF);
 
-    await cpfInput.fill('<script>alert(1)</script>');
-    const valor = await cpfInput.inputValue();
+    await cpf.fill('<script>alert(1)</script>');
 
-    // Nada de markup pode sobreviver à máscara — apenas dígitos e separadores
-    expect(valor).not.toContain('<');
-    expect(valor).not.toContain('>');
-    expect(valor).toMatch(/^[\d.\-]*$/);
+    expect(await cpf.inputValue()).toMatch(/^[\d.-]*$/);
   });
 
-  test('máscara do CPF trunca dígitos excedentes em 11 dígitos', async ({ page }) => {
-    const cpfInput = page.getByPlaceholder('Digite o CPF do colaborador');
+  test('a máscara limita o CPF a 11 dígitos', async ({ page }) => {
+    const cpf = page.getByPlaceholder(CPF);
 
-    await cpfInput.fill('12345678901234567890');
-    const valor = await cpfInput.inputValue();
+    await cpf.fill('12345678901234567890');
 
-    // Deve manter o formato completo da máscara e não exceder 11 dígitos
-    expect(valor).toMatch(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/);
-    expect(valor.replace(/\D/g, '')).toBe('12345678901');
+    await expect(cpf).toHaveValue('123.456.789-01');
   });
 
-  test('CPF incompleto (9 dígitos) deve ser bloqueado no client', async ({ page }) => {
-    // ⚠️ Falha esperada: "123.456.789" tem 11 caracteres e passa no min(11)
-    // do schema, então o formulário envia um CPF com só 9 dígitos ao backend.
+  test('CPF incompleto (9 dígitos) é barrado no cliente', async ({ page }) => {
+    // KNOWN DEFECT: the schema checks min(11) on the MASKED string, and "123.456.789" already has 11
+    // characters, so a 9-digit CPF passes the client validation and is sent. Fix: count digits only.
     test.fail();
 
-    let postDisparado = false;
-    await page.route('**/auth/register/employee', route => {
-      if (route.request().method() === 'POST') {
-        postDisparado = true;
-        route.fulfill({
-          status: 400,
-          contentType: 'application/json',
-          body: JSON.stringify({ message: 'CPF inválido' })
-        });
-      } else {
-        route.continue();
-      }
+    const registerCalls = await stubApi(page, '**/auth/register/employee', {
+      method: 'POST',
+      status: 400,
+      json: { message: 'CPF inválido' },
     });
 
     await page.getByPlaceholder('Digite o nome do colaborador').fill('Colaborador Cpf Incompleto');
-    const cpfInput = page.getByPlaceholder('Digite o CPF do colaborador');
-    await cpfInput.fill('123456789');
-
-    // Apenas 9 dígitos foram informados, mas a string mascarada "123.456.789"
-    // tem 11 CARACTERES — o que satisfaz o min(11) do schema (a raiz do bug).
-    const valor = await cpfInput.inputValue();
-    expect(valor.replace(/\D/g, '')).toHaveLength(9);
-    expect(valor.length).toBeGreaterThanOrEqual(11);
-
+    await page.getByPlaceholder(CPF).fill('123456789');
+    expect((await page.getByPlaceholder(CPF).inputValue()).replace(/\D/g, '')).toHaveLength(9);
     await page.locator('form button[type="submit"]').click();
-    await page.waitForTimeout(1500);
 
-    // Comportamento SEGURO esperado: erro de validação e nenhuma requisição enviada
-    await expect(page.getByText(/CPF|11 caracteres|inválido/i).first()).toBeVisible();
-    expect(postDisparado).toBe(false);
+    await expect(page.getByText(/CPF/i).first()).toBeVisible({ timeout: 5_000 });
+    expect(registerCalls).toHaveLength(0);
   });
 
-  test('CPF com todos os dígitos iguais (111.111.111-11) deve ser rejeitado', async ({ page }) => {
-    // ⚠️ Falha esperada: não existe validação de dígito verificador — o CPF
-    // matematicamente inválido passa no client e a requisição é disparada.
+  test('CPF com dígitos verificadores inválidos (111.111.111-11) é barrado no cliente', async ({ page }) => {
+    // KNOWN DEFECT: there is no check-digit validation on the client.
     test.fail();
 
-    let postDisparado = false;
-    await page.route('**/auth/register/employee', route => {
-      if (route.request().method() === 'POST') {
-        postDisparado = true;
-        route.fulfill({
-          status: 400,
-          contentType: 'application/json',
-          body: JSON.stringify({ message: 'CPF inválido' })
-        });
-      } else {
-        route.continue();
-      }
+    const registerCalls = await stubApi(page, '**/auth/register/employee', {
+      method: 'POST',
+      status: 400,
+      json: { message: 'CPF inválido' },
     });
 
     await page.getByPlaceholder('Digite o nome do colaborador').fill('Colaborador Cpf Invalido');
-    await page.getByPlaceholder('Digite o CPF do colaborador').fill('111.111.111-11');
+    await page.getByPlaceholder(CPF).fill('111.111.111-11');
     await page.locator('form button[type="submit"]').click();
-    await page.waitForTimeout(1500);
 
-    // Comportamento SEGURO esperado: erro client-side e nenhuma requisição enviada
-    await expect(page.getByText(/CPF inválido|dígito verificador/i).first()).toBeVisible();
-    expect(postDisparado).toBe(false);
+    await expect(page.getByText(/CPF inválido|dígito/i).first()).toBeVisible({ timeout: 5_000 });
+    expect(registerCalls).toHaveLength(0);
+  });
+
+  test('um CPF curto mostra uma mensagem sobre o CPF', async ({ page }) => {
+    // KNOWN DEFECT: the CPF rule reuses the plate's message ("A placa deve ter no mínimo 11 caracteres").
+    test.fail();
+
+    const cpf = page.getByPlaceholder(CPF);
+    await cpf.fill('1234');
+    await cpf.blur();
+
+    await expect(page.getByText(/mínimo 11/)).toBeVisible();
+    await expect(page.getByText(/placa/i)).toHaveCount(0);
   });
 });

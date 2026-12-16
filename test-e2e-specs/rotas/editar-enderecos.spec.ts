@@ -2,8 +2,14 @@
 // seed: specs/seed.spec.ts
 
 import { expect, test } from '../fixtures';
+import { ensureLoggedIn } from '../helpers/session';
 
 test.describe('Editar rota no fluxo de criação', () => {
+  // These specs drive the live Google Places autocomplete / Maps widgets, which are slow or
+  // return empty results under load (e.g. an address input ending up as "undefined"). Retrying
+  // only these specs absorbs that third-party flakiness without loosening the rest of the suite.
+  test.describe.configure({ retries: 2 });
+
   test('Editar endereços - adicionar novo endereço', async ({ page }) => {
     test.skip(
       !process.env.E2E_EMAIL || !process.env.E2E_PASSWORD,
@@ -15,13 +21,7 @@ test.describe('Editar rota no fluxo de criação', () => {
     const addAddressButton = page.getByRole('img', { name: 'Ícone de adicionar' });
     const finalizeButton = page.getByRole('button', { name: 'Finalizar' });
 
-    await page.goto('/');
-    if (await page.getByPlaceholder('Insira seu email').isVisible()) {
-      await page.getByPlaceholder('Insira seu email').fill(process.env.E2E_EMAIL!);
-      await page.getByPlaceholder('Insira sua senha').fill(process.env.E2E_PASSWORD!);
-      await page.getByRole('button', { name: /Entrar/i }).click();
-      await expect(page).toHaveURL(/dashboard/, { timeout: 30_000 });
-    }
+    await ensureLoggedIn(page);
 
     await page.goto(`/rotas?city=${cityId}`);
 
@@ -52,13 +52,7 @@ test.describe('Editar rota no fluxo de criação', () => {
     const editRouteButton = page.getByRole('button', { name: 'Editar rota' });
     const finalizeButton = page.getByRole('button', { name: 'Finalizar' });
 
-    await page.goto('/');
-    if (await page.getByPlaceholder('Insira seu email').isVisible()) {
-      await page.getByPlaceholder('Insira seu email').fill(process.env.E2E_EMAIL!);
-      await page.getByPlaceholder('Insira sua senha').fill(process.env.E2E_PASSWORD!);
-      await page.getByRole('button', { name: /Entrar/i }).click();
-      await expect(page).toHaveURL(/dashboard/, { timeout: 30_000 });
-    }
+    await ensureLoggedIn(page);
 
     await page.goto(`/rotas?city=${cityId}`);
 

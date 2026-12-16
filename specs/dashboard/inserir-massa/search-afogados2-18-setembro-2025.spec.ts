@@ -2,28 +2,33 @@
 // seed: specs/seed.spec.ts
 
 import { test, expect } from '../../fixtures';
+import { goToCalendarMonth } from '../../helpers/calendar';
+import { ensureLoggedIn } from '../../helpers/session';
+import { getCityId } from '../../helpers/routes';
+
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080').replace(/\/$/, '');
 
 test.describe('Dashboard - Inserir Dados de Rotas', () => {
   test.beforeEach(async ({ page }) => {
     // 🔐 LOGIN REAL (fluxo de usuário)
-    await page.goto('http://localhost:3000');
-
-    await page.getByPlaceholder('Insira seu email')
-      .fill(process.env.E2E_EMAIL!);
-
-    await page.getByPlaceholder('Insira sua senha')
-      .fill(process.env.E2E_PASSWORD!);
-
-    await page.getByRole('button', { name: /Entrar/i }).click();
+    await ensureLoggedIn(page);
 
     // Wait for redirect to dashboard after login
     await page.waitForURL('**/dashboard', { timeout: 15000 });
   });
   test('Search for Afogados 2 route and navigate date picker to September 18, 2025', async ({ page }) => {
+    // This spec needs seeded history: a route called 'Afogados 2' with collections on 18/09/2025.
+    // A test cannot create that, so decide up front (from the API, not from UI timing) and skip visibly.
+    const routes = await page.request.get(`${API_URL}/route/${await getCityId(page)}/city`);
+    const hasRoute = routes.ok() && ((await routes.json()) as Array<{ name: string }>).some((r) => r.name === 'Afogados 2');
+    test.skip(!hasRoute, "Route 'Afogados 2' is not seeded in this environment");
+
     // Wait for the dashboard content to be visible after login in beforeEach
     await expect(page.getByRole('button', { name: 'Inserir massa coletada' })).toBeVisible({ timeout: 15000 });
 
-    // Navigate from Dashboard to the Inserir Dados de Rotas page
+    // Navigate from Dashboard to the Inserir Dados de Rotas page. Let the dashboard hydrate first:
+    // under parallel load a click before hydration is lost and the page never navigates.
+    await page.waitForLoadState('networkidle');
     await page.getByRole('button', { name: 'Inserir massa coletada' }).click();
     
     // Verify page loaded with route search controls
@@ -34,8 +39,10 @@ test.describe('Dashboard - Inserir Dados de Rotas', () => {
     // Click to open the route search dropdown list
     await page.getByRole('combobox').first().click();
     
+    const afogados2 = page.getByRole('option', { name: 'Afogados 2' });
+
     // Verify dropdown shows available routes including Afogados 2
-    await expect(page.getByRole('option', { name: 'Afogados 2' })).toBeVisible();
+    await expect(afogados2).toBeVisible();
     await expect(page.getByRole('option', { name: 'Teste - IFPE' })).toBeVisible();
     await expect(page.getByRole('option', { name: 'Afogados', exact: true })).toBeVisible();
 
@@ -49,24 +56,9 @@ test.describe('Dashboard - Inserir Dados de Rotas', () => {
     // Open the date picker to select the specific date 18 de setembro de 2025
     await page.getByRole('button', { name: 'Selecione uma data' }).click();
 
-    // Navigate backward to find September 2025 from the current March 2026
-    await page.getByRole('button', { name: 'Go to previous month' }).click();
+    // Navigate back to September 2025 (computed from today, not a fixed number of clicks)
+    await goToCalendarMonth(page, 2025, 9);
 
-    // Continue navigating backward to reach September 2025
-    await page.getByRole('button', { name: 'Go to previous month' }).click();
-
-    // Continue navigating backward to reach September 2025  
-    await page.getByRole('button', { name: 'Go to previous month' }).click();
-
-    // Navigate back to November 2025
-    await page.getByRole('button', { name: 'Go to previous month' }).click();
-
-    // Navigate back to October 2025
-    await page.getByRole('button', { name: 'Go to previous month' }).click();
-
-    // Navigate back to September 2025 to find day 18
-    await page.getByRole('button', { name: 'Go to previous month' }).click();
-    
     // Verify we reached September 2025
     await expect(page.getByText('setembro 2025')).toBeVisible();
 

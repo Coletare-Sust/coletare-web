@@ -2,22 +2,14 @@
 // seed: specs/seed.spec.ts
 
 import { test, expect } from '../fixtures';
+import { STORAGE_STATE, ensureLoggedIn } from '../helpers/session';
 
 test.describe('Municipality Registration - Create Mode', () => {
+  test.use({ storageState: STORAGE_STATE.platformAdmin });
+
    test.beforeEach(async ({ page }) => {
-    // 🔐 LOGIN REAL (fluxo de usuário)
-    await page.goto('http://localhost:3000');
-
-    await page.getByPlaceholder('Insira seu email')
-      .fill(process.env.E2E_A_EMAIL!);
-
-    await page.getByPlaceholder('Insira sua senha')
-      .fill(process.env.E2E_A_PASSWORD!);
-
-    await page.getByRole('button', { name: /Entrar/i }).click();
-
-    // ✅ Espera efeito do login (NÃO localStorage)
-    await page.waitForURL('**/dashboard', { timeout: 30000 });
+    // Platform admin session comes from auth-a.json (created once in auth.setup.ts)
+    await ensureLoggedIn(page, 'platformAdmin');
   });
   
   test('Successfully create a new municipality with all required fields', async ({ page }) => {
@@ -191,20 +183,13 @@ test.describe('Municipality Registration - Create Mode', () => {
     // - New municipality appears in the municipalities list
   });
 
-  test('Normal user should not have permission to access municipality registration', async ({ page }) => {
-    // 1. Login with normal user credentials (not admin)
-    await page.goto('http://localhost:3000');
+  test.describe('Regular (non platform-admin) user', () => {
+    // Override the file-level platform admin session with the regular user's session
+    test.use({ storageState: STORAGE_STATE.default });
 
-    await page.getByPlaceholder('Insira seu email')
-      .fill(process.env.E2E_EMAIL!);
-
-    await page.getByPlaceholder('Insira sua senha')
-      .fill(process.env.E2E_PASSWORD!);
-
-    await page.getByRole('button', { name: /Entrar/i }).click();
-
-    // Wait for login to complete
-    await page.waitForURL('**/dashboard', { timeout: 30000 });
+    test('Normal user should not have permission to access municipality registration', async ({ page }) => {
+    // 1. Use the normal user session (not admin)
+    await ensureLoggedIn(page, 'default');
 
     // 2. Try to navigate to the municipality registration page
     await page.goto('http://localhost:3000/municipios/cadastrar');
@@ -262,5 +247,6 @@ test.describe('Municipality Registration - Create Mode', () => {
     } else {
       console.log('✅ Security verified - Restricted form elements are properly hidden');
     }
+    });
   });
 });

@@ -1,98 +1,69 @@
-/**
- * Testes de segurança da tela de login (/).
- *
- * Pontos vulneráveis cobertos:
- *  1. SQL injection no campo de email deve ser bloqueado no client, sem nenhuma
- *     requisição chegar ao backend
- *  2. Emails malformados (sem @, sem domínio, com espaço, sem TLD) devem ser
- *     rejeitados pela validação client-side
- *  3. Payload de XSS no email deve ser rejeitado
- *  4. O campo de senha nunca pode expor o valor digitado (type="password")
- *  5. Credenciais erradas contra o backend REAL não podem autenticar nem vazar
- *     detalhes — apenas um toast genérico de erro
- *
- * Estes testes rodam SEM sessão (storageState vazio) — são o fluxo de um atacante
- * anônimo na tela de login.
- */
+// Login page (src/app/page.tsx) seen from an anonymous attacker: hostile input in the e-mail field must be
+// stopped by the client validation (src/common/validation/email.ts) before any request reaches the backend,
+// and the password must never be shown. POST /auth/login is stubbed in every test: it is rate limited
+// (429) and none of these tests needs a real answer.
+// Migrated from test-e2e-specs/security/login-security.spec.ts. The test that sent a wrong password to the
+// real backend was dropped: login-page.spec.ts covers it with a stub, without burning the rate limit.
 
 import { test, expect } from '../fixtures';
+import { ANONYMOUS, stubApi } from '../helpers/stub';
+import { collectDialogs, loginForm } from '../helpers/ui';
 
-// Atacante anônimo: nenhuma sessão salva
-test.use({ storageState: { cookies: [], origins: [] } });
+test.use({ storageState: ANONYMOUS });
+
+const INVALID_EMAIL = 'Insira um e-mail válido';
 
 test.describe('Segurança da tela de login', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
-    await expect(page.getByPlaceholder('Insira seu email')).toBeVisible();
+    await expect(loginForm(page).email).toBeVisible({ timeout: 30_000 });
   });
 
-  test('SQL injection no email é bloqueado no client sem disparar requisição', async ({ page }) => {
-    let loginDisparado = false;
-    await page.route('**/auth/login', route => {
-      if (route.request().method() === 'POST') loginDisparado = true;
-      route.continue();
-    });
+  test('SQL injection no e-mail é barrado no cliente e nenhuma requisição é enviada', async ({ page }) => {
+    const loginCalls = await stubApi(page, '**/auth/login', { method: 'POST', status: 401 });
+    const form = loginForm(page);
 
-    await page.getByPlaceholder('Insira seu email').fill("' OR '1'='1'--");
-    await page.getByPlaceholder('Insira sua senha').fill('qualquercoisa1');
-    await page.getByRole('button', { name: /Entrar/i }).click();
+    await form.email.fill("' OR '1'='1'--");
+    await form.password.fill('qualquercoisa1');
+    await form.submit.click();
 
-    // Validação client-side deve barrar o formato antes de qualquer requisição
-    await expect(page.getByText('Insira um e-mail válido')).toBeVisible();
-    await page.waitForTimeout(1000);
-    expect(loginDisparado).toBe(false);
-    expect(page.url()).not.toContain('/dashboard');
+    await expect(page.getByText(INVALID_EMAIL)).toBeVisible();
+    await expect(page).not.toHaveURL(/dashboard/);
+    expect(loginCalls).toHaveLength(0);
   });
 
-  test('payload de XSS no email é rejeitado pela validação', async ({ page }) => {
-    await page.getByPlaceholder('Insira seu email').fill('<script>alert(1)</script>@x.com');
-    await page.getByPlaceholder('Insira sua senha').fill('qualquercoisa1');
-    await page.getByRole('button', { name: /Entrar/i }).click();
+  test('payload de XSS no e-mail é recusado e não é executado', async ({ page }) => {
+    const dialogs = collectDialogs(page);
+    const loginCalls = await stubApi(page, '**/auth/login', { method: 'POST', status: 401 });
+    const form = loginForm(page);
 
-    await expect(page.getByText('Insira um e-mail válido')).toBeVisible();
-    expect(page.url()).not.toContain('/dashboard');
+    await form.email.fill('<img src=x onerror=alert(1)>@x.com');
+    await form.password.fill('qualquercoisa1');
+    await form.submit.click();
+
+    await expect(page.getByText(INVALID_EMAIL)).toBeVisible();
+    expect(loginCalls).toHaveLength(0);
+    expect(dialogs).toEqual([]);
   });
 
-  test('emails malformados são rejeitados pela validação client-side', async ({ page }) => {
-    const emailsInvalidos = [
-      'plainaddress',        // sem @
-      'user@',               // sem domínio
-      '@domain.com',         // sem parte local
-      'user @domain.com',    // espaço na parte local
-      'user@domain',         // sem TLD
-    ];
+  test('e-mails malformados são recusados pela validação do cliente', async ({ page }) => {
+    const loginCalls = await stubApi(page, '**/auth/login', { method: 'POST', status: 401 });
+    const form = loginForm(page);
+    await form.password.fill('qualquercoisa1');
 
-    const emailInput = page.getByPlaceholder('Insira seu email');
-
-    for (const email of emailsInvalidos) {
-      await emailInput.fill(email);
-      await emailInput.blur();
-      await expect(page.getByText('Insira um e-mail válido')).toBeVisible();
+    for (const email of ['plainaddress', 'user@', '@domain.com', 'user @domain.com', 'user@domain']) {
+      await form.email.fill(email);
+      await form.submit.click();
+      await expect(page.getByText(INVALID_EMAIL), `"${email}" deveria ser recusado`).toBeVisible();
     }
+    expect(loginCalls).toHaveLength(0);
   });
 
-  test('campo de senha não expõe o valor digitado', async ({ page }) => {
-    const senhaInput = page.getByPlaceholder('Insira sua senha');
+  test('a senha digitada fica oculta', async ({ page }) => {
+    const { password } = loginForm(page);
+    await password.fill('SenhaSecreta123');
 
-    await senhaInput.fill('SenhaSecreta123');
-
-    // O input precisa ser type="password" — o texto nunca fica visível na tela
-    await expect(senhaInput).toHaveAttribute('type', 'password');
-  });
-
-  test('credenciais erradas no backend real não autenticam e mostram erro genérico', async ({ page }) => {
-    // Sem mock: bate no backend real com uma senha errada
-    await page.getByPlaceholder('Insira seu email').fill(process.env.E2E_EMAIL!);
-    await page.getByPlaceholder('Insira sua senha').fill('SenhaErrada999');
-    await page.getByRole('button', { name: /Entrar/i }).click();
-
-    // Deve mostrar um erro (toast) e permanecer fora do dashboard
-    await expect(page.locator('[role="alert"]').first()).toBeVisible({ timeout: 10_000 });
-    await page.waitForTimeout(1000);
-    expect(page.url()).not.toContain('/dashboard');
-
-    // O botão volta a ficar habilitado para nova tentativa
-    await expect(page.locator('form button[type="submit"]')).toBeEnabled({ timeout: 5000 });
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(page.getByText('SenhaSecreta123')).toHaveCount(0);
   });
 });

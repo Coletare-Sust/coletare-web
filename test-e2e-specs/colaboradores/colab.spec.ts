@@ -1,18 +1,11 @@
 import { test, expect } from '../fixtures';
+import { ensureLoggedIn } from '../helpers/session';
 
 test.describe('Colaboradores Page (E2E)', () => {
 
   test.beforeEach(async ({ page }) => {
     // 🔐 LOGIN REAL (fluxo de usuário)// 🔐 1. LOGIN
-    await page.goto('http://localhost:3000');
-
-    await page.getByPlaceholder('Insira seu email')
-      .fill(process.env.E2E_EMAIL!);
-
-    await page.getByPlaceholder('Insira sua senha')
-      .fill(process.env.E2E_PASSWORD!);
-
-    await page.getByRole('button', { name: /Entrar/i }).click();
+    await ensureLoggedIn(page);
 
     // ✅ Espera efeito do login (NÃO localStorage)
     await page.waitForURL('**/dashboard', { timeout: 15000 });

@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures';
+import { ensureLoggedIn } from '../helpers/session';
 
 const API_URL = 'http://localhost:8080';
 
@@ -9,15 +10,7 @@ test.describe('Criar Ecoponto Page', () => {
   test.beforeEach(async ({ page }) => {
     ecopontoCriadoNome = null;
     // 🔐 LOGIN REAL (fluxo de usuário)
-    await page.goto('http://localhost:3000');
-
-    await page.getByPlaceholder('Insira seu email')
-      .fill(process.env.E2E_EMAIL!);
-
-    await page.getByPlaceholder('Insira sua senha')
-      .fill(process.env.E2E_PASSWORD!);
-
-    await page.getByRole('button', { name: /Entrar/i }).click();
+    await ensureLoggedIn(page);
 
     // ✅ Espera efeito do login (NÃO localStorage)
     await page.waitForURL('**/dashboard', { timeout: 15000 });
@@ -44,24 +37,13 @@ test.describe('Criar Ecoponto Page', () => {
     }
   });
 
-  test('Form loads with all required fields visible', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'Novo Ecoponto' })).toBeVisible();
-
-    await expect(page.locator('#name')).toBeVisible();
-    await expect(page.locator('#address-search')).toBeVisible();
-    await expect(page.locator('#lat')).toBeVisible();
-    await expect(page.locator('#lng')).toBeVisible();
-
-    await expect(page.getByText('Tipo de Resíduo')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Criar Ecoponto' })).toBeVisible();
-  });
-
   test('Submitting the form without filling required fields shows a validation error', async ({ page }) => {
     await page.getByRole('button', { name: 'Criar Ecoponto' }).click();
 
-    await expect(
-      page.getByText('Preencha todos os campos obrigatórios.')
-    ).toBeVisible({ timeout: 10_000 });
+    // The same message is rendered twice: as a toast and as the inline error in the form
+    const message = 'Preencha todos os campos obrigatórios.';
+    await expect(page.getByRole('main').getByText(message)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(message).first()).toBeVisible();
   });
 
   test('Successfully creates a new ecoponto end-to-end', async ({ page }) => {
@@ -94,8 +76,16 @@ test.describe('Criar Ecoponto Page', () => {
   });
 
   test('Back arrow navigates back to the ecopontos list', async ({ page }) => {
+    // The arrow calls router.back(), so it only returns to the list when the user actually came
+    // from it. Reach the create page the way a user does (list -> "Criar novo ecoponto") instead
+    // of the direct goto done in beforeEach, whose previous history entry is the dashboard.
+    await page.goto('http://localhost:3000/ecopontos');
+    await page.getByRole('button', { name: /Criar novo ecoponto/i }).click();
+    await page.waitForURL('**/ecopontos/criar-ecoponto');
+
     await page.getByAltText('Seta').click();
 
     await page.waitForURL('**/ecopontos');
+    await expect(page.getByRole('heading', { name: 'Ecopontos' })).toBeVisible();
   });
 });

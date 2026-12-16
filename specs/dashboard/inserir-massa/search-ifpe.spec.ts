@@ -2,19 +2,13 @@
 // seed: specs/seed.spec.ts
 
 import { test, expect } from '../../fixtures';
+import { goToCalendarMonth } from '../../helpers/calendar';
+import { ensureLoggedIn } from '../../helpers/session';
 
 test.describe('Dashboard - Inserir Dados de Rotas', () => {
   test.beforeEach(async ({ page }) => {
     // 🔐 LOGIN REAL (fluxo de usuário)
-    await page.goto('http://localhost:3000');
-
-    await page.getByPlaceholder('Insira seu email')
-      .fill(process.env.E2E_EMAIL!);
-
-    await page.getByPlaceholder('Insira sua senha')
-      .fill(process.env.E2E_PASSWORD!);
-
-    await page.getByRole('button', { name: /Entrar/i }).click();
+    await ensureLoggedIn(page);
 
     // Wait for redirect to dashboard after login
     await page.waitForURL('**/dashboard', { timeout: 15000 });
@@ -24,7 +18,9 @@ test.describe('Dashboard - Inserir Dados de Rotas', () => {
     // Wait for the dashboard content to be visible after login in beforeEach
     await expect(page.getByRole('button', { name: 'Inserir massa coletada' })).toBeVisible({ timeout: 15000 });
 
-    // Navigate from Dashboard to the Inserir Dados de Rotas page
+    // Navigate from Dashboard to the Inserir Dados de Rotas page. Let the dashboard hydrate first:
+    // under parallel load a click before hydration is lost and the page never navigates.
+    await page.waitForLoadState('networkidle');
     await page.getByRole('button', { name: 'Inserir massa coletada' }).click();
     
     // Verify page loaded with route search controls
@@ -48,15 +44,9 @@ test.describe('Dashboard - Inserir Dados de Rotas', () => {
     // Open the date picker to select the specific date 17 de dezembro de 2025
     await page.getByRole('button', { name: 'Selecione uma data' }).click();
 
-    // Navigate backward to find December 2025 from the current March 2026
-    await page.getByRole('button', { name: 'Go to previous month' }).click();
+    // Navigate back to December 2025 (computed from today, not a fixed number of clicks)
+    await goToCalendarMonth(page, 2025, 12);
 
-    // Continue navigating backward to reach December 2025
-    await page.getByRole('button', { name: 'Go to previous month' }).click();
-
-    // Continue navigating backward to reach December 2025  
-    await page.getByRole('button', { name: 'Go to previous month' }).click();
-    
     // Verify we reached December 2025
     await expect(page.getByText('dezembro 2025')).toBeVisible();
 
@@ -74,6 +64,11 @@ test.describe('Dashboard - Inserir Dados de Rotas', () => {
 
     // Verify that collections with date 18/12/2025 are visible in the filtered results
     await expect(page.getByText('17/12/2025').first()).toBeVisible();
+
+    // The list first renders every collection of the route and is re-rendered a moment later with
+    // only the ones matching the chosen date. Clicking in between opens an accordion that is then
+    // replaced (it reads as closed), so let the filtered list settle before interacting.
+    await page.waitForLoadState('networkidle');
 
     // Click on one of the Teste - IFPE collection entries to test interaction and see collection details
     await page.getByRole('button', { name: 'Teste - IFPE Cidade Teste' }).first().click();

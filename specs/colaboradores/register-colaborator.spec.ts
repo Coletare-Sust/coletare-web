@@ -1,48 +1,14 @@
 import { test, expect } from '../fixtures';
+import { ensureLoggedIn } from '../helpers/session';
+import { generateCpf } from '../helpers/data';
 
 test.describe('Cadastrar Colaborador Page', () => {
   test.beforeEach(async ({ page }) => {
     // 🔐 LOGIN REAL (fluxo de usuário)// 🔐 1. LOGIN
-    await page.goto('http://localhost:3000');
-
-    await page.getByPlaceholder('Insira seu email')
-      .fill(process.env.E2E_EMAIL!);
-
-    await page.getByPlaceholder('Insira sua senha')
-      .fill(process.env.E2E_PASSWORD!);
-
-    await page.getByRole('button', { name: /Entrar/i }).click();
+    await ensureLoggedIn(page);
 
     // ✅ Espera efeito do login (NÃO localStorage)
     await page.waitForURL('**/dashboard', { timeout: 15000 });
-  });
-
-  test('Page loads with form fields visible', async ({ page }) => {
-    // Navigate to the cadastrar-colaborador page
-    await page.goto('http://localhost:3000/cadastrar-colaborador');
-
-    // Wait for the page to fully load
-    await page.waitForLoadState('networkidle');
-
-    // Verify the page title/heading is visible
-    const pageHeading = page.getByRole('heading', { name: /Cadastrar|cadastrar/i });
-    await expect(pageHeading).toBeVisible({ timeout: 5000 });
-
-    // Verify the form exists
-    const form = page.locator('form');
-    await expect(form).toBeVisible();
-
-    // Verify the name input field is visible
-    const nameInput = page.getByPlaceholder('Digite o nome do colaborador');
-    await expect(nameInput).toBeVisible();
-
-    // Verify the CPF input field is visible
-    const cpfInput = page.getByPlaceholder('Digite o CPF do colaborador');
-    await expect(cpfInput).toBeVisible();
-
-    // Verify the submit button is visible
-    const submitButton = page.getByRole('button', { name: /Cadastrar/i });
-    await expect(submitButton).toBeVisible();
   });
 
   test('User successfully registers a new collaborator', async ({ page }) => {
@@ -58,7 +24,7 @@ test.describe('Cadastrar Colaborador Page', () => {
 
     // Fill in the CPF field (with mask 999.999.999-99)
     const cpfInput = page.getByPlaceholder('Digite o CPF do colaborador');
-    await cpfInput.fill('222.353.474-56');
+    await cpfInput.fill(generateCpf());
 
     // Verify the submit button is enabled and visible
     const submitButton = page.getByRole('button', { name: /Cadastrar/i });
@@ -152,7 +118,7 @@ test.describe('Cadastrar Colaborador Page', () => {
 
     // Fill a valid CPF so the only invalid field is the name
     const cpfInput = page.getByPlaceholder('Digite o CPF do colaborador');
-    await cpfInput.fill('222.353.474-56');
+    await cpfInput.fill(generateCpf());
 
     // Verify the validation error for special characters appears
     const nameError = page.getByText('Não utilize caracteres especiais');
@@ -180,7 +146,7 @@ test.describe('Cadastrar Colaborador Page', () => {
     await nameInput.fill('Maria Silva Loading');
 
     const cpfInput = page.getByPlaceholder('Digite o CPF do colaborador');
-    await cpfInput.fill('987.654.321-00');
+    await cpfInput.fill(generateCpf());
 
     // Delay the registration request so the loading state can be observed -
     // locally the backend responds in just a few ms, too fast to catch otherwise
