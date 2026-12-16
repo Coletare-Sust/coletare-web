@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.3.0",
@@ -65,15 +67,18 @@
     "zod": "3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "@rocketseat/eslint-config": "^2.1.0",
     "@types/file-saver": "^2.0.7",
     "@types/nodemailer": "^6.4.14",
     "@types/react-input-mask": "^3.0.5",
     "@types/react-scroll": "^1.8.7",
     "@types/uuid": "^9.0.8",
+    "dotenv": "^17.4.2",
     "embla-carousel-react": "^8.0.0",
     "encoding": "^0.1.13",
     "eslint-config-airbnb": "^18.2.1",
+    "monocart-coverage-reports": "^2.12.12",
     "prettier": "3.0.2",
     "prettier-plugin-tailwindcss": "^0.5.3"
   }
