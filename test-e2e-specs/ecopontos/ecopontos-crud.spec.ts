@@ -8,6 +8,7 @@ import { uniqueName } from '../helpers/data';
 import { getCityId } from '../helpers/routes';
 import { stubApi } from '../helpers/stub';
 import { createEcopontoViaApi, deleteEcopontosByName, ecopontoExists } from '../helpers/ecopontos';
+import { chooseOption, selectByLabelText } from '../helpers/ui';
 
 test.describe('Ecopontos - filters, edit and delete', () => {
   let cityId: string;
@@ -95,8 +96,7 @@ test.describe('Ecopontos - filters, edit and delete', () => {
     await page.locator('#name').fill(renamed);
     await page.locator('#lat').fill('-8.0600');
     await page.locator('#lng').fill('-34.8800');
-    await page.locator('form span[aria-haspopup="menu"]').click();
-    await page.getByRole('menuitem', { name: 'Recicláveis' }).click();
+    await chooseOption(page, selectByLabelText(page, 'Tipo de Resíduo'), 'Recicláveis');
 
     await page.getByRole('button', { name: 'Salvar Alterações' }).click();
 

@@ -3,6 +3,7 @@
 
 import { test, expect } from '../fixtures';
 import { ensureLoggedIn } from '../helpers/session';
+import { chooseOption } from '../helpers/ui';
 
 // Values come from RESIDUE_TYPE_LABELS (src/common/mappers/backendEnums.ts)
 const RESIDUE_FILTERS = [
@@ -24,26 +25,28 @@ test.describe('Request Filtering Functionality', () => {
   test('Residue type filter lists every residue type and filters on the server', async ({ page }) => {
     await page.goto('/solicitacoes-retirada');
 
-    // The filter is a native <select> (not the old radio dropdown)
+    // The app's Select (Radix): a combobox whose options open in a popup
     const residueFilter = page.getByRole('combobox', { name: /Filtrar por tipo de res[ií]duo/i });
     await expect(residueFilter).toBeVisible({ timeout: 20_000 });
-    await expect(residueFilter).toHaveValue('');
+    await expect(residueFilter).toHaveText('Todos os residuos');
 
+    await residueFilter.click();
     for (const { label } of RESIDUE_FILTERS) {
-      await expect(residueFilter.locator('option', { hasText: label })).toHaveCount(1);
+      await expect(page.getByRole('option', { name: label, exact: true })).toHaveCount(1);
     }
+    await page.keyboard.press('Escape');
 
-    for (const { value } of RESIDUE_FILTERS) {
+    for (const { value, label } of RESIDUE_FILTERS) {
       // Selecting a type must hit the paginated endpoint with that residueType
       const filteredResponse = page.waitForResponse(
         (res) => isWithdrawalPage(res.url()) && res.url().includes(`residueType=${value}`),
         { timeout: 20_000 },
       );
-      await residueFilter.selectOption(value);
+      await chooseOption(page, residueFilter, label);
       const res = await filteredResponse;
 
       expect(res.ok(), `GET ${res.url()} should succeed`).toBeTruthy();
-      await expect(residueFilter).toHaveValue(value);
+      await expect(residueFilter).toHaveText(label);
     }
   });
 
@@ -59,20 +62,20 @@ test.describe('Request Filtering Functionality', () => {
       (res) => isWithdrawalPage(res.url()) && res.url().includes('status=false'),
       { timeout: 20_000 },
     );
-    await statusFilter.selectOption('open');
+    await chooseOption(page, statusFilter, 'Abertas');
     expect((await openResponse).ok()).toBeTruthy();
 
     const closedResponse = page.waitForResponse(
       (res) => isWithdrawalPage(res.url()) && res.url().includes('status=true'),
       { timeout: 20_000 },
     );
-    await statusFilter.selectOption('closed');
+    await chooseOption(page, statusFilter, 'Fechadas');
     expect((await closedResponse).ok()).toBeTruthy();
 
     // Back to "Todas as solicitacoes". The unfiltered list is already in the React Query
     // cache from the initial load, so no new request is expected: assert the UI state.
-    await statusFilter.selectOption('');
-    await expect(statusFilter).toHaveValue('');
+    await chooseOption(page, statusFilter, 'Todas as solicitacoes');
+    await expect(statusFilter).toHaveText('Todas as solicitacoes');
 
     // The list always settles in either rows or the empty state
     await expect(

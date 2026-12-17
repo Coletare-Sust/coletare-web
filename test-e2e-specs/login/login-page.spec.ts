@@ -4,6 +4,7 @@
 
 import { test, expect } from '../fixtures';
 import { ANONYMOUS, stubApi } from '../helpers/stub';
+import { loginForm } from '../helpers/ui';
 
 test.use({ storageState: ANONYMOUS });
 
@@ -15,8 +16,8 @@ test.describe('Login page', () => {
   test('invalid e-mail format shows the validation error and never calls the API', async ({ page }) => {
     const loginCalls = await stubApi(page, '**/auth/login', { status: 401 });
 
-    await page.getByPlaceholder('Insira seu email').fill('coletagmail');
-    await page.getByPlaceholder('Insira sua senha').fill('123');
+    await loginForm(page).email.fill('coletagmail');
+    await loginForm(page).password.fill('123');
     await page.getByRole('button', { name: 'Entrar' }).click();
 
     await expect(page.getByText('Insira um e-mail válido')).toBeVisible();
@@ -30,8 +31,8 @@ test.describe('Login page', () => {
       json: { message: 'Credenciais inválidas' },
     });
 
-    await page.getByPlaceholder('Insira seu email').fill('naoexiste@coletare.com');
-    await page.getByPlaceholder('Insira sua senha').fill('senha-errada');
+    await loginForm(page).email.fill('naoexiste@coletare.com');
+    await loginForm(page).password.fill('senha-errada');
     await page.getByRole('button', { name: 'Entrar' }).click();
 
     await expect(page.getByText('Credenciais incorretas ou erro de comunicação.')).toBeVisible();
@@ -43,8 +44,8 @@ test.describe('Login page', () => {
   test('submit button is disabled while the login request is in flight', async ({ page }) => {
     await stubApi(page, '**/auth/login', { status: 401, delayMs: 1500 });
 
-    await page.getByPlaceholder('Insira seu email').fill('teste@coletare.com');
-    await page.getByPlaceholder('Insira sua senha').fill('qualquer');
+    await loginForm(page).email.fill('teste@coletare.com');
+    await loginForm(page).password.fill('qualquer');
 
     const submit = page.locator('form button[type="submit"]');
     await submit.click();
@@ -64,33 +65,32 @@ test.describe('Login page - password reset', () => {
     await page.goto('/');
   });
 
-  test('"Redefinir senha?" without an e-mail asks for it and sends nothing', async ({ page }) => {
+  test('"Esqueci minha senha" without an e-mail asks for it and sends nothing', async ({ page }) => {
     const resetCalls = await stubApi(page, '**/auth/password-reset/request');
 
-    await page.getByRole('button', { name: /Redefinir senha\?/i }).click();
+    await page.getByRole('button', { name: 'Esqueci minha senha' }).click();
 
-    // "Preecha o campo de email." (typo, current branch) / "Preencha o campo de e-mail." (main)
-    await expect(page.getByText(/Pree?n?cha o campo de e-?mail\./)).toBeVisible();
+    await expect(page.getByText('Preencha o campo de e-mail.')).toBeVisible();
     expect(resetCalls).toHaveLength(0);
   });
 
-  test('"Redefinir senha?" with an e-mail requests the reset and confirms to the user', async ({ page }) => {
+  test('"Esqueci minha senha" with an e-mail requests the reset and confirms to the user', async ({ page }) => {
     // Stubbed on purpose: the real endpoint sends an e-mail to whatever address is typed
     const resetCalls = await stubApi(page, '**/auth/password-reset/request');
 
-    await page.getByPlaceholder('Insira seu email').fill('teste@email.com');
-    await page.getByRole('button', { name: /Redefinir senha\?/i }).click();
+    await loginForm(page).email.fill('teste@email.com');
+    await page.getByRole('button', { name: 'Esqueci minha senha' }).click();
 
     await expect(page.getByText('Email de redefinição de senha enviado.')).toBeVisible();
     expect(resetCalls).toHaveLength(1);
     expect(resetCalls[0]).toMatchObject({ method: 'POST', body: { email: 'teste@email.com' } });
   });
 
-  test('"Redefinir senha?" shows an error when the backend refuses', async ({ page }) => {
+  test('"Esqueci minha senha" shows an error when the backend refuses', async ({ page }) => {
     await stubApi(page, '**/auth/password-reset/request', { status: 500, json: { message: 'boom' } });
 
-    await page.getByPlaceholder('Insira seu email').fill('teste@email.com');
-    await page.getByRole('button', { name: /Redefinir senha\?/i }).click();
+    await loginForm(page).email.fill('teste@email.com');
+    await page.getByRole('button', { name: 'Esqueci minha senha' }).click();
 
     await expect(
       page.getByText('Não foi possível solicitar a redefinição de senha no momento.'),

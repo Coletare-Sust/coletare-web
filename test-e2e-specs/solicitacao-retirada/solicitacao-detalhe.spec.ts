@@ -7,6 +7,7 @@ import { test, expect } from '../fixtures';
 import { STORAGE_STATE, ensureLoggedIn } from '../helpers/session';
 import { getCityId } from '../helpers/routes';
 import { stubApi } from '../helpers/stub';
+import { chooseOption, cityPicker } from '../helpers/ui';
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080').replace(/\/$/, '');
 const isPage = (url: string) => /\/withdrawal-request\/[^/]+\/city\/page\?/.test(url);
@@ -124,10 +125,9 @@ test.describe('Solicitações de retirada - platform admin', () => {
     cityName = found;
 
     await page.goto('/solicitacoes-retirada');
-    const cityDropdown = page.locator('span[aria-haspopup="menu"]').first();
+    const cityDropdown = cityPicker(page);
     await expect(cityDropdown).toBeVisible({ timeout: 30_000 });
-    await cityDropdown.click();
-    await page.getByRole('menuitem', { name: cityName, exact: true }).click();
+    await chooseOption(page, cityDropdown, cityName);
     await expect(page.getByText('Ponto de lixo em aberto')).toBeVisible({ timeout: 30_000 });
   });
 

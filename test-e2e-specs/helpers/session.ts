@@ -1,4 +1,5 @@
 import { expect, Page } from '@playwright/test';
+import { loginForm } from './ui';
 
 /**
  * Session helpers for the e2e specs.
@@ -45,14 +46,15 @@ export async function uiLogin(page: Page, email: string, password: string, attem
 
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     await page.goto('/');
-    await page.getByPlaceholder('Insira seu email').fill(email);
-    await page.getByPlaceholder('Insira sua senha').fill(password);
+    const form = loginForm(page);
+    await form.email.fill(email);
+    await form.password.fill(password);
 
     const loginResponse = page.waitForResponse(
       (res) => res.url().includes('/auth/login') && res.request().method() === 'POST',
       { timeout: 30_000 },
     );
-    await page.getByRole('button', { name: /Entrar/i }).click();
+    await form.submit.click();
     const res = await loginResponse;
 
     if (res.status() === 429) {

@@ -5,6 +5,7 @@
 import { test, expect } from '../fixtures';
 import { STORAGE_STATE, ensureLoggedIn } from '../helpers/session';
 import { stubRouteCollects, stubRouteDashboard, switchChartPeriod, chartSection } from '../helpers/charts';
+import { chooseOption, cityPicker } from '../helpers/ui';
 
 // This page titles the emissions chart "kgCO2eq/L" (the collect page says "kgCO2eq")
 const CHARTS = ['Relação de custos (R$)', 'Massa coletada (ton)', 'Emissões (kgCO2eq/L)'];
@@ -42,10 +43,9 @@ test.describe('Detalhes da rota (platform admin)', () => {
 
     // The platform admin's city comes from the filter bar's dropdown (it rewrites ?city= to its own
     // selection on mount, so the URL alone cannot choose the city)
-    const cityDropdown = page.locator('form span[aria-haspopup="menu"]').first();
+    const cityDropdown = cityPicker(page);
     await expect(cityDropdown).toBeVisible({ timeout: 30_000 });
-    await cityDropdown.click();
-    await page.getByRole('menuitem', { name: cityName, exact: true }).click();
+    await chooseOption(page, cityDropdown, cityName);
     await expect(page).toHaveURL(new RegExp(`city=${cityId}`));
 
     // Filter by name and wait for that filtered page: the list re-renders when it arrives, and a click

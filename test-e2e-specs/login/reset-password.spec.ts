@@ -3,6 +3,7 @@
 
 import { test, expect } from '../fixtures';
 import { ANONYMOUS, stubApi } from '../helpers/stub';
+import { loginForm } from '../helpers/ui';
 
 test.use({ storageState: ANONYMOUS });
 
@@ -18,7 +19,7 @@ test.describe('Reset password page', () => {
 
     await page.getByRole('link', { name: 'Ir para o login' }).click();
     await expect(page).toHaveURL(/localhost:3000\/?$/);
-    await expect(page.getByPlaceholder('Insira seu email')).toBeVisible();
+    await expect(loginForm(page).email).toBeVisible();
   });
 
   test('rejects a password shorter than 8 characters', async ({ page }) => {

@@ -38,16 +38,24 @@ test.describe('Navigation - city admin', () => {
   test('sidebar can be collapsed and expanded', async ({ page }) => {
     await page.goto('/dashboard');
 
-    const sidebar = page.locator('aside nav').first();
+    const sidebar = page.locator('aside').first();
     const link = page.locator('aside a[href="/rotas"]');
     const widthOf = async () => (await sidebar.boundingBox())!.width;
 
-    const initial = await widthOf();
-    await page.locator('aside div.cursor-pointer').first().click();
-    await expect.poll(widthOf).not.toBe(initial);
+    // Round button on the sidebar edge; its label says what it will do. The sidebar starts collapsed (icons only).
+    const expand = page.getByRole('button', { name: 'Expandir menu' });
+    const collapse = page.getByRole('button', { name: 'Recolher menu' });
+    await expect(expand).toBeVisible({ timeout: 30_000 });
+    await expect(expand).toHaveAttribute('aria-expanded', 'false');
+    const collapsed = await widthOf();
 
-    await page.locator('aside div.cursor-pointer').first().click();
-    await expect.poll(widthOf).toBe(initial);
+    await expand.click();
+    await expect(collapse).toHaveAttribute('aria-expanded', 'true');
+    await expect.poll(widthOf).toBeGreaterThan(collapsed);
+
+    await collapse.click();
+    await expect(expand).toBeVisible();
+    await expect.poll(widthOf).toBe(collapsed);
     await expect(link).toBeVisible();
   });
 });

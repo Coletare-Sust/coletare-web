@@ -49,19 +49,19 @@ test.describe('Dashboard - Visão Geral', () => {
       const hasChart = await section.isVisible();
       test.skip(!hasChart, 'Dashboard sem dados - gráficos não renderizados');
 
-      // Default period is "Análise Anual"
-      const trigger = section.getByText('Análise Anual', { exact: true });
-      await expect(trigger).toBeVisible();
+      // Default period is "Análise Anual" (the period picker is the app's Select: a combobox with options)
+      const trigger = section.getByRole('combobox');
+      await expect(trigger).toHaveText('Análise Anual');
 
+      await section.scrollIntoViewIfNeeded();
       await trigger.click();
-
-      await expect(page.getByRole('menuitem', { name: 'Análise Anual' })).toBeVisible();
-      await expect(page.getByRole('menuitem', { name: 'Análise Semestral' })).toBeVisible();
-      await expect(page.getByRole('menuitem', { name: 'Análise Mensal' })).toBeVisible();
+      for (const period of ['Análise Anual', 'Análise Semestral', 'Análise Mensal']) {
+        await expect(page.getByRole('option', { name: period })).toBeVisible();
+      }
 
       // Switch to the monthly view
-      await page.getByRole('menuitem', { name: 'Análise Mensal' }).click();
-      await expect(section.getByText('Análise Mensal', { exact: true })).toBeVisible();
+      await page.getByRole('option', { name: 'Análise Mensal' }).click();
+      await expect(trigger).toHaveText('Análise Mensal');
     });
   }
 

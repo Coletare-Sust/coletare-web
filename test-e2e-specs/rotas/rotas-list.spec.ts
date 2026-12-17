@@ -5,6 +5,7 @@ import { test, expect } from '../fixtures';
 import { ensureLoggedIn } from '../helpers/session';
 import { uniqueName } from '../helpers/data';
 import { createRouteViaApi, deleteRoutesByNamePrefix, getCityId, openRouteInList } from '../helpers/routes';
+import { chooseOption, selectByLabelText } from '../helpers/ui';
 
 const PREFIX = 'Rota Lista';
 const isRoutePage = (url: string) => /\/route\/[^/]+\/city\/page\?/.test(url);
@@ -59,28 +60,31 @@ test.describe('Rotas list', () => {
   });
 
   test('residue type filter is applied on the server', async ({ page }) => {
-    const residueFilter = page.locator('select');
+    // App Select (Radix) next to the "Filtrar por tipo de residuo" label
+    const residueFilter = selectByLabelText(page, 'Filtrar por tipo de residuo');
     await nameFilter(page).fill(routeName);
     await expect(routeButton(page)).toHaveCount(1);
 
-    await expect(residueFilter.locator('option').first()).toHaveText('Todos os tipos');
-    expect(await residueFilter.locator('option').count()).toBeGreaterThan(2);
+    await expect(residueFilter).toHaveText('Todos os tipos');
+    await residueFilter.click();
+    expect(await page.getByRole('option').count()).toBeGreaterThan(2);
+    await page.keyboard.press('Escape');
 
     // The route is NORMAL ("Resíduo Comum"): it matches NORMAL...
     const normal = page.waitForResponse((res) => isRoutePage(res.url()) && res.url().includes('residueType=NORMAL'));
-    await residueFilter.selectOption('NORMAL');
+    await chooseOption(page, residueFilter, 'Resíduo Comum');
     expect((await normal).ok()).toBeTruthy();
     await expect(routeButton(page)).toHaveCount(1);
 
     // ...and is filtered out by another type
     const recycled = page.waitForResponse((res) => isRoutePage(res.url()) && res.url().includes('residueType=RECYCLED'));
-    await residueFilter.selectOption('RECYCLED');
+    await chooseOption(page, residueFilter, 'Recicláveis');
     expect((await recycled).ok()).toBeTruthy();
     await expect(routeButton(page)).toHaveCount(0);
     await expect(page.getByText('Não há rotas criadas.')).toBeVisible();
 
     // Back to "all": the route is listed again
-    await residueFilter.selectOption('');
+    await chooseOption(page, residueFilter, 'Todos os tipos');
     await expect(routeButton(page)).toHaveCount(1);
   });
 

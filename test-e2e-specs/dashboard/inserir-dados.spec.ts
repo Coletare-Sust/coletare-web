@@ -7,6 +7,7 @@ import { test, expect } from '../fixtures';
 import { STORAGE_STATE, ensureLoggedIn } from '../helpers/session';
 import { getCityId } from '../helpers/routes';
 import { stubApi } from '../helpers/stub';
+import { chooseOption, cityPicker, selectByLabelText } from '../helpers/ui';
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080').replace(/\/$/, '');
 
@@ -43,10 +44,9 @@ async function openWithFixtureCollects(page: Page, cityId: string, routeId: stri
   await page.goto(`/dashboard/inserir-dados?value=${routeId}&city=${cityId}`);
   if (cityName) {
     // The platform admin's city comes from the filter bar dropdown, which overrides ?city= on mount
-    const cityDropdown = page.locator('form span[aria-haspopup="menu"]').first();
+    const cityDropdown = cityPicker(page);
     await expect(cityDropdown).toBeVisible({ timeout: 30_000 });
-    await cityDropdown.click();
-    await page.getByRole('menuitem', { name: cityName, exact: true }).click();
+    await chooseOption(page, cityDropdown, cityName);
     await expect(page).toHaveURL(new RegExp(`city=${cityId}`));
   }
   // exact: another route of the city also shows a count (e.g. "112 coletas"); the filter bar rewrites ?city=, so
@@ -73,11 +73,11 @@ test.describe('Inserir dados de rotas - city admin', () => {
     await openWithFixtureCollects(page, cityId, routeId, routeName);
     await expect(page.getByText(/Inserir dados de rotas - /)).toBeVisible();
 
-    const residue = page.locator('select');
-    await residue.selectOption('RECYCLED');
+    const residue = selectByLabelText(page, 'Filtrar coletas por tipo de residuo');
+    await chooseOption(page, residue, 'Recicláveis');
     // The route filter compares the route's residue type with the chosen one (client side)
     await expect(page.getByText('Sem rotas cadastradas!').or(page.getByText(routeName).first())).toBeVisible();
-    await residue.selectOption('');
+    await chooseOption(page, residue, 'Todos os tipos');
     await expect(page.getByText('2 coletas', { exact: true })).toBeVisible();
   });
 

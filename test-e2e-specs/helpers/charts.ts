@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { stubApi } from './stub';
+import { chooseOption } from './ui';
 
 /**
  * Per-route dashboard metrics (GET /metrics/{city}/dashboard?routeId=...). The detail pages only draw
@@ -55,28 +56,16 @@ export function chartSection(page: Page, title: string) {
 }
 
 /**
- * Opens the chart's period menu, picks a period and checks the trigger now shows it.
- * The menu can be closed by a chart re-render right after opening, so opening is retried (same
- * approach as the dashboard spec).
+ * Picks a period in the chart's period Select and checks the trigger now shows it.
+ * (On `main` the chart's Dropdown is the app's Radix Select: a combobox with options, no longer a menu.)
  */
 export async function switchChartPeriod(page: Page, title: string, from: string, to: string) {
   const section = chartSection(page, title);
-  const item = page.getByRole('menuitem', { name: to });
+  const trigger = section.getByRole('combobox');
 
-  await expect(async () => {
-    // Near the bottom edge the menu is repositioned while the page scrolls, so bring the chart into view first
-    await section.scrollIntoViewIfNeeded();
-    if (!(await item.isVisible())) await section.getByText(from, { exact: true }).click();
-    await expect(item).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 15_000 });
-
-  // The wrapper <div onClick> around each item holds the app's handler; the chart keeps re-laying out, so a
-  // pointer click never sees a "stable" element. Dispatching the click reaches the same handler.
-  await item.dispatchEvent('click');
-  await expect(section.getByText(to, { exact: true })).toBeVisible();
-
-  // A dispatched click skips Radix's own "select and close", so close the menu: otherwise its items stay
-  // visible and the next chart's menu would look already open.
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('menuitem')).toHaveCount(0);
+  // Near the bottom edge the popup is repositioned while the page scrolls, so bring the chart into view first
+  await section.scrollIntoViewIfNeeded();
+  await expect(trigger).toHaveText(from);
+  await chooseOption(page, trigger, to);
+  await expect(trigger).toHaveText(to);
 }

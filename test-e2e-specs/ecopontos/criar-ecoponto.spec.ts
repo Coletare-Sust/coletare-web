@@ -41,7 +41,7 @@ test.describe('Criar Ecoponto Page', () => {
     await page.getByRole('button', { name: 'Criar Ecoponto' }).click();
 
     // The same message is rendered twice: as a toast and as the inline error in the form
-    const message = 'Preencha todos os campos obrigatórios.';
+    const message = 'Preencha o nome e escolha o local no mapa ou pela busca de endereço.';
     await expect(page.getByRole('main').getByText(message)).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText(message).first()).toBeVisible();
   });

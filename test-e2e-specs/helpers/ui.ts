@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Locators shared by several specs.
@@ -38,4 +38,28 @@ export function collectDialogs(page: Page) {
     await dialog.dismiss();
   });
   return dialogs;
+}
+
+/**
+ * The app's Select (src/components/atoms/Select, Radix) replaced the native <select> on `main`: its trigger is a
+ * `combobox` and the choices are `option`s in a popup, so `selectOption()` no longer works. Opens the trigger,
+ * picks the option by its visible label and waits for the popup to close.
+ */
+export async function chooseOption(page: Page, trigger: Locator, label: string | RegExp) {
+  await trigger.click();
+  await page.getByRole('option', typeof label === 'string' ? { name: label, exact: true } : { name: label }).click();
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+}
+
+/** A Select that has no aria-label, found by the <label> text shown next to it (same wrapper element). */
+export function selectByLabelText(page: Page, labelText: string) {
+  return page.getByText(labelText, { exact: true }).locator('xpath=..').getByRole('combobox');
+}
+
+/**
+ * Platform admin's city picker in the filter bar (a Select). The route search next to it is also a
+ * `combobox` (a Popover button); only Radix Select triggers carry aria-autocomplete="none".
+ */
+export function cityPicker(page: Page) {
+  return page.locator('form [role="combobox"][aria-autocomplete="none"]').first();
 }

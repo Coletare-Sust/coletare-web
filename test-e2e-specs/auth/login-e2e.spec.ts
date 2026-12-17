@@ -7,6 +7,7 @@
 import { test, expect } from '../fixtures';
 import { credentials, uiLogin } from '../helpers/session';
 import { ANONYMOUS } from '../helpers/stub';
+import { loginForm } from '../helpers/ui';
 
 test.use({ storageState: ANONYMOUS });
 
@@ -15,7 +16,7 @@ test.describe('Authentication - E2E', () => {
     await page.goto('/dashboard');
 
     await expect(page).toHaveURL(/localhost:3000\/?$/, { timeout: 20_000 });
-    await expect(page.getByPlaceholder('Insira seu email')).toBeVisible();
+    await expect(loginForm(page).email).toBeVisible();
   });
 
   test('Login → access protected page → logout → session is gone', async ({ page }) => {
@@ -30,10 +31,13 @@ test.describe('Authentication - E2E', () => {
     await expect(page).toHaveURL(/\/cadastrar-veiculo/);
     await expect(page.getByText('Acesso restrito')).toHaveCount(0);
 
-    // Logout from the header sends the user back to the login form
-    await page.getByText('Sair', { exact: true }).click();
+    // Logout: account menu at the bottom of the sidebar -> "Sair" -> confirmation -> back to the login form
+    await page.locator('aside').getByRole('button', { name: 'Menu da conta' }).click();
+    await page.getByRole('menuitem', { name: 'Sair' }).click();
+    await expect(page.getByRole('dialog').getByText('Sair da conta?')).toBeVisible();
+    await page.getByRole('button', { name: 'Confirmar' }).click();
     await expect(page).toHaveURL(/localhost:3000\/?$/, { timeout: 20_000 });
-    await expect(page.getByPlaceholder('Insira seu email')).toBeVisible();
+    await expect(loginForm(page).email).toBeVisible();
 
     // ...and the session really ended: a protected page bounces back to the login
     await page.goto('/dashboard');
