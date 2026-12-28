@@ -12,9 +12,13 @@ import ConfirmationModal from "@molecules/ConfirmationModal/confirmationModal";
 import TransitionModal from "@molecules/TransitionModal/transitionModal";
 import { wrapper } from "@/common/constants/wrapper";
 import { errorToast, successToast } from "@/hooks/useAppToast";
+import { hasPermission } from "@/common/accessControl/permissions";
+import useAuth from "@/hooks/useAuth";
+import useProfile from "@/hooks/queries/useProfile";
 import useAllCities from "@/hooks/queries/useAllCities";
 import {
   useApiKeys,
+  useCreateCityIntegration,
   useCreateIntegrationClient,
   useIntegrationClients,
   useIssueApiKey,
@@ -123,21 +127,28 @@ const RevealKeyDialog = ({
 
 const ClientKeys = ({
   client,
+  cityId,
+  canManage,
   onIssued,
   askConfirm
 }: {
   client: IntegrationClient;
+  cityId?: string;
+  canManage: boolean;
   onIssued: (issued: IssuedApiKey) => void;
   askConfirm: AskConfirm;
 }) => {
-  const { data: keys, isLoading } = useApiKeys(client.id);
-  const { mutateAsync: issue, isLoading: issuing } = useIssueApiKey(client.id);
-  const { mutateAsync: rotate } = useRotateApiKey(client.id);
-  const { mutateAsync: revoke } = useRevokeApiKey(client.id);
+  const { data: keys, isLoading } = useApiKeys(client.id, cityId);
+  const { mutateAsync: issue, isLoading: issuing } = useIssueApiKey(
+    client.id,
+    cityId
+  );
+  const { mutateAsync: rotate } = useRotateApiKey(client.id, cityId);
+  const { mutateAsync: revoke } = useRevokeApiKey(client.id, cityId);
 
   async function handleIssue() {
     try {
-      onIssued(await issue(undefined));
+      onIssued(await issue());
     } catch (err: any) {
       errorToast(err?.message || "Não foi possível emitir a chave.");
     }
@@ -175,14 +186,16 @@ const ClientKeys = ({
     <div className="mt-6 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-semibold text-greenDark-800">Chaves de API</p>
-        <Button
-          className="h-fit w-fit"
-          loading={issuing}
-          disabled={client.status !== "ACTIVE"}
-          onClick={handleIssue}
-        >
-          Emitir chave
-        </Button>
+        {canManage && (
+          <Button
+            className="h-fit w-fit"
+            loading={issuing}
+            disabled={client.status !== "ACTIVE"}
+            onClick={handleIssue}
+          >
+            Emitir chave
+          </Button>
+        )}
       </div>
 
       {isLoading ? (
@@ -208,7 +221,7 @@ const ClientKeys = ({
                   {formatDate(key.lastUsedAt)}
                 </p>
               </div>
-              {key.status === "ACTIVE" && (
+              {canManage && key.status === "ACTIVE" && (
                 <div className="flex gap-2">
                   <Button
                     variant="outline"
@@ -236,45 +249,47 @@ const ClientKeys = ({
 
 // ---------- Formulário de novo parceiro ----------
 
-const NewClientForm = ({ onDone }: { onDone: () => void }) => {
-  const { data: cities } = useAllCities();
-  const { mutateAsync: create, isLoading } = useCreateIntegrationClient();
+type NewIntegration = {
+  name: string;
+  ownerEmails: string[];
+  environment: IntegrationEnvironment;
+  ipAllowlist: string[];
+};
 
+type IntegrationFormProps = {
+  nameLabel: string;
+  namePlaceholder: string;
+  initialEnvironment: IntegrationEnvironment;
+  isLoading: boolean;
+  /** Campos além dos comuns. */
+  children?: React.ReactNode;
+  onSubmit: (integration: NewIntegration) => void;
+  onCancel: () => void;
+};
+
+const IntegrationForm = ({
+  nameLabel,
+  namePlaceholder,
+  initialEnvironment,
+  isLoading,
+  children,
+  onSubmit,
+  onCancel
+}: IntegrationFormProps) => {
   const [name, setName] = useState("");
   const [emails, setEmails] = useState("");
   const [ips, setIps] = useState("");
   const [environment, setEnvironment] =
-    useState<IntegrationEnvironment>("LIVE");
-  const [cityIds, setCityIds] = useState<string[]>([]);
+    useState<IntegrationEnvironment>(initialEnvironment);
 
-  function toggleCity(id: string, checked: boolean) {
-    setCityIds((prev) =>
-      checked ? [...prev, id] : prev.filter((item) => item !== id)
-    );
-  }
-
-  async function handleSubmit(event: React.FormEvent) {
+  function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    const ownerEmails = splitList(emails);
-    if (!name.trim() || ownerEmails.length === 0 || cityIds.length === 0) {
-      return errorToast(
-        "Informe nome, e-mail do responsável e ao menos uma cidade."
-      );
-    }
-    try {
-      await create({
-        name: name.trim(),
-        ownerEmails,
-        allowedCityIds: cityIds,
-        scopes: ["BIOMASS_READ"],
-        environment,
-        ipAllowlist: splitList(ips)
-      });
-      successToast("Integração cadastrada. Agora emita a chave.");
-      onDone();
-    } catch (err: any) {
-      errorToast(err?.message || "Não foi possível cadastrar a integração.");
-    }
+    onSubmit({
+      name: name.trim(),
+      ownerEmails: splitList(emails),
+      environment,
+      ipAllowlist: splitList(ips)
+    });
   }
 
   return (
@@ -283,8 +298,8 @@ const NewClientForm = ({ onDone }: { onDone: () => void }) => {
       className="mb-10 flex max-w-2xl flex-col gap-4 rounded-lg border border-greenBlue-400 bg-white-1000 p-6"
     >
       <InputField
-        label="Nome do parceiro"
-        placeholder="Digite o nome do parceiro"
+        label={nameLabel}
+        placeholder={namePlaceholder}
         name="name"
         value={name}
         onChange={(e) => setName(e.target.value)}
@@ -323,6 +338,79 @@ const NewClientForm = ({ onDone }: { onDone: () => void }) => {
         />
       </div>
 
+      {children}
+
+      <div className="flex gap-3">
+        <Button buttonType="submit" className="w-fit" loading={isLoading}>
+          Cadastrar integração
+        </Button>
+        <Button
+          variant="outline"
+          buttonType="button"
+          className="w-fit"
+          onClick={onCancel}
+        >
+          Cancelar
+        </Button>
+      </div>
+    </form>
+  );
+};
+
+/** Cadastra e avisa; o formulário só fecha se deu certo. */
+async function saveIntegration(
+  save: () => Promise<unknown>,
+  onDone: () => void
+) {
+  try {
+    await save();
+    successToast("Integração cadastrada. Agora emita a chave.");
+    onDone();
+  } catch (err: any) {
+    errorToast(err?.message || "Não foi possível cadastrar a integração.");
+  }
+}
+
+const NewClientForm = ({ onDone }: { onDone: () => void }) => {
+  const { data: cities } = useAllCities();
+  const { mutateAsync: create, isLoading } = useCreateIntegrationClient();
+  const [cityIds, setCityIds] = useState<string[]>([]);
+
+  function toggleCity(id: string, checked: boolean) {
+    setCityIds((prev) =>
+      checked ? [...prev, id] : prev.filter((item) => item !== id)
+    );
+  }
+
+  function handleSubmit(integration: NewIntegration) {
+    if (
+      !integration.name ||
+      integration.ownerEmails.length === 0 ||
+      cityIds.length === 0
+    ) {
+      errorToast("Informe nome, e-mail do responsável e ao menos uma cidade.");
+      return;
+    }
+    saveIntegration(
+      () =>
+        create({
+          ...integration,
+          allowedCityIds: cityIds,
+          scopes: ["BIOMASS_READ"]
+        }),
+      onDone
+    );
+  }
+
+  return (
+    <IntegrationForm
+      nameLabel="Nome do parceiro"
+      namePlaceholder="Digite o nome do parceiro"
+      initialEnvironment="LIVE"
+      isLoading={isLoading}
+      onSubmit={handleSubmit}
+      onCancel={onDone}
+    >
       <fieldset>
         <legend className="mb-2 font-medium text-greenDark-800">
           Cidades liberadas
@@ -347,30 +435,75 @@ const NewClientForm = ({ onDone }: { onDone: () => void }) => {
           ))}
         </div>
       </fieldset>
+    </IntegrationForm>
+  );
+};
 
-      <div className="flex gap-3">
-        <Button buttonType="submit" className="w-fit" loading={isLoading}>
-          Cadastrar integração
-        </Button>
-        <Button
-          variant="outline"
-          buttonType="button"
-          className="w-fit"
-          onClick={onDone}
-        >
-          Cancelar
-        </Button>
-      </div>
-    </form>
+const NewCityIntegrationForm = ({
+  cityId,
+  onDone
+}: {
+  cityId: string;
+  onDone: () => void;
+}) => {
+  const { mutateAsync: create, isLoading } = useCreateCityIntegration(cityId);
+
+  function handleSubmit(integration: NewIntegration) {
+    if (!integration.name || integration.ownerEmails.length === 0) {
+      errorToast("Informe nome e e-mail do responsável.");
+      return;
+    }
+    saveIntegration(() => create(integration), onDone);
+  }
+
+  return (
+    <IntegrationForm
+      nameLabel="Nome da integração"
+      namePlaceholder="Digite o nome da integração"
+      initialEnvironment="TEST"
+      isLoading={isLoading}
+      onSubmit={handleSubmit}
+      onCancel={onDone}
+    />
+  );
+};
+
+/** Só a Pegasus vê: a prefeitura só tem integrações dela mesma. */
+const ClientCities = ({ client }: { client: IntegrationClient }) => {
+  const { data: cities } = useAllCities();
+  const cityName = (id: string) =>
+    cities?.find((city) => city.id === id)?.name ?? id;
+
+  return (
+    <>
+      <p>
+        <strong>Cidades:</strong>{" "}
+        {client.allowedCityIds.map(cityName).join(", ")}
+      </p>
+      {client.ownerCityId && (
+        <p>
+          <strong>Cadastrada por:</strong> {cityName(client.ownerCityId)}
+        </p>
+      )}
+    </>
   );
 };
 
 // ---------- Página ----------
 
 const IntegracoesPage = () => {
-  const { data: clients, isLoading } = useIntegrationClients();
-  const { data: cities } = useAllCities();
-  const { mutateAsync: updateClient } = useUpdateIntegrationClient();
+  const { userUid } = useAuth();
+  const { data: user } = useProfile(userUid);
+  // A Pegasus cuida das integrações de todos; a prefeitura, das próprias.
+  const isPlatform = user?.role === "platformAdmin";
+  const cityId = isPlatform ? undefined : (user?.cityId as string);
+  const canManage = hasPermission(
+    user,
+    isPlatform ? "INTEGRATION_CLIENT_MANAGE" : "CITY_INTEGRATION_MANAGE"
+  );
+
+  const { data: clients, isLoading } = useIntegrationClients(cityId);
+  const { mutateAsync: updateClient } = useUpdateIntegrationClient(cityId);
 
   const [showForm, setShowForm] = useState(false);
   const [openItem, setOpenItem] = useState("");
@@ -398,11 +531,7 @@ const IntegracoesPage = () => {
     }
   }
 
-  const cityName = (id: string) =>
-    cities?.find((city) => city.id === id)?.name ?? id;
-
-  async function changeStatus(client: IntegrationClient) {
-    const suspending = client.status === "ACTIVE";
+  async function changeStatus(client: IntegrationClient, suspending: boolean) {
     try {
       await updateClient({
         clientId: client.id,
@@ -416,31 +545,52 @@ const IntegracoesPage = () => {
     }
   }
 
-  function toggleStatus(client: IntegrationClient) {
-    if (client.status === "ACTIVE") {
-      askConfirm(
-        "Suspender integração",
-        "Suspender bloqueia todas as chaves deste parceiro.",
-        () => changeStatus(client),
-        true
-      );
-    } else {
-      changeStatus(client);
-    }
-  }
+  const suspend = (client: IntegrationClient) =>
+    askConfirm(
+      "Suspender integração",
+      isPlatform && client.ownerCityId
+        ? "Suspender bloqueia todas as chaves, e a prefeitura não consegue reativar."
+        : "Suspender bloqueia todas as chaves desta integração.",
+      () => changeStatus(client, true),
+      true
+    );
+
+  // A Pegasus também pode suspender o que a prefeitura já suspendeu, para ela não reativar.
+  const canSuspend = (client: IntegrationClient) =>
+    client.status === "ACTIVE" ||
+    (isPlatform && Boolean(client.ownerCityId) && !client.suspendedByPlatform);
+
+  const canReactivate = (client: IntegrationClient) =>
+    client.status === "SUSPENDED" &&
+    (isPlatform || !client.suspendedByPlatform);
+
+  const statusLabel = (client: IntegrationClient) => {
+    if (client.status === "ACTIVE") return "Ativa";
+    return client.ownerCityId && client.suspendedByPlatform
+      ? "Suspensa pela Pegasus"
+      : "Suspensa";
+  };
 
   return (
     <div style={wrapper} className="py-14">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3 sm:mb-14">
         <Title>Integrações</Title>
-        {!showForm && (
+        {canManage && !showForm && (
           <Button className="w-fit" onClick={() => setShowForm(true)}>
             Nova integração
           </Button>
         )}
       </div>
 
-      {showForm && <NewClientForm onDone={() => setShowForm(false)} />}
+      {showForm &&
+        (cityId ? (
+          <NewCityIntegrationForm
+            cityId={cityId}
+            onDone={() => setShowForm(false)}
+          />
+        ) : (
+          <NewClientForm onDone={() => setShowForm(false)} />
+        ))}
 
       {isLoading ? (
         <LoadingComponent />
@@ -475,7 +625,7 @@ const IntegracoesPage = () => {
                       client.status === "ACTIVE" ? "success" : "destructive"
                     }
                   >
-                    {client.status === "ACTIVE" ? "Ativa" : "Suspensa"}
+                    {statusLabel(client)}
                   </Badge>
                 )
               }
@@ -488,10 +638,7 @@ const IntegracoesPage = () => {
                       <strong>Responsáveis:</strong>{" "}
                       {client.ownerEmails.join(", ")}
                     </p>
-                    <p>
-                      <strong>Cidades:</strong>{" "}
-                      {client.allowedCityIds.map(cityName).join(", ")}
-                    </p>
+                    {isPlatform && <ClientCities client={client} />}
                     <p>
                       <strong>IPs permitidos:</strong>{" "}
                       {client.ipAllowlist.length
@@ -499,19 +646,33 @@ const IntegracoesPage = () => {
                         : "qualquer"}
                     </p>
                   </div>
-                  <Button
-                    variant={
-                      client.status === "ACTIVE" ? "destructive" : "primary"
-                    }
-                    className="h-fit w-fit"
-                    onClick={() => toggleStatus(client)}
-                  >
-                    {client.status === "ACTIVE" ? "Suspender" : "Reativar"}
-                  </Button>
+                  {canManage && (
+                    <div className="flex gap-2">
+                      {canReactivate(client) && (
+                        <Button
+                          className="h-fit w-fit"
+                          onClick={() => changeStatus(client, false)}
+                        >
+                          Reativar
+                        </Button>
+                      )}
+                      {canSuspend(client) && (
+                        <Button
+                          variant="destructive"
+                          className="h-fit w-fit"
+                          onClick={() => suspend(client)}
+                        >
+                          Suspender
+                        </Button>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <ClientKeys
                   client={client}
+                  cityId={cityId}
+                  canManage={canManage}
                   onIssued={setIssued}
                   askConfirm={askConfirm}
                 />
