@@ -1,0 +1,5 @@
+GET /access/permissions 200
+GET /access/users/antiga/permissions 200
+GET /auth/me 200
+GET /user/all-cities 200
+GET /withdrawal-request/pegasus/city/count 200

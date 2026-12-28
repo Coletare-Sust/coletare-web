@@ -1,0 +1,8 @@
+GET /auth/me 200
+GET /collect/antiga/city 200
+GET /collect/undefined/city 200
+GET /route/antiga/city 200
+GET /route/antiga/city/page?page=0&size=10 200
+GET /route/undefined/city 200
+GET /user/all-cities 200
+GET /withdrawal-request/pegasus/city/count 200

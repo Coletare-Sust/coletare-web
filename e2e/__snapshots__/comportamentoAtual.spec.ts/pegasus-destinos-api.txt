@@ -1,0 +1,3 @@
+GET /auth/me 200
+GET /disposal-site/pegasus/city/page?page=0&size=10 200
+GET /withdrawal-request/pegasus/city/count 200

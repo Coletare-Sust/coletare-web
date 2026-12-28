@@ -1,0 +1,4 @@
+GET /auth/me 200
+GET /route/antiga/city 200
+GET /user/antiga/city 200
+GET /withdrawal-request/antiga/city/count 200
