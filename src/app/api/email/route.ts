@@ -1,7 +1,9 @@
+import path from "path";
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { z } from "zod";
 import { requireRole } from "@/utils/serverSession";
+import { EMAIL_BANNER_CID } from "@/utils/emailLayout";
 
 const bodySchema = z.object({
   email: z.string().email().max(254),
@@ -33,11 +35,18 @@ export async function POST(request: Request) {
 
   try {
     await transporter.sendMail({
-      from: `Coletare <${user}>`,
+      from: `Coletapp <${user}>`,
       to: data.email,
       replyTo: user,
       subject: data.subject,
-      html: data.html
+      html: data.html,
+      attachments: [
+        {
+          filename: "coletapp.png",
+          path: path.join(process.cwd(), "public", "coletapp-banner.png"),
+          cid: EMAIL_BANNER_CID
+        }
+      ]
     });
     return NextResponse.json({ error: null });
   } catch (error) {

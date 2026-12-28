@@ -223,3 +223,24 @@ test("o membro vê o nome da prefeitura na conta", async ({ page }) => {
   await page.getByRole("button", { name: "Menu da conta" }).click();
   await expect(page.getByRole("menu")).toContainText("Cidade Piloto");
 });
+
+test("a Pegasus notifica a cidade com o e-mail na identidade do Coletapp", async ({
+  page
+}) => {
+  await login(page, "pegasus@e2e.test");
+  await expect(page).toHaveURL(/\/dashboard/);
+  let sent = { html: "" };
+  await page.route("**/api/email", (route) => {
+    sent = route.request().postDataJSON();
+    return route.fulfill({ json: { error: null } });
+  });
+  await page.goto("/solicitacoes-retirada");
+  await page.getByRole("combobox").filter({ hasText: "Cidade" }).click();
+  await page.getByRole("option", { name: "Cidade Piloto" }).click();
+  await expect(page.getByText("Rua do Pedido, 9").first()).toBeVisible();
+  await page.getByRole("button", { name: /notificar/i }).click();
+  await expect(page.getByText("Município notificado!")).toBeVisible();
+  expect(sent.html).toContain("cid:coletapp-banner");
+  expect(sent.html).toContain("Rua do Pedido, 9");
+  expect(sent.html).toContain("/solicitacoes-retirada");
+});
