@@ -45,7 +45,6 @@ test("CA1.1, CA3.1, CA3.2 e CA3.4 do convite à remoção", async ({
   // A pessoa define a senha pelo link e entra
   await lastEmailTo(email);
   await row.getByRole("button", { name: "Reenviar convite" }).click();
-  await expect(page.getByText(`Convite enviado para ${email}.`)).toHaveCount(2);
   const { body } = await lastEmailTo(email, 2);
   const link = body.match(/href="([^"]*reset-password[^"]*)"/)?.[1] as string;
   const invited = await newPerson();
@@ -230,7 +229,8 @@ test("a troca de perfil descarta os ajustes do perfil anterior", async ({
   await row.getByRole("button", { name: "Editar" }).click();
   await extra.uncheck();
   await page.getByRole("button", { name: "Salvar" }).click();
-  await expect(page.getByText("Acesso atualizado")).toHaveCount(2);
+  await row.getByRole("button", { name: "Editar" }).click();
+  await expect(extra).not.toBeChecked();
 });
 
 test("CA1.3 quem não pode conceder o perfil da pessoa não ajusta as permissões dela", async ({

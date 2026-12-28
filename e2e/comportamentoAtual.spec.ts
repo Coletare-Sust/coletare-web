@@ -83,8 +83,9 @@ for (const account of ACCOUNTS) {
         if (url.origin !== API_URL || url.pathname.startsWith("/ws")) return;
         const method = response.request().method();
         if (method === "OPTIONS") return;
-        // O dashboard às vezes pede a cidade antes de ler a URL: depende do tempo, não da mudança.
-        if (url.pathname.includes("/undefined/")) return;
+        // Com ?city=, a Pegasus às vezes pede a cidade antes de ler a URL: depende do tempo, não da mudança.
+        if (screen.includes("?city=") && url.pathname.includes("/undefined/"))
+          return;
         calls.add(
           `${method} ${url.pathname}${url.search} ${response.status()}`
         );
