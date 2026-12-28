@@ -80,7 +80,10 @@ test("CA1.1, CA3.1, CA3.2 e CA3.4 do convite à remoção", async ({
   );
   expect(issued.status()).toBe(201);
 
-  // Muda o perfil: vale sem novo login
+  // Muda o perfil: vale sem novo login, mesmo com o perfil antigo guardado no navegador
+  await expect
+    .poll(() => member.evaluate(() => JSON.stringify(localStorage)))
+    .toContain("CITY_INTEGRATION_READ");
   await page.reload();
   await expect(row).toContainText("Ativo");
   await row.getByRole("button", { name: "Editar" }).click();

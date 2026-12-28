@@ -9,10 +9,11 @@ import {
   signInWithEmailAndPasswordLocal,
   waitForUser
 } from "@/store/services/auth";
-import { deleteUserDoc } from "@/store/services/user";
+import { deleteUserDoc, mapUserResponseToEntity } from "@/store/services/user";
 import { UserEntity as UserDoc } from "@/common/entities/user";
 import { AUTHORIZATION_EXPIRED_EVENT } from "@/utils/apiFetch";
-import { clearQueryCache } from "@/store/providers/queryClient";
+import { clearQueryCache, queryClient } from "@/store/providers/queryClient";
+import { getProfileQueryKey } from "@/hooks/queries/useProfile";
 
 import AuthContext from "./context";
 
@@ -87,6 +88,11 @@ const AuthProvider = ({ children }: Props) => {
       setLoading((prev) => ({ ...prev, onAuthUserChanged: true }));
       waitForUser(async (userCred) => {
         if (userCred) {
+          // O perfil guardado no navegador vale por muito tempo; o acesso pode ter mudado.
+          queryClient.setQueryData(
+            getProfileQueryKey(userCred.uid),
+            mapUserResponseToEntity(userCred)
+          );
           setUserUid(userCred.uid);
         } else {
           setUserUid("");

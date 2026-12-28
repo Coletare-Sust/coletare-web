@@ -164,7 +164,7 @@ function extractPermissions(dto: UserResponseDTO) {
 
 // ---------- Mappers ----------
 
-function mapUserResponseToEntity(dto: UserResponseDTO): UserEntity {
+export function mapUserResponseToEntity(dto: UserResponseDTO): UserEntity {
   const role = normalizeRole(dto.role);
   return {
     id: dto.id,
