@@ -16,6 +16,7 @@ import registerCollaboratorFormSchema from "@/validations/registerCollaborator";
 import { successToast, errorToast } from "@/hooks/useAppToast";
 import useProfile from "@/hooks/queries/useProfile";
 import useAuth from "@/hooks/useAuth";
+import { getWorkingCityId } from "@/common/accessControl/cityScope";
 
 type registerCollaborator = z.infer<typeof registerCollaboratorFormSchema>;
 
@@ -67,7 +68,7 @@ const CadastrarVeiculoPage = () => {
           name: formData.name,
           cpf: formData.cpf,
           role: "employee",
-          cityId: user?.id as string,
+          cityId: getWorkingCityId(user),
           email: null,
           image: null,
           supportEmail: null,

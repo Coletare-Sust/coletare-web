@@ -125,10 +125,12 @@ const Solicitations = () => {
       if (isAdmin) {
         setDropdownValue(cities[0].id);
       } else {
-        setDropdownValue(cities.find((c) => c.id === user?.id)?.id as string);
+        setDropdownValue(
+          cities.find((c) => c.id === user?.cityId)?.id as string
+        );
       }
     }
-  }, [cities, isAdmin, user?.id]);
+  }, [cities, isAdmin, user?.cityId]);
 
   useEffect(() => {
     router.push(`/solicitacoes-retirada?city=${dropdownValue}`, {

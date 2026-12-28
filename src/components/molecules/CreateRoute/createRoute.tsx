@@ -32,6 +32,7 @@ import {
 import { CreateRouteProps } from "./types";
 import { initialDays, weekDays } from "./constants";
 import InputField from "../InputField/inputField";
+import { getWorkingCityId } from "@/common/accessControl/cityScope";
 
 const residueTypeLabels = Object.values(RESIDUE_TYPE_LABELS);
 
@@ -62,7 +63,9 @@ const CreateRoute = ({
   );
   const { userUid } = useAuth();
   const { data: user } = useProfile(userUid);
-  const { data: solicitations } = useAllWithdrawalsRequest(user?.id as string);
+  const { data: solicitations } = useAllWithdrawalsRequest(
+    getWorkingCityId(user)
+  );
   const [activeResidue, setActiveResidue] = useState("");
   const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
   const [routeName, setRouteName] = useState("");
@@ -298,7 +301,7 @@ const CreateRoute = ({
       polyline: polylineEncoded ?? "",
       polylinePoints: polylinePoints.length > 0 ? polylinePoints : null,
       wasChecked: false,
-      cityId: user?.id as string,
+      cityId: getWorkingCityId(user),
       isSpecial,
       withdrawalRequestsIds: activeSuggestions.map((item) => item.id) ?? []
     };
@@ -326,7 +329,7 @@ const CreateRoute = ({
         polyline: polylineEncoded ?? "",
         polylinePoints: polylinePoints.length > 0 ? polylinePoints : null,
         wasChecked: false,
-        cityId: user?.id as string,
+        cityId: getWorkingCityId(user),
         isSpecial,
         withdrawalRequestsIds: activeSuggestions.map((item) => item.id) ?? []
       };

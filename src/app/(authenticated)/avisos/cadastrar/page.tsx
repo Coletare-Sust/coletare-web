@@ -6,6 +6,7 @@ import useAuth from "@/hooks/useAuth";
 import useProfile from "@/hooks/queries/useProfile";
 import { useRouter } from "next/navigation";
 import WarningForm from "@/components/organisms/WarningForm/WarningForm";
+import { getWorkingCityId } from "@/common/accessControl/cityScope";
 
 export default function PostPage() {
   const { userUid } = useAuth();
@@ -34,7 +35,7 @@ export default function PostPage() {
 
     setLoading(true);
     try {
-      await createWarningService(user.id, {
+      await createWarningService(getWorkingCityId(user), {
         title,
         description,
         image: image instanceof File ? image : null

@@ -18,6 +18,7 @@ import { errorToast, successToast } from "@/hooks/useAppToast";
 import DatePicker from "@/components/molecules/DatePicker/datePicker";
 import { endOfDay, startOfDay } from "date-fns";
 import PaginationControls from "@/components/molecules/PaginationControls/paginationControls";
+import { getWorkingCityId } from "@/common/accessControl/cityScope";
 
 export default function ListaDeAvisosPag() {
   const { userUid } = useAuth();
@@ -62,7 +63,7 @@ export default function ListaDeAvisosPag() {
       try {
         setIsLoading(true);
         const fetchedWarnings = await getWarningsPageService(
-          user.id,
+          getWorkingCityId(user),
           page,
           pageSize,
           {

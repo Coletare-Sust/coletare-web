@@ -24,6 +24,7 @@ import LoadingComponent from "@atoms/Loading/loading";
 import Input from "@atoms/Input/input";
 import LocationDetail from "@/components/molecules/LocationDetail/LocationDetail";
 import PaginationControls from "@/components/molecules/PaginationControls/paginationControls";
+import { getWorkingCityId } from "@/common/accessControl/cityScope";
 
 const PAGE_SIZE = 10;
 
@@ -36,7 +37,7 @@ const EcopontosPage = () => {
 
   const { userUid } = useAuth();
   const { data: user } = useProfile(userUid);
-  const cityId = user?.id as string;
+  const cityId = getWorkingCityId(user);
 
   const { mutateAsync: deletePoint } = useDeleteEcoponto(cityId);
 

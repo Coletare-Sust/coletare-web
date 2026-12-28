@@ -22,6 +22,7 @@ import { getRouteAccessRule } from "@/common/accessControl/routes";
 
 import { linksAdmin, linksCity } from "@molecules/MainHeader/constants";
 import { cn } from "@/utils";
+import { getWorkingCityId } from "@/common/accessControl/cityScope";
 
 const libraries: Libraries = ["places", "geometry", "drawing", "visualization"];
 
@@ -42,7 +43,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const baseLinks = [...linksCity, ...linksAdmin];
 
   const { data: openedSolicitationsCount = 0 } = useWithdrawalRequestCount(
-    user?.id as string
+    getWorkingCityId(user)
   );
 
   const linksComNotificacao = baseLinks

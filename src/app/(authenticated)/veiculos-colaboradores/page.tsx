@@ -12,11 +12,12 @@ import useAllCollaborators from "@/hooks/queries/useAllCollaborators";
 import InfoCard from "./components/InfoCard/infoCard";
 import useProfile from "@/hooks/queries/useProfile";
 import useAuth from "@/hooks/useAuth";
+import { getWorkingCityId } from "@/common/accessControl/cityScope";
 
 const VeiculosColaboradoresPage = () => {
   const { userUid } = useAuth();
   const { data: user } = useProfile(userUid);
-  const cityId = user?.id as string;
+  const cityId = getWorkingCityId(user);
   const { data: collaborators, isLoading: isLoadingCollaborators } =
     useAllCollaborators(cityId);
   const { data: vehicles, isLoading: isLoadingVehicles } =
