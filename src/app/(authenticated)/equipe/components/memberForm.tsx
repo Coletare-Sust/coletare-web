@@ -45,8 +45,9 @@ export default function MemberForm({
     extras.length + revoked.length > 0
   );
 
-  const profilePermissions =
-    access.profiles.find((item) => item.key === profile)?.permissions ?? [];
+  // Quem edita só recebe os perfis que pode conceder; o atual da pessoa pode não estar entre eles.
+  const selectedProfile = access.profiles.find((item) => item.key === profile);
+  const profilePermissions = selectedProfile?.permissions ?? [];
 
   const isChecked = (key: string) =>
     profilePermissions.includes(key)
@@ -146,7 +147,13 @@ export default function MemberForm({
         </div>
       </fieldset>
 
-      {profile && (
+      {profile && !selectedProfile && (
+        <p className="text-sm text-greenDark-800">
+          Você não pode ajustar o perfil atual desta pessoa. Escolha outro para
+          mudar o acesso dela.
+        </p>
+      )}
+      {selectedProfile && (
         <div>
           <Button
             variant="ghost"

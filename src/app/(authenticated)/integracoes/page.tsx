@@ -545,12 +545,19 @@ const IntegracoesPage = () => {
     }
   }
 
+  function suspendWarning(client: IntegrationClient) {
+    if (!isPlatform) {
+      return "Suspender bloqueia todas as chaves desta integração.";
+    }
+    return client.ownerCityId
+      ? "Suspender bloqueia todas as chaves, e a prefeitura não consegue reativar."
+      : "Suspender bloqueia todas as chaves deste parceiro.";
+  }
+
   const suspend = (client: IntegrationClient) =>
     askConfirm(
       "Suspender integração",
-      isPlatform && client.ownerCityId
-        ? "Suspender bloqueia todas as chaves, e a prefeitura não consegue reativar."
-        : "Suspender bloqueia todas as chaves desta integração.",
+      suspendWarning(client),
       () => changeStatus(client, true),
       true
     );

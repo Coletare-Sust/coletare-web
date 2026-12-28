@@ -43,7 +43,6 @@ const VeiculosColaboradoresPage = () => {
     <div style={wrapper} className="py-14">
       {canReadVehicles && (
         <section>
-          {" "}
           <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
             <Title>Veículos</Title>
             <div className="flex flex-wrap gap-3 sm:gap-6">

@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import Title from "@atoms/Title/title";
 import Dropdown from "@atoms/Dropdown/dropdown";
+import LoadingComponent from "@atoms/Loading/loading";
 import { wrapper } from "@/common/constants/wrapper";
 import { hasPermission } from "@/common/accessControl/permissions";
 import useAuth from "@/hooks/useAuth";
@@ -16,11 +17,20 @@ type TeamProps = { currentUserId: string; canManage: boolean };
 
 /** A Pegasus não tem cidade própria: escolhe de qual equipe vai cuidar. */
 function AnyCityTeam(props: TeamProps) {
-  const { data: cities = [] } = useAllCities();
+  const { data: cities = [], isLoading, isError } = useAllCities();
   const [chosenId, setChosenId] = useState<string | null>(null);
   const city = cities.find((item) => item.id === chosenId) ?? cities[0];
 
-  if (!city) return null;
+  if (isLoading) return <LoadingComponent />;
+  if (!city) {
+    return (
+      <p role={isError ? "alert" : undefined} className="text-greenDark-800">
+        {isError
+          ? "Não foi possível carregar as cidades. Recarregue a página."
+          : "Nenhuma cidade cadastrada."}
+      </p>
+    );
+  }
   return (
     <>
       <Dropdown

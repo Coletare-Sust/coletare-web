@@ -46,12 +46,16 @@ export default function CityTeam({
   currentUserId
 }: CityTeamProps) {
   const { data: members, isLoading, isError } = useCityMembers(cityId);
-  const { data: access } = useGrantableAccess(cityId, canManage);
+  const { data: access, isError: isAccessError } = useGrantableAccess(
+    cityId,
+    canManage
+  );
   const { mutateAsync: invite, isLoading: isInviting } =
     useInviteMember(cityId);
   const { mutateAsync: update, isLoading: isUpdating } =
     useUpdateMember(cityId);
-  const { mutateAsync: resend } = useResendInvite(cityId);
+  const { mutateAsync: resend, isLoading: isResending } =
+    useResendInvite(cityId);
   const { mutateAsync: remove, isLoading: isRemoving } =
     useRemoveMember(cityId);
 
@@ -129,6 +133,12 @@ export default function CityTeam({
 
   return (
     <>
+      {isAccessError && (
+        <p role="alert" className="mb-4 text-greenDark-800">
+          Não foi possível carregar os perfis de acesso. Recarregue a página
+          para convidar ou editar.
+        </p>
+      )}
       {canManage && !isInviteOpen && !editing && (
         <Button
           className="mb-8 w-fit"
@@ -189,6 +199,7 @@ export default function CityTeam({
                   {member.invitePending && member.active && (
                     <Button
                       variant="secondary"
+                      disabled={isResending}
                       onClick={() => handleResend(member)}
                     >
                       Reenviar convite
