@@ -36,6 +36,15 @@ export default defineConfig({
     timezoneId: "America/Sao_Paulo",
     trace: "retain-on-failure"
   },
+  projects: [
+    // Grava como o painel é hoje: precisa do banco ainda sem o que os outros testes criam.
+    { name: "atual", testMatch: "comportamentoAtual.spec.ts" },
+    {
+      name: "equipe",
+      testIgnore: "comportamentoAtual.spec.ts",
+      dependencies: ["atual"]
+    }
+  ],
   webServer: [
     {
       command:

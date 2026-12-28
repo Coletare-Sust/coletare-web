@@ -26,7 +26,7 @@ test("CA5.1 cidade sem liberação não vê Equipe nem Integrações", async ({
 
 test("CA1.1, CA3.1, CA3.2 e CA3.4 do convite à remoção", async ({
   page,
-  browser
+  newPerson
 }) => {
   const email = "nova.pessoa@e2e.test";
   await login(page, "piloto@e2e.test");
@@ -43,9 +43,12 @@ test("CA1.1, CA3.1, CA3.2 e CA3.4 do convite à remoção", async ({
   await expect(row).toContainText("Convite pendente");
 
   // A pessoa define a senha pelo link e entra
-  const { body } = await lastEmailTo(email);
+  await lastEmailTo(email);
+  await row.getByRole("button", { name: "Reenviar convite" }).click();
+  await expect(page.getByText(`Convite enviado para ${email}.`)).toHaveCount(2);
+  const { body } = await lastEmailTo(email, 2);
   const link = body.match(/href="([^"]*reset-password[^"]*)"/)?.[1] as string;
-  const invited = await (await browser.newContext()).newPage();
+  const invited = await newPerson();
   await invited.goto(link.replace(/&amp;/g, "&"));
   const passwords = invited.locator("input[type=password]");
   await passwords.nth(0).fill(PASSWORD);
@@ -53,9 +56,8 @@ test("CA1.1, CA3.1, CA3.2 e CA3.4 do convite à remoção", async ({
   await invited.getByRole("button", { name: /senha/i }).last().click();
   await expect(invited.getByRole("link", { name: /login/i })).toBeVisible();
 
-  const context = await browser.newContext();
-  const member = await context.newPage();
-  await member.route(/^https:\/\//, (route) => route.abort());
+  const member = await newPerson();
+  const context = member.context();
   await login(member, email, PASSWORD);
   await expect(member).toHaveURL(/\/integracoes/);
 
@@ -107,12 +109,23 @@ test("CA1.1, CA3.1, CA3.2 e CA3.4 do convite à remoção", async ({
   await login(member, email, PASSWORD);
   await expect(member.getByText(/Credenciais incorretas/)).toBeVisible();
 
+  // Reativa: volta a entrar
+  await row.getByRole("button", { name: "Reativar" }).click();
+  await expect(row).toContainText("Ativo");
+  await login(member, email, PASSWORD);
+  await expect(member).toHaveURL(/\/dashboard/);
+
   // Remove: antes, mostra a chave que continua valendo
   await row.getByRole("button", { name: "Remover" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("continuam funcionando");
   await expect(dialog).toContainText("Sistema dela");
   await dialog.getByRole("button", { name: "Remover" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await expect(
+    page.getByRole("listitem", { name: "Membro CITY_VIEWER" })
+  ).toBeVisible();
   await expect(row).toHaveCount(0);
 });
 
@@ -129,7 +142,7 @@ test("CA1.2 e-mail já usado mostra o motivo e não cria ninguém", async ({
     .fill("city_viewer@e2e.test");
   await page.getByRole("radio", { name: /Consulta/ }).check();
   await page.getByRole("button", { name: "Enviar convite" }).click();
-  await expect(page.getByText(/e-mail/i).last()).toBeVisible();
+  await expect(page.getByText(/já tem uma conta no Coletapp/)).toBeVisible();
   await expect(
     page.getByRole("form", { name: "Convidar pessoa" })
   ).toBeVisible();
@@ -183,4 +196,114 @@ test("a Pegasus escolhe a cidade e gerencia a equipe dela", async ({
   await expect(
     page.getByRole("button", { name: "Convidar pessoa" })
   ).toBeEnabled();
+});
+
+test("a troca de perfil descarta os ajustes do perfil anterior", async ({
+  page
+}) => {
+  await login(page, "piloto@e2e.test");
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto("/equipe");
+  const row = page.getByRole("listitem", { name: "Sem Excluir" });
+  const extra = page.getByRole("checkbox", { name: /visualizar equipe/i });
+
+  await row.getByRole("button", { name: "Editar" }).click();
+  await expect(extra).not.toBeChecked();
+  await extra.check();
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText("Acesso atualizado")).toBeVisible();
+  await row.getByRole("button", { name: "Editar" }).click();
+  await expect(extra).toBeChecked();
+
+  await page.getByRole("radio", { name: /Administrador/ }).check();
+  await expect(
+    page.getByRole("checkbox", { name: /excluir rotas/i })
+  ).toBeChecked();
+  await page.getByRole("radio", { name: /Operador/ }).check();
+  await expect(extra).not.toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: /excluir rotas/i })
+  ).toBeChecked();
+  await page.getByRole("button", { name: "Cancelar" }).click();
+
+  // Sai como entrou: outro teste depende das revogações desta pessoa.
+  await row.getByRole("button", { name: "Editar" }).click();
+  await extra.uncheck();
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText("Acesso atualizado")).toHaveCount(2);
+});
+
+test("CA1.3 quem não pode conceder o perfil da pessoa não ajusta as permissões dela", async ({
+  page
+}) => {
+  await login(page, "gestor_limitado@e2e.test");
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto("/equipe");
+  await page
+    .getByRole("listitem", { name: "Gestor Igual" })
+    .getByRole("button", { name: "Editar" })
+    .click();
+  await expect(page.getByText(/não pode ajustar o perfil atual/)).toBeVisible();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+
+  await page.getByRole("radio", { name: /Consulta/ }).check();
+  await expect(
+    page.getByRole("checkbox", { name: /visualizar rotas/i })
+  ).toBeChecked();
+});
+
+test("quem só vê a equipe não encontra ações", async ({ page }) => {
+  await login(page, "leitor@e2e.test");
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto("/equipe");
+  const row = page.getByRole("listitem", { name: "Membro CITY_VIEWER" });
+  await expect(row).toBeVisible();
+  await expect(row.getByRole("button")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Convidar pessoa" })
+  ).toHaveCount(0);
+});
+
+test("falha ao carregar os perfis é avisada", async ({ page }) => {
+  await login(page, "piloto@e2e.test");
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.route("**/members/profiles", (route) =>
+    route.fulfill({ status: 500, json: {} })
+  );
+  await page.goto("/equipe");
+  await expect(
+    page.getByRole("listitem", { name: "Membro CITY_VIEWER" })
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Não foi possível carregar os perfis de acesso/)
+  ).toBeVisible({ timeout: 30_000 });
+});
+
+test("CA3.4 sem saber das chaves, avisa e só remove depois de verificar", async ({
+  page
+}) => {
+  await login(page, "piloto@e2e.test");
+  await expect(page).toHaveURL(/\/dashboard/);
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  await page.route("**/api-keys", async (route) => {
+    await answered;
+    await route.fulfill({ status: 500, json: {} });
+  });
+  await page.goto("/equipe");
+  await page
+    .getByRole("listitem", { name: "Membro CITY_VIEWER" })
+    .getByRole("button", { name: "Remover" })
+    .click();
+  const dialog = page.getByRole("dialog");
+  const remove = dialog.getByRole("button", { name: "Remover" });
+  await expect(remove).toBeDisabled();
+  answer();
+  await expect(dialog.getByRole("alert")).toContainText(
+    "Não foi possível verificar as chaves",
+    { timeout: 30_000 }
+  );
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
 });

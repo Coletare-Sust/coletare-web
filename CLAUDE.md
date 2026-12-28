@@ -23,9 +23,10 @@ yarn install            # yarn is the package manager (yarn.lock)
 yarn dev                # http://localhost:3000  (needs the backend at NEXT_PUBLIC_API_URL, default http://localhost:8080)
 yarn build && yarn start
 yarn lint               # next lint (eslint 8, rocketseat + airbnb config)
+yarn test:e2e           # Playwright against a disposable local backend (see docs/development.md)
 ```
 
-There is no unit-test suite. `load_tests/coletapp_test.js` is a k6 script for the backend's location endpoint. Prettier: `trailingComma: none`, tailwind plugin; run it on files you touch (CRLF/LF warnings from Git on Windows are noise).
+There is no unit-test suite; `e2e/` holds the screen tests, and `comportamentoAtual.spec.ts` snapshots what current users see. `load_tests/coletapp_test.js` is a k6 script for the backend's location endpoint. Prettier: `trailingComma: none`, tailwind plugin; run it on files you touch (CRLF/LF warnings from Git on Windows are noise).
 
 Env vars (see `docs/development.md`; never print or commit values): `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, and server-only `NODEMAILER_USER/PASS`, `EXPO_ACCESS_TOKEN`. The Firebase Admin service-account JSON that sits in the repo root is **untracked on purpose**; never `git add` it.
 
@@ -35,7 +36,7 @@ Next.js 14 App Router, TypeScript, Tailwind, Radix/shadcn-style primitives, TanS
 
 ```
 src/app/(authenticated)/   pages: dashboard, rotas, rota, criar-rota, rotas-andamento (live map), ecopontos, avisos,
-                           solicitacoes-retirada, veiculos, colaboradores, veiculos-colaboradores, cadastrar-*, municipios, permissoes
+                           solicitacoes-retirada, veiculos, colaboradores, veiculos-colaboradores, cadastrar-*, municipios, permissoes, equipe, integracoes
 src/app/api/               server routes: email (nodemailer), notifications (Expo push). Both require a backend session.
 src/store/services/        one module per backend resource; all HTTP goes through apiFetch
 src/store/providers/       Auth (session by polling /auth/me), QueryClientApp (persisted cache)

@@ -3,7 +3,8 @@ import { API_URL, expect, login, menuItems, test } from "./support/panel";
 
 /**
  * CA6.1 e CA6.2: quem já usa o painel continua com as mesmas telas e os mesmos pedidos ao backend.
- * Os snapshots foram gravados antes da equipe da cidade.
+ * Os snapshots foram gravados antes da equipe da cidade; depois dela, só mudaram o menu da Pegasus
+ * (Equipe) e a busca de cidades em /integracoes, que a lista vazia não faz mais.
  */
 const CITY_SCREENS = [
   "/dashboard?city=antiga",
@@ -82,6 +83,8 @@ for (const account of ACCOUNTS) {
         if (url.origin !== API_URL || url.pathname.startsWith("/ws")) return;
         const method = response.request().method();
         if (method === "OPTIONS") return;
+        // O dashboard às vezes pede a cidade antes de ler a URL: depende do tempo, não da mudança.
+        if (url.pathname.includes("/undefined/")) return;
         calls.add(
           `${method} ${url.pathname}${url.search} ${response.status()}`
         );

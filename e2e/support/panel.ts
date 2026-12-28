@@ -1,6 +1,11 @@
 import fs from "fs";
 import path from "path";
-import { expect, test as base, type Page } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type BrowserContext,
+  type Page
+} from "@playwright/test";
 
 export const API_URL = process.env.PANEL_E2E_API_URL as string;
 export const PASSWORD = "Senha-Forte-123!";
@@ -12,23 +17,39 @@ if (!isLocal(API_URL)) {
   throw new Error("Os testes de tela só rodam contra uma API local.");
 }
 
-/** Toda página de teste usa o Google Maps de mentira e não alcança nada fora da máquina. */
-export const test = base.extend({
+/** A página usa o Google Maps de mentira e não alcança nada fora da máquina. */
+async function isolate(page: Page) {
+  await page.route(
+    (url) => url.protocol.startsWith("http") && !isLocal(url.href),
+    (route) =>
+      route
+        .request()
+        .url()
+        .startsWith("https://maps.googleapis.com/maps/api/js")
+        ? route.fulfill({
+            contentType: "text/javascript",
+            path: path.join(__dirname, "googleMaps.js")
+          })
+        : route.abort()
+  );
+}
+
+export const test = base.extend<{ newPerson: () => Promise<Page> }>({
   page: async ({ page }, use) => {
-    await page.route(
-      (url) => url.protocol.startsWith("http") && !isLocal(url.href),
-      (route) =>
-        route
-          .request()
-          .url()
-          .startsWith("https://maps.googleapis.com/maps/api/js")
-          ? route.fulfill({
-              contentType: "text/javascript",
-              path: path.join(__dirname, "googleMaps.js")
-            })
-          : route.abort()
-    );
+    await isolate(page);
     await use(page);
+  },
+  /** Outra pessoa ao mesmo tempo, em um navegador com sessão própria. */
+  newPerson: async ({ browser }, use) => {
+    const contexts: BrowserContext[] = [];
+    await use(async () => {
+      const context = await browser.newContext();
+      contexts.push(context);
+      const page = await context.newPage();
+      await isolate(page);
+      return page;
+    });
+    await Promise.all(contexts.map((context) => context.close()));
   }
 });
 
@@ -59,14 +80,14 @@ export async function menuItems(page: Page) {
 
 type Email = { to: string; subject: string; body: string };
 
-/** Último e-mail que o backend "enviou" para o endereço. */
-export async function lastEmailTo(address: string): Promise<Email> {
+/** Último e-mail que o backend "enviou" para o endereço, quando já houver `count`. */
+export async function lastEmailTo(address: string, count = 1): Promise<Email> {
   const outbox = process.env.PANEL_E2E_OUTBOX as string;
   const files = () =>
     fs.existsSync(outbox)
       ? fs.readdirSync(outbox).filter((f) => f.startsWith(`${address}-`))
       : [];
-  await expect.poll(() => files().length).toBeGreaterThan(0);
+  await expect.poll(() => files().length).toBeGreaterThanOrEqual(count);
   const last = files().sort().at(-1) as string;
   return JSON.parse(fs.readFileSync(path.join(outbox, last), "utf8"));
 }
