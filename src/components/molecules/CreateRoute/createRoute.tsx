@@ -442,7 +442,7 @@ const CreateRoute = ({
                   <InputField
                     label="Nome para nova rota"
                     placeholder="Digite o nome para a rota"
-                    name="route"
+                    name="routeSecondary"
                     value={routeNameSecondary}
                     onChange={(e) => {
                       setRouteNameErrorSecondary("");
