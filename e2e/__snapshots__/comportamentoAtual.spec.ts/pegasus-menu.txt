@@ -7,5 +7,6 @@ Solicitação de retirada de lixo
 Colaboradores e veículos
 Avisos
 Municípios
+Equipe
 Integrações
 Permissoes

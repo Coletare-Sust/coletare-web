@@ -7,6 +7,7 @@ import { Check, Search, ShieldCheck } from "lucide-react";
 import LoadingComponent from "@/components/atoms/Loading/loading";
 import Title from "@/components/atoms/Title/title";
 import Button from "@/components/atoms/Button/button";
+import PermissionGrid from "@/components/molecules/PermissionGrid/permissionGrid";
 import { wrapper } from "@/common/constants/wrapper";
 import { normalizePermission } from "@/common/accessControl/permissions";
 import { UserEntity } from "@/common/entities/user";
@@ -91,17 +92,6 @@ const PermissionManagementPage = () => {
       );
     });
   }, [cities, search]);
-
-  const groupedPermissions = useMemo(() => {
-    return permissions.reduce<Record<string, typeof permissions>>(
-      (groups, permission) => {
-        const moduleName = permission.module || "Outras";
-        groups[moduleName] = [...(groups[moduleName] ?? []), permission];
-        return groups;
-      },
-      {}
-    );
-  }, [permissions]);
 
   const mutation = useMutation(
     async () => {
@@ -265,50 +255,11 @@ const PermissionManagementPage = () => {
                 </div>
               </div>
 
-              <div className="space-y-6">
-                {Object.entries(groupedPermissions).map(
-                  ([module, modulePermissions]) => (
-                    <section key={module} className="space-y-3">
-                      <h3 className="text-base font-semibold text-greenBlue-1000">
-                        {module}
-                      </h3>
-                      <div className="grid gap-3 lg:grid-cols-2">
-                        {modulePermissions.map((permission) => {
-                          const checked = hasPermission(permission.key);
-
-                          return (
-                            <label
-                              key={permission.key}
-                              className={`flex cursor-pointer gap-3 rounded-lg border p-4 transition ${
-                                checked
-                                  ? "border-greenBlue-700 bg-greenBlue-50"
-                                  : "bg-white hover:border-greenBlue-500 border-gray-200"
-                              }`}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() =>
-                                  togglePermission(permission.key)
-                                }
-                                className="mt-1 h-4 w-4 accent-greenBlue-800"
-                              />
-                              <span>
-                                <span className="block text-sm font-semibold text-greenBlue-1000">
-                                  {permission.label}
-                                </span>
-                                <span className="text-greenDark-700 mt-1 block text-xs leading-relaxed">
-                                  {permission.description}
-                                </span>
-                              </span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </section>
-                  )
-                )}
-              </div>
+              <PermissionGrid
+                permissions={permissions}
+                isChecked={hasPermission}
+                onToggle={togglePermission}
+              />
             </div>
           )}
         </main>
