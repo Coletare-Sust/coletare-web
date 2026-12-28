@@ -25,6 +25,7 @@ import Input from "@atoms/Input/input";
 import LocationDetail from "@/components/molecules/LocationDetail/LocationDetail";
 import PaginationControls from "@/components/molecules/PaginationControls/paginationControls";
 import { getWorkingCityId } from "@/common/accessControl/cityScope";
+import { hasPermission } from "@/common/accessControl/permissions";
 
 const PAGE_SIZE = 10;
 
@@ -38,6 +39,10 @@ const EcopontosPage = () => {
   const { userUid } = useAuth();
   const { data: user } = useProfile(userUid);
   const cityId = getWorkingCityId(user);
+
+  const canCreate = hasPermission(user, "ECOPOINT_CREATE");
+  const canUpdate = hasPermission(user, "ECOPOINT_UPDATE");
+  const canDelete = hasPermission(user, "ECOPOINT_DELETE");
 
   const { mutateAsync: deletePoint } = useDeleteEcoponto(cityId);
 
@@ -90,18 +95,20 @@ const EcopontosPage = () => {
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 sm:mb-14">
         <Title>Ecopontos</Title>
 
-        <Button
-          classNameText="flex items-center gap-2"
-          onClick={() => router.push("/ecopontos/criar-ecoponto")}
-        >
-          <Image
-            src="/icon-plus-white.svg"
-            alt="icone"
-            width={26}
-            height={26}
-          />
-          Criar novo ecoponto
-        </Button>
+        {canCreate && (
+          <Button
+            classNameText="flex items-center gap-2"
+            onClick={() => router.push("/ecopontos/criar-ecoponto")}
+          >
+            <Image
+              src="/icon-plus-white.svg"
+              alt="icone"
+              width={26}
+              height={26}
+            />
+            Criar novo ecoponto
+          </Button>
+        )}
       </div>
 
       <div className="relative mb-14">
@@ -164,26 +171,30 @@ const EcopontosPage = () => {
                   address={point.description}
                   actions={
                     <>
-                      <Button
-                        variant="outline"
-                        className="flex items-center gap-2 px-6 py-2"
-                        classNameText="font-semibold"
-                        onClick={() =>
-                          router.push(
-                            `/ecopontos/criar-ecoponto?isEdit=true&ecopontoId=${point.id}`
-                          )
-                        }
-                      >
-                        Editar
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        className="flex items-center gap-2 px-6 py-2"
-                        classNameText="font-semibold"
-                        onClick={() => handleDelete(point.id)}
-                      >
-                        Excluir
-                      </Button>
+                      {canUpdate && (
+                        <Button
+                          variant="outline"
+                          className="flex items-center gap-2 px-6 py-2"
+                          classNameText="font-semibold"
+                          onClick={() =>
+                            router.push(
+                              `/ecopontos/criar-ecoponto?isEdit=true&ecopontoId=${point.id}`
+                            )
+                          }
+                        >
+                          Editar
+                        </Button>
+                      )}
+                      {canDelete && (
+                        <Button
+                          variant="destructive"
+                          className="flex items-center gap-2 px-6 py-2"
+                          classNameText="font-semibold"
+                          onClick={() => handleDelete(point.id)}
+                        >
+                          Excluir
+                        </Button>
+                      )}
                     </>
                   }
                 />

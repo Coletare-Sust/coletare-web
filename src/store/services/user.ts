@@ -41,6 +41,7 @@ interface UserResponseDTO {
       longitude: number;
     } | null;
   } | null;
+  cityName?: string | null;
 }
 
 interface VehicleEfficiencyDTO {
@@ -174,6 +175,7 @@ function mapUserResponseToEntity(dto: UserResponseDTO): UserEntity {
     supportEmail: dto.supportEmail ?? null,
     // Para admin (City), o próprio id é o cityId; para outros, usa cityId do DTO
     cityId: role === "admin" ? dto.id : dto.cityId ?? null,
+    cityName: dto.cityName ?? null,
     facilitatorName: dto.facilitatorName ?? null,
     color: (dto.color as any) ?? null,
     carPlate: dto.carPlate ?? null,

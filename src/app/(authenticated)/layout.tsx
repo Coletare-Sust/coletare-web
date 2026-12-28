@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useJsApiLoader, Libraries } from "@react-google-maps/api";
 
 import BlockInactiveUserWrapper from "@/components/templates/BlockInactiveUser/blockInactiveUser";
@@ -17,7 +17,10 @@ import LoadingComponent from "@/components/atoms/Loading/loading";
 import useAuth from "@/hooks/useAuth";
 import useProfile from "@/hooks/queries/useProfile";
 import useWithdrawalRequestCount from "@/hooks/queries/useWithdrawalRequestCount";
-import { canAccessAll } from "@/common/accessControl/permissions";
+import {
+  canAccessAll,
+  hasPermission
+} from "@/common/accessControl/permissions";
 import { getRouteAccessRule } from "@/common/accessControl/routes";
 
 import { linksAdmin, linksCity } from "@molecules/MainHeader/constants";
@@ -28,6 +31,7 @@ const libraries: Libraries = ["places", "geometry", "drawing", "visualization"];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -43,7 +47,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const baseLinks = [...linksCity, ...linksAdmin];
 
   const { data: openedSolicitationsCount = 0 } = useWithdrawalRequestCount(
-    getWorkingCityId(user)
+    getWorkingCityId(user),
+    hasPermission(user, "WITHDRAWAL_REQUEST_READ")
   );
 
   const linksComNotificacao = baseLinks
@@ -68,6 +73,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     "/rotas",
     "/ecopontos",
     "/destinos",
+    "/equipe",
     "/integracoes",
     "/solicitacoes-retirada",
     "/veiculos-colaboradores",
@@ -83,6 +89,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const canAccessCurrentRoute =
     !routeAccessRule || canAccessAll(user, routeAccessRule.permissions);
 
+  // O login e o logo levam ao dashboard; quem não o acessa começa na primeira tela que pode ver.
+  const homeUrl =
+    pathname === "/dashboard" && user && !canAccessCurrentRoute
+      ? linksComNotificacao[0]?.url
+      : undefined;
+
+  useEffect(() => {
+    if (homeUrl) router.replace(homeUrl);
+  }, [homeUrl, router]);
+
   const renderContent = () => {
     if (loadError) {
       console.warn("Google Maps nao pode ser carregado:", loadError);
@@ -93,7 +109,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </div>
       );
     }
-    if (user && !canAccessCurrentRoute) {
+    if (user && !canAccessCurrentRoute && !homeUrl) {
       return (
         <section className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-center">
           <h1 className="text-2xl font-semibold text-brand-strong">
@@ -106,7 +122,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       );
     }
 
-    if (!isLoaded) {
+    if (!isLoaded || homeUrl) {
       return (
         <div className="flex h-full min-h-[320px] items-center justify-center">
           <LoadingComponent color="#004A55" size={32} />

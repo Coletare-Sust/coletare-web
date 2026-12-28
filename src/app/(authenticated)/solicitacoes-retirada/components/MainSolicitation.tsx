@@ -14,6 +14,7 @@ import BackgroundWrapper from "@atoms/BackgroudWrapper/backgroundWrapper";
 import LoadingComponent from "@atoms/Loading/loading";
 import { errorToast, successToast } from "@/hooks/useAppToast";
 import useAllCities from "@/hooks/queries/useAllCities";
+import { hasPermission } from "@/common/accessControl/permissions";
 import useAuth from "@/hooks/useAuth";
 import useProfile from "@/hooks/queries/useProfile";
 import useAllWithdrawalsRequest from "@/hooks/queries/useAllWithdrawalsRequests";
@@ -26,6 +27,7 @@ const Solicitations = () => {
   const { userUid } = useAuth();
   const { data: user } = useProfile(userUid);
   const isAdmin = user?.role === "platformAdmin";
+  const canCreateRoute = hasPermission(user, "ROUTE_CREATE");
   const searchParams = useSearchParams();
   const garbagePointId = searchParams.get("garbagePoint");
   const cityId = searchParams.get("city");
@@ -45,23 +47,24 @@ const Solicitations = () => {
       : solicitationsData[0]
     : undefined;
 
-  const { data: requesterData } = useOneUser(
-    filteredData?.createdById as string
-  );
+  const { data: requesterData, isInitialLoading: isLoadingRequester } =
+    useOneUser(filteredData?.createdById as string);
   const infoCardData =
-    filteredData && requesterData
+    filteredData && !isLoadingRequester
       ? [
-          {
-            label: "Origem",
-            value: requesterData?.cpf ? "Motorista" : "Cidadão"
-          },
-          { label: "Solicitante", value: requesterData?.name },
-          {
-            label: requesterData?.cpf ? "CPF" : "Contato",
-            value: (requesterData?.cpf
-              ? requesterData?.cpf
-              : requesterData?.email) as string
-          },
+          ...(requesterData
+            ? [
+                {
+                  label: "Origem",
+                  value: requesterData.cpf ? "Motorista" : "Cidadão"
+                },
+                { label: "Solicitante", value: requesterData.name },
+                {
+                  label: requesterData.cpf ? "CPF" : "Contato",
+                  value: (requesterData.cpf ?? requesterData.email) as string
+                }
+              ]
+            : []),
           {
             label: "Situação ",
             value:
@@ -146,28 +149,28 @@ const Solicitations = () => {
     <section className="space-y-[40px] pt-2">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Title> Solicitações de retirada de lixo </Title>
-        {isAdmin ? (
-          dropdownOptions && (
-            <Dropdown
-              value={
-                cities?.find((c) => c.id === dropdownValue)?.name as string
-              }
-              options={dropdownOptions}
-            />
-          )
-        ) : (
-          <Button onClick={() => router.push("/criar-rota?especial=true")}>
-            <span className="flex items-center gap-2">
-              <Image
-                src={"/icon-plus-white.svg"}
-                width={20}
-                height={20}
-                alt="Icon de mais"
-              />{" "}
-              Criar nova rota{" "}
-            </span>
-          </Button>
-        )}
+        {isAdmin
+          ? dropdownOptions && (
+              <Dropdown
+                value={
+                  cities?.find((c) => c.id === dropdownValue)?.name as string
+                }
+                options={dropdownOptions}
+              />
+            )
+          : canCreateRoute && (
+              <Button onClick={() => router.push("/criar-rota?especial=true")}>
+                <span className="flex items-center gap-2">
+                  <Image
+                    src={"/icon-plus-white.svg"}
+                    width={20}
+                    height={20}
+                    alt="Icon de mais"
+                  />{" "}
+                  Criar nova rota{" "}
+                </span>
+              </Button>
+            )}
       </div>
       <BackgroundWrapper className="flex flex-col items-stretch justify-between gap-8 bg-white-800 px-4 py-6 sm:px-8 lg:flex-row lg:items-center">
         {isLoadingSolicitationsData && (
@@ -250,10 +253,12 @@ const Solicitations = () => {
                       Notificar município
                     </Button>
                   ) : (
-                    <p className="text-center text-xs text-greenBlue-1000">
-                      Resolva esse e outros pontos em aberto em “criar rota de
-                      ponto de lixo.”
-                    </p>
+                    canCreateRoute && (
+                      <p className="text-center text-xs text-greenBlue-1000">
+                        Resolva esse e outros pontos em aberto em “criar rota de
+                        ponto de lixo.”
+                      </p>
+                    )
                   )}
                 </div>
               </div>

@@ -19,10 +19,14 @@ import DatePicker from "@/components/molecules/DatePicker/datePicker";
 import { endOfDay, startOfDay } from "date-fns";
 import PaginationControls from "@/components/molecules/PaginationControls/paginationControls";
 import { getWorkingCityId } from "@/common/accessControl/cityScope";
+import { hasPermission } from "@/common/accessControl/permissions";
 
 export default function ListaDeAvisosPag() {
   const { userUid } = useAuth();
   const { data: user } = useProfile(userUid);
+  const canCreate = hasPermission(user, "WARNING_CREATE");
+  const canUpdate = hasPermission(user, "WARNING_UPDATE");
+  const canDelete = hasPermission(user, "WARNING_DELETE");
   const [startDateFilter, setStartDateFilter] = useState<Date | undefined>(
     undefined
   );
@@ -122,9 +126,11 @@ export default function ListaDeAvisosPag() {
       <Title className="mt-12">Lista de Avisos</Title>
       <div className="mb-8 mt-4 flex w-full max-w-[1377px] flex-1 flex-col items-center justify-start gap-8 rounded-xl bg-slate-100 p-4 pt-0 sm:p-8 sm:pt-0">
         <div className="border-white mt-8 flex w-full flex-col items-stretch gap-4 border-b pb-4 sm:flex-row sm:items-center sm:justify-start">
-          <Button onClick={() => router.push("/avisos/cadastrar")}>
-            Criar novo aviso
-          </Button>
+          {canCreate && (
+            <Button onClick={() => router.push("/avisos/cadastrar")}>
+              Criar novo aviso
+            </Button>
+          )}
           <DatePicker
             date={startDateFilter}
             setDate={setStartDateFilter}
@@ -172,21 +178,25 @@ export default function ListaDeAvisosPag() {
                         {new Date(e.createdAt).toLocaleDateString("pt-BR")}
                       </p>
 
-                      <Button
-                        variant="outline"
-                        onClick={() => handleEdit(e.id)}
-                      >
-                        Editar
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        onClick={() => {
-                          setOpenDeleteModal(true);
-                          setClickedWarning(e);
-                        }}
-                      >
-                        Remover
-                      </Button>
+                      {canUpdate && (
+                        <Button
+                          variant="outline"
+                          onClick={() => handleEdit(e.id)}
+                        >
+                          Editar
+                        </Button>
+                      )}
+                      {canDelete && (
+                        <Button
+                          variant="destructive"
+                          onClick={() => {
+                            setOpenDeleteModal(true);
+                            setClickedWarning(e);
+                          }}
+                        >
+                          Remover
+                        </Button>
+                      )}
                     </div>
                   </div>
                 );

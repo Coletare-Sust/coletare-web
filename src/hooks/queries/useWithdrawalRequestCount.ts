@@ -9,14 +9,14 @@ export function getWithdrawalRequestCountQueryKey(cityId: string) {
   return ["withdrawals-count", cityId];
 }
 
-const useWithdrawalRequestCount = (cityId: string) => {
+const useWithdrawalRequestCount = (cityId: string, enabled = true) => {
   return useQuery(
     getWithdrawalRequestCountQueryKey(cityId),
     () => getWithdrawalRequestCount(cityId),
     {
       staleTime: FIFTEEN_MINUTES_IN_MS,
       cacheTime: ONE_DAY_IN_MS,
-      enabled: !!cityId
+      enabled: !!cityId && enabled
     }
   );
 };

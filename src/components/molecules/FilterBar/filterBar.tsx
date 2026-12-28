@@ -18,6 +18,7 @@ import { errorToast } from "@/hooks/useAppToast";
 
 import { FilterBarProps } from "./types";
 import { SearchDropdown } from "../SearchDropdown/searchDropdown";
+import { hasPermission } from "@/common/accessControl/permissions";
 
 const FilterBar = ({
   isAdmin,
@@ -165,33 +166,37 @@ const FilterBar = ({
             />
           </div>
         )}
-        {routeValue === "" && !alwaysOpen && (
-          <div className="flex w-full gap-8 sm:w-auto">
-            <Button
-              variant="secondary"
-              alertNumber={
-                numberCollectsWNoMassData && numberCollectsWNoMassData > 0
-                  ? numberCollectsWNoMassData
-                  : undefined
-              }
-              className="w-full sm:w-auto lg:mr-12"
-              buttonType="button"
-              onClick={() => {
-                let finalQuery = "/dashboard/inserir-dados?";
-                if (routeId) finalQuery += `value=${routeId}&`;
-                if (date)
-                  finalQuery += `date=${format(date, "P", { locale: ptBR })}&`;
-                if (cityId) finalQuery += `city=${cityId}`;
-                router.push(finalQuery);
-              }}
-            >
-              {numberCollectsWNoMassData && numberCollectsWNoMassData > 0
-                ? "Inserir "
-                : "Editar "}
-              massa coletada
-            </Button>
-          </div>
-        )}
+        {routeValue === "" &&
+          !alwaysOpen &&
+          hasPermission(user, "COLLECT_CREATE") && (
+            <div className="flex w-full gap-8 sm:w-auto">
+              <Button
+                variant="secondary"
+                alertNumber={
+                  numberCollectsWNoMassData && numberCollectsWNoMassData > 0
+                    ? numberCollectsWNoMassData
+                    : undefined
+                }
+                className="w-full sm:w-auto lg:mr-12"
+                buttonType="button"
+                onClick={() => {
+                  let finalQuery = "/dashboard/inserir-dados?";
+                  if (routeId) finalQuery += `value=${routeId}&`;
+                  if (date)
+                    finalQuery += `date=${format(date, "P", {
+                      locale: ptBR
+                    })}&`;
+                  if (cityId) finalQuery += `city=${cityId}`;
+                  router.push(finalQuery);
+                }}
+              >
+                {numberCollectsWNoMassData && numberCollectsWNoMassData > 0
+                  ? "Inserir "
+                  : "Editar "}
+                massa coletada
+              </Button>
+            </div>
+          )}
       </div>
     </form>
   );
