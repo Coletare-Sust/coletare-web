@@ -136,7 +136,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <AuthenticatedOnlyFeatureWrapper>
       <BlockInactiveUserWrapper>
-        <div className="h-dvh flex overflow-hidden bg-white-800">
+        <div className="flex h-dvh overflow-hidden bg-white-800">
           {deveMostrarSidebar && (
             <>
               <Sidebar isOpen={isSidebarOpen} links={linksComNotificacao} />

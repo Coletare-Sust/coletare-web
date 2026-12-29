@@ -79,7 +79,7 @@ export function SidebarNav({ links, collapsed, onNavigate }: NavProps) {
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "min-h-12 relative flex items-center rounded-xl px-3 py-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-aqua",
+                "relative flex min-h-12 items-center rounded-xl px-3 py-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-aqua",
                 collapsed ? "justify-center" : "gap-3",
                 active
                   ? "bg-greenAqua-200 font-semibold text-brand-deep before:absolute before:-left-3 before:top-2.5 before:h-7 before:w-1 before:rounded-full before:bg-brand-aqua"
@@ -158,7 +158,7 @@ export default function Sidebar({ isOpen, links }: SidebarProps) {
   return (
     <aside
       className={cn(
-        "h-dvh fixed inset-y-0 left-0 z-30 hidden flex-col overflow-hidden border-r border-greenBlue-200/60 bg-brand-paper transition-[width] duration-300 ease-in-out lg:flex",
+        "fixed inset-y-0 left-0 z-30 hidden h-dvh flex-col overflow-hidden border-r border-greenBlue-200/60 bg-brand-paper transition-[width] duration-300 ease-in-out lg:flex",
         isOpen ? "w-72 px-6" : "w-20 px-4"
       )}
     >
