@@ -4,6 +4,8 @@ O painel é **mobile-first**: escreva as classes base para ~360px e acrescente `
 
 ## Cores e temas
 
+Aqui está a implementação. O porquê de cada cor, o logo e as regras da marca estão no [branding da organização](https://github.com/Coletare-Sust/.github-private/blob/main/docs/branding/README.md) (só para membros). Mudou uma cor aqui, mude lá também.
+
 O painel tem modo claro (padrão) e escuro. A pessoa escolhe em **Menu da conta > Tema**, em um seletor deslizante (`molecules/ThemeSlider`): Claro, Escuro ou Igual ao sistema. A escolha fica no navegador (`coletapp-tema`, `next-themes`).
 
 Nas telas, use as cores **por função**. Elas trocam de valor sozinhas (`src/app/globals.css`), então não é preciso escrever `dark:`:
@@ -46,7 +48,7 @@ Nas telas, use as cores **por função**. Elas trocam de valor sozinhas (`src/ap
 - `e2e/responsivo.spec.ts` abre todas as telas de 320 a 1440 px, com textos longos, e falha se algo passar da borda, for cortado ou tiver alvo de toque pequeno. Tela nova entra em `e2e/support/screens.ts`.
 - `ui/*` (shadcn): `sheet`, `table`, `tabs`, `select`, `tooltip`, `avatar`, `breadcrumb`, `skeleton`, `separator`. `ui/dialog` rola quando o conteúdo é alto.
 - `atoms/Button` tem `variant`: `primary` (ação principal da tela/formulário), `secondary` (ação de apoio, ex.: calcular, ativar/desativar), `outline` (cancelar, copiar, editar, rotacionar), `destructive` (excluir, revogar, suspender) e `ghost`. Use uma só `primary` por grupo de ações. `ConfirmationModal` aceita `destructive` para pintar o botão de confirmar de vermelho.
-- Notificações: `successToast` e `errorToast` (`src/hooks/useAppToast.ts`), sobre o `ui/sonner` do shadcn. Cartão sem borda; a cor (aqua no sucesso, vermelho no erro) fica só no ícone. A barra na base mostra o tempo até fechar e pausa com o mouse em cima.
+- Notificações: `successToast` e `errorToast` (`src/hooks/useAppToast.tsx`), sobre o `ui/sonner` do shadcn. Cartão sem borda; a cor (aqua no sucesso, vermelho no erro) fica só no ícone. A barra na base mostra o tempo até fechar e pausa com o mouse em cima.
 - Alvos de toque com no mínimo 44px (`min-h-11`); efeitos de hover com `scale` só em `lg:`.
 
 ## Animações
