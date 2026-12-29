@@ -216,7 +216,7 @@ const DetalhesDaRota = () => {
                 ]}
                 stackedChartData={{
                   ...costsChartData,
-                  className: "pl-16",
+                  className: "sm:pl-16",
                   barThickness: monthsArray.includes(costsChartData.labelsX[0])
                     ? 50
                     : 25
@@ -274,7 +274,7 @@ const DetalhesDaRota = () => {
                 barChartData={{
                   barLabel: "Massa coletada",
                   ...massChartData,
-                  className: "w-[70%] m-auto",
+                  className: "sm:w-[70%] m-auto",
                   barThickness: monthsArray.includes(massChartData.labelsX[0])
                     ? 50
                     : 30
@@ -332,7 +332,7 @@ const DetalhesDaRota = () => {
                 barChartData={{
                   barLabel: "Emissões",
                   ...emissionsChartData,
-                  className: "w-[70%] m-auto",
+                  className: "sm:w-[70%] m-auto",
                   barThickness: monthsArray.includes(
                     emissionsChartData.labelsX[0]
                   )

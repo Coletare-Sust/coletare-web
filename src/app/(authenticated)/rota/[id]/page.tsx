@@ -297,7 +297,7 @@ const Rota = () => {
               ]}
               stackedChartData={{
                 ...costsChartData,
-                className: "pl-16",
+                className: "sm:pl-16",
                 barThickness: 30
               }}
             />
@@ -333,7 +333,7 @@ const Rota = () => {
               barChartData={{
                 barLabel: "Massa coletada",
                 ...massChartData,
-                className: "w-[70%] m-auto",
+                className: "sm:w-[70%] m-auto",
                 barThickness: 30
               }}
             />
@@ -369,7 +369,7 @@ const Rota = () => {
               barChartData={{
                 barLabel: "Emissões",
                 ...emissionsChartData,
-                className: "w-[70%] m-auto",
+                className: "sm:w-[70%] m-auto",
                 barThickness: 30
               }}
             />

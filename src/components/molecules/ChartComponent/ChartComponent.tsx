@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Dropdown from "@atoms/Dropdown/dropdown";
 import BarChart from "@atoms/BarChart/barChart";
 import Subtitle from "@atoms/Subtitle/subtitle";
+import ChartArea from "@atoms/ChartArea/chartArea";
 import StackedChartLabels from "@molecules/StackedChartLabels/StackedChartLabels";
 
 import { ChartComponentProps } from "./types";
@@ -31,11 +32,13 @@ const ChartComponent = ({
         />
       </div>
       <div className="rounded-lg bg-white-800 px-3 py-6 sm:px-6 sm:py-10 lg:py-[52px]">
-        <div className="overflow-x-auto">
-          <div className="m-auto h-[300px] w-full min-w-[620px] max-w-[1377px] sm:h-[320px] sm:min-w-0">
-            {barChartData && <BarChart {...barChartData} />}
-            {stackedChartData && <StackedChartLabels {...stackedChartData} />}
-          </div>
+        <div className="m-auto w-full max-w-[1377px]">
+          {barChartData && (
+            <ChartArea>
+              <BarChart {...barChartData} />
+            </ChartArea>
+          )}
+          {stackedChartData && <StackedChartLabels {...stackedChartData} />}
         </div>
       </div>
     </section>
