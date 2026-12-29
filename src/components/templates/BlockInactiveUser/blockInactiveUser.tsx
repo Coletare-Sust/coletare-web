@@ -2,7 +2,7 @@
 
 import useProfile from "@/hooks/queries/useProfile";
 import useAuth from "@/hooks/useAuth";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, type JSX } from "react";
 import FetchAuthState from "../FetchAuth/fetchAuth";
 import { errorToast } from "@/hooks/useAppToast";
 

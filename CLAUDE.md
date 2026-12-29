@@ -9,7 +9,7 @@ Coletapp is solid-waste collection management for municipalities. Three reposito
 | Repo | Role | Stack | Default / working branch |
 | --- | --- | --- | --- |
 | `coletapp-backend` | REST + WebSocket API | Java 25, Spring Boot 4, MongoDB | **`main`** is the default; `development` is the integration branch. |
-| `coletare-web` (this one) | City-admin panel | Next.js 14, React 18, TypeScript | **`main`** is the default and where work happens. Branch new work from it. |
+| `coletare-web` (this one) | City-admin panel | Next.js 16, React 19, TypeScript | **`main`** is the default and where work happens. Branch new work from it. |
 | `coletare-mobile` | Citizen + collection-vehicle app | Expo 53 / React Native 0.79 | **`main`** likewise. |
 
 - The migration of this app from Firebase (Auth, Realtime DB, Storage, direct logic in the client) to the `coletapp-backend` REST API is merged into `main`, which is now the default branch. Branch feature/fix work from `main` and merge back into it.
@@ -22,7 +22,7 @@ Coletapp is solid-waste collection management for municipalities. Three reposito
 yarn install            # yarn is the package manager (yarn.lock)
 yarn dev                # http://localhost:3000  (needs the backend at NEXT_PUBLIC_API_URL, default http://localhost:8080)
 yarn build && yarn start
-yarn lint               # next lint (eslint 8, rocketseat + airbnb config)
+yarn lint               # eslint 9 (eslint.config.mjs: next + typescript + prettier); `yarn build` fails on lint errors
 yarn test:e2e           # Playwright against a disposable local backend (see docs/development.md)
 ```
 
@@ -32,7 +32,7 @@ Env vars (see `docs/development.md`; never print or commit values): `NEXT_PUBLIC
 
 ## Architecture
 
-Next.js 14 App Router, TypeScript, Tailwind, Radix/shadcn-style primitives, TanStack Query v4 (cache persisted to `localStorage`, max 24 h, busted per build via `NEXT_PUBLIC_BUILD_ID`), react-hook-form + zod, Google Maps (`@react-google-maps/api`), Chart.js, STOMP over SockJS.
+Next.js 16 App Router (Turbopack), React 19, TypeScript, Tailwind 3.4, Radix/shadcn-style primitives, TanStack Query v4 (cache persisted to `localStorage`, max 24 h, busted per build via `NEXT_PUBLIC_BUILD_ID`), react-hook-form + zod, Google Maps (`@react-google-maps/api`), Chart.js, STOMP over SockJS.
 
 ```
 src/app/(authenticated)/   pages: dashboard, rotas, rota, criar-rota, rotas-andamento (live map), ecopontos, avisos,

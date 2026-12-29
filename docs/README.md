@@ -1,6 +1,6 @@
 # Documentação do Coletare Web
 
-Painel web da prefeitura do Coletapp (Next.js 14). Orientações para agentes de IA: [`CLAUDE.md`](../CLAUDE.md).
+Painel web da prefeitura do Coletapp (Next.js 16). Orientações para agentes de IA: [`CLAUDE.md`](../CLAUDE.md).
 
 | Documento | Conteúdo |
 | --- | --- |

@@ -1,7 +1,7 @@
 # Arquitetura do web
 
 ## Stack
-Next.js 14.2 (App Router, `output: "standalone"`), React 18, TypeScript 5.1, Tailwind 3 + Radix, TanStack Query v4 (cache persistido em `localStorage`), react-hook-form + zod, `@react-google-maps/api`, Chart.js, `@stomp/stompjs` + `sockjs-client`, nodemailer e `expo-server-sdk` nas rotas de servidor. Gerenciador: yarn.
+Next.js 16 (App Router, Turbopack, `output: "standalone"`), React 19, TypeScript 5.9, Tailwind 3.4 + Radix, TanStack Query v4 (cache persistido em `localStorage`), react-hook-form + zod, `@react-google-maps/api`, Chart.js, `@stomp/stompjs` + `sockjs-client`, nodemailer e `expo-server-sdk` nas rotas de servidor. Gerenciador: yarn.
 
 ## Estrutura de pastas
 

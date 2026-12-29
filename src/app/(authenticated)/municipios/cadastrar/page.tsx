@@ -51,7 +51,7 @@ const Cadastrar = () => {
     values: city
       ? {
           name: city?.name ?? "",
-          password: "asdfasdf1" ?? "",
+          password: "asdfasdf1",
           facilitatorName: city?.facilitatorName ?? "",
           email: city?.email ?? "",
           supportEmail: city?.supportEmail ?? "",
