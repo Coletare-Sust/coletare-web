@@ -724,7 +724,7 @@ const RotasAndamento = () => {
               defaultExpanded={false}
               className="lg:left-4 lg:top-4 lg:max-w-[21rem]"
             >
-              <aside className="bg-white/95 flex max-h-[45dvh] w-full flex-col overflow-hidden backdrop-blur lg:max-h-[calc(72vh-2rem)] lg:rounded-lg lg:border lg:border-slate-200 lg:shadow-lg">
+              <aside className="flex max-h-[45dvh] w-full flex-col overflow-hidden bg-white/95 backdrop-blur lg:max-h-[calc(72vh-2rem)] lg:rounded-lg lg:border lg:border-slate-200 lg:shadow-lg">
                 <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-4">
                   <div className="flex h-9 w-9 items-center justify-center rounded-md bg-greenAqua-200 text-greenBlue-1000">
                     <Truck className="h-5 w-5" aria-hidden="true" />
