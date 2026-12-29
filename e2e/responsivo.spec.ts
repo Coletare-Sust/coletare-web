@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { CITY_SCREENS, expandItems, PEGASUS_SCREENS } from "./support/screens";
 import { API_URL, expect, login, menu, test } from "./support/panel";
 import { withOneCollect } from "./support/collects";
 import { layoutProblems, smallTargets, withLongTexts } from "./support/layout";
@@ -6,54 +7,11 @@ import { layoutProblems, smallTargets, withLongTexts } from "./support/layout";
 const PHONES = [320, 360, 390];
 const WIDTHS = [...PHONES, 768, 1024, 1366, 1440];
 
-const CITY_SCREENS = [
-  "/dashboard?city=piloto",
-  "/dashboard/inserir-dados?city=piloto",
-  "/rotas",
-  "/rotas/ROTA",
-  "/criar-rota",
-  "/rotas-andamento",
-  "/solicitacoes-retirada",
-  "/ecopontos",
-  "/ecopontos/criar-ecoponto",
-  "/destinos",
-  "/destinos/cadastrar",
-  "/veiculos-colaboradores",
-  "/veiculos",
-  "/colaboradores",
-  "/cadastrar-veiculo",
-  "/cadastrar-colaborador",
-  "/avisos",
-  "/avisos/cadastrar",
-  "/integracoes",
-  "/equipe"
-];
-const PEGASUS_SCREENS = [
-  "/dashboard?city=piloto",
-  "/dashboard/inserir-dados?city=piloto",
-  "/solicitacoes-retirada",
-  "/municipios",
-  "/municipios/cadastrar",
-  "/municipios/cadastrar?id=piloto",
-  "/permissoes",
-  "/integracoes",
-  "/equipe"
-];
-
 async function setSidebar(page: Page, open: boolean) {
   const toggle = page.getByRole("button", {
     name: open ? "Expandir menu" : "Recolher menu"
   });
   if (await toggle.isVisible()) await toggle.click();
-}
-
-async function expandItems(page: Page) {
-  const collapsed = page.locator("main h3 > button[aria-expanded=false]");
-  for (let left = await collapsed.count(); left > 0; left--) {
-    await collapsed.first().click();
-    // Rotas e chaves abrem uma por vez: a anterior fecha.
-    await page.waitForTimeout(250);
-  }
 }
 
 /** Mede a tela aberta em todas as larguras, com o menu lateral aberto e fechado. */
