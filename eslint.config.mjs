@@ -4,7 +4,7 @@ import nextTypescript from "eslint-config-next/typescript";
 import prettier from "eslint-plugin-prettier/recommended";
 
 export default defineConfig([
-  globalIgnores([".next/**", "load_tests/**", "next-env.d.ts", "pw.local.ts"]),
+  globalIgnores([".next/**", "load_tests/**", "next-env.d.ts"]),
   ...nextVitals,
   ...nextTypescript,
   prettier,
