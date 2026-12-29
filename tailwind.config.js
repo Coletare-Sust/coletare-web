@@ -67,16 +67,7 @@ module.exports = {
         },
         greenAqua: {
           1000: "#00ADB4",
-          800: "#31BBC1",
-          400: "#93D8DB",
           200: "#C4E7E8"
-        },
-        greenBebe: {
-          1000: "#B6DFDF",
-          800: "#B6DFDF",
-          600: "#CFE8E8",
-          400: "#DCECEC",
-          200: "#E8F1F1"
         },
         greenBlue: {
           1000: "#004A55",
@@ -95,11 +86,7 @@ module.exports = {
         white: {
           DEFAULT: "#FFFFFF",
           1000: "#FAF7FA",
-          900: "#FFFFFF",
-          800: "#F9F7F9",
-          600: "#F8F6F8",
-          400: "#F7F6F7",
-          200: "#F6F5F6"
+          900: "#FFFFFF"
         },
         error: "#ED3030"
       },
