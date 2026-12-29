@@ -180,15 +180,15 @@ const PermissionManagementPage = () => {
         </Button>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[360px_1fr]">
-        <aside className="bg-white h-fit rounded-lg border border-greenBlue-600 p-4">
-          <div className="mb-4 flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
+        <aside className="h-fit rounded-lg border border-greenBlue-600 bg-white p-4">
+          <div className="mb-4 flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 px-3">
             <Search size={18} className="text-greenDark-700" />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Buscar municipio"
-              className="w-full bg-transparent text-sm outline-none"
+              className="h-11 w-full bg-transparent text-sm outline-none"
             />
           </div>
 
@@ -204,7 +204,7 @@ const PermissionManagementPage = () => {
                   className={`w-full rounded-lg border p-4 text-left transition ${
                     isSelected
                       ? "bg-greenBlue-50 border-greenBlue-800"
-                      : "bg-white border-gray-200 hover:border-greenBlue-600"
+                      : "border-gray-200 bg-white hover:border-greenBlue-600"
                   }`}
                 >
                   <strong className="block text-sm text-greenBlue-1000">
@@ -219,7 +219,7 @@ const PermissionManagementPage = () => {
           </div>
         </aside>
 
-        <main className="bg-white min-h-[520px] rounded-lg border border-greenBlue-600 p-6">
+        <main className="min-h-[520px] rounded-lg border border-greenBlue-600 bg-white p-4 sm:p-6">
           {isLoading ? (
             <div className="flex h-[420px] items-center justify-center">
               <LoadingComponent color="#004A55" />
@@ -231,9 +231,9 @@ const PermissionManagementPage = () => {
           ) : (
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 pb-5">
-                <div>
+                <div className="min-w-0">
                   <p className="text-greenDark-700 text-sm">Municipio</p>
-                  <h2 className="text-2xl font-semibold text-greenBlue-1000">
+                  <h2 className="break-words text-xl font-semibold text-greenBlue-1000 sm:text-2xl">
                     {selectedCity.name}
                   </h2>
                   <p className="text-greenDark-700 mt-1 text-sm">

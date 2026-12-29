@@ -41,7 +41,7 @@ export default function PermissionGrid({
                     className={`flex cursor-pointer gap-3 rounded-lg border p-4 transition ${
                       checked
                         ? "border-greenBlue-700 bg-greenBlue-50"
-                        : "bg-white hover:border-greenBlue-500 border-gray-200"
+                        : "hover:border-greenBlue-500 border-gray-200 bg-white"
                     }`}
                   >
                     <input

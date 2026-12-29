@@ -140,7 +140,7 @@ const FilterBar = ({
         value={routeValue}
         setValue={setRouteValue}
       />
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:gap-6 xl:gap-16">
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:gap-6 xl:gap-16">
         {pathname !== "/rotas" && (routeValue !== "" || alwaysOpen) && (
           <DatePicker date={date} setDate={setDate} activeDays={activeDays} />
         )}

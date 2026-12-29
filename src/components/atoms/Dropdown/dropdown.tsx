@@ -32,7 +32,7 @@ const Dropdown = ({
       }))}
       placeholder={value}
       disabled={isDisabled}
-      className={cn("w-full sm:w-auto sm:min-w-[11rem]", className)}
+      className={cn("w-full sm:w-auto sm:min-w-[11rem] sm:max-w-sm", className)}
     />
   );
 };
