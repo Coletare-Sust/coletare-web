@@ -30,7 +30,8 @@ As escalas `greenAqua`, `greenBlue`, `greenDark`, `greenBebe` e `white` continua
 ## Componentes
 
 - `MapPanel`: painel sobre mapa. No desktop é flutuante; no celular fica acoplado à base do mapa e pode ser recolhido para liberar toques no mapa.
-- `InfoTable`/`InfoRow`: grade de 10 colunas em `lg+`, cartões empilhados abaixo disso.
+- `InfoTable`/`InfoRow` e os cartões expansíveis (`atoms/Accordion`): colunas só em `xl+`, empilhados abaixo disso. Em 1024 px a sidebar aberta deixa pouco espaço para colunas.
+- `e2e/responsivo.spec.ts` abre todas as telas de 320 a 1440 px, com textos longos, e falha se algo passar da borda, for cortado ou tiver alvo de toque pequeno. Tela nova entra na lista dele.
 - `ui/*` (shadcn): `sheet`, `table`, `tabs`, `select`, `tooltip`, `avatar`, `breadcrumb`, `skeleton`, `separator`. `ui/dialog` rola quando o conteúdo é alto.
 - `atoms/Button` tem `variant`: `primary` (ação principal da tela/formulário), `secondary` (ação de apoio, ex.: calcular, ativar/desativar), `outline` (cancelar, copiar, editar, rotacionar), `destructive` (excluir, revogar, suspender) e `ghost`. Use uma só `primary` por grupo de ações. `ConfirmationModal` aceita `destructive` para pintar o botão de confirmar de vermelho.
 - Notificações: `successToast` e `errorToast` (`src/hooks/useAppToast.ts`), sobre o `ui/sonner` do shadcn. Cartão branco com detalhe aqua no sucesso e vermelho no erro.

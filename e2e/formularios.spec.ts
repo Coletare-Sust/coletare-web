@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { withOneCollect } from "./support/collects";
 import { API_URL, expect, login, test } from "./support/panel";
 
 /** O que mais depende das bibliotecas de tela: máscara, busca, calendário, menu, gráfico e planilha. */
@@ -146,41 +147,8 @@ test("campos sem máscara aceitam correção no meio do texto", async ({
   await expect(name).toHaveValue("Caminnãho");
 });
 
-const COLLECT = {
-  id: "coleta-1",
-  cityId: "antiga",
-  driverId: "",
-  vehicleId: "caminhao-antiga",
-  legacy: { vehicleName: "Caminhao antiga", carPlate: "ABC1D23" },
-  realTimePosition: [],
-  hasEnded: true,
-  metrics: { durationSeconds: 3600, kmRun: 12 },
-  environmentalData: { mass: 3, consume: 1, emission: 1 },
-  cost: { fuel: 6, landfillDelivery: 100 }
-};
-
-/** Uma coleta no dia 10 do mês atual, na única rota da cidade. */
-async function withOneCollect(page: Page) {
-  const day = new Date();
-  day.setDate(10);
-  day.setHours(12, 0, 0, 0);
-  await page.route(`${API_URL}/collect/antiga/city`, async (route) => {
-    const headers = {
-      "Access-Control-Allow-Origin": "http://localhost:3100",
-      "Access-Control-Allow-Credentials": "true"
-    };
-    if (route.request().method() !== "GET") return route.fallback();
-    const routes = await page.request.get(`${API_URL}/route/antiga/city`);
-    const [{ id }] = await routes.json();
-    return route.fulfill({
-      headers,
-      json: [{ ...COLLECT, routeId: id, createdAt: day.toISOString() }]
-    });
-  });
-}
-
 test("a busca do dashboard leva da rota ao dia da coleta", async ({ page }) => {
-  await withOneCollect(page);
+  await withOneCollect(page, "antiga");
   await signIn(page);
 
   const search = page.locator("main").getByRole("combobox").first();
@@ -225,7 +193,7 @@ test("os gráficos do dashboard são desenhados", async ({ page }) => {
 });
 
 test("o relatório é baixado como planilha", async ({ page }) => {
-  await withOneCollect(page);
+  await withOneCollect(page, "antiga");
   await signIn(page);
   await expect(page.locator("main canvas").first()).toBeVisible();
   await page.waitForLoadState("networkidle");
