@@ -26,7 +26,13 @@ type Props = {
   onOpenMenu?: () => void;
 };
 
-const allLinks = [...linksCity, ...linksAdmin];
+/** Telas que não estão no menu, mas também têm nome no cabeçalho. */
+const pagesOutsideMenu = [
+  { url: "/veiculos", label: "Veículos" },
+  { url: "/colaboradores", label: "Colaboradores" }
+];
+
+const allLinks = [...linksCity, ...linksAdmin, ...pagesOutsideMenu];
 
 function getDetailLabel(pathname: string, baseUrl: string) {
   const rest = pathname.slice(baseUrl.length).replace(/^\//, "");
