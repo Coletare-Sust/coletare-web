@@ -1,3 +1,5 @@
+import type { UserEntity } from "@/common/entities/user";
+
 /**
  * Mappers entre os nomes dos enums Java (backend) e as labels amigáveis em português.
  * Baseados nos enums do backend em:
@@ -77,20 +79,17 @@ export function toResidueTypeKey(
 
 // ---------- UserRole ----------
 
-export function normalizeUserRole(
-  backendRole: string
-): "admin" | "platformAdmin" | "vehicle" | "employee" | "citizen" {
-  const map: Record<
-    string,
-    "admin" | "platformAdmin" | "vehicle" | "employee" | "citizen"
-  > = {
+export function normalizeUserRole(backendRole: string): UserEntity["role"] {
+  const map: Record<string, UserEntity["role"]> = {
     ADMIN: "admin",
+    CITY_MEMBER: "cityMember",
     PLATFORM_ADMIN: "platformAdmin",
     VEHICLE: "vehicle",
     EMPLOYEE: "employee",
     CITIZEN: "citizen",
     // já normalizado
     admin: "admin",
+    cityMember: "cityMember",
     platformAdmin: "platformAdmin",
     vehicle: "vehicle",
     employee: "employee",

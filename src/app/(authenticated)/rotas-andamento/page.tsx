@@ -11,6 +11,7 @@ import {
 import { useEffect, useState, useMemo, useRef } from "react";
 import { ChevronRight, Truck } from "lucide-react";
 import Title from "@/components/atoms/Title/title";
+import PlaybackPosition from "@/components/molecules/PlaybackPosition/playbackPosition";
 
 import { Client, ReconnectionTimeMode } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
@@ -29,7 +30,13 @@ import {
   normalizeRoutePoint,
   RoutePoint
 } from "@/utils/coordinates";
-import { isNewerFix, nextRoutePath, parseRecordedAt } from "@/utils/liveTrack";
+import {
+  isNewerFix,
+  PayloadPoint,
+  payloadPoints,
+  timedRoutePath
+} from "@/utils/liveTrack";
+import { mergePlaybackPoints, TimedPoint } from "@/utils/livePlayback";
 import { RouteEntity } from "@/common/entities/route";
 import { getApiUrl } from "@/config/api";
 import { apiFetch, AUTHORIZATION_EXPIRED_EVENT } from "@/utils/apiFetch";
@@ -41,11 +48,16 @@ interface LiveTruck {
   carPlate: string;
   vehicleName: string;
   routeId: string;
+  /** Trajeto já percorrido (antes dos pontos em reprodução). */
   routePath: RoutePoint[];
+  /** Pontos recentes, com horário do GPS, que o marcador percorre com alguns segundos de atraso. */
+  playback: TimedPoint[];
   heading: number;
   lastSeenAt: number;
   /** Horário (ms) do GPS do último fix aplicado; mensagens com fix mais antigo são ignoradas. */
   lastRecordedAt: number | null;
+  /** O backend não mandou o trajeto completo: buscar em `GET /collect/{id}/track`. */
+  needsHistory: boolean;
 }
 
 interface LiveLocationPayload {
@@ -56,10 +68,10 @@ interface LiveLocationPayload {
   routeId: string;
   latitude: number;
   longitude: number;
-  routePath?: {
-    latitude: number;
-    longitude: number;
-  }[];
+  /** Trajeto completo (backend antigo; vazio quando o backend manda só `points`). */
+  routePath?: PayloadPoint[];
+  /** Pontos novos desta mensagem, em ordem cronológica. */
+  points?: PayloadPoint[];
   recordedAt?: string | null;
   hasEnded?: boolean | string;
   status?: string;
@@ -71,6 +83,9 @@ const defaultMapCenter = {
 };
 
 const LIVE_TRUCK_TTL_MS = 2 * 60 * 1000;
+// Sem mensagem há mais que isso: o painel avisa que o sinal do caminhão está atrasado.
+const STALE_SIGNAL_MS = 30 * 1000;
+const SIGNAL_CLOCK_INTERVAL_MS = 5 * 1000;
 const LIVE_TRUCK_CLEANUP_INTERVAL_MS = 15 * 1000;
 const COLLECT_STATUS_RECONCILIATION_MS = 30 * 1000;
 const FOLLOW_ZOOM = 16;
@@ -304,26 +319,22 @@ const RotasAndamento = () => {
               return;
             }
 
-            const currentPosition = normalizeRoutePoint(
-              payload.latitude,
-              payload.longitude
-            );
-
-            if (!currentPosition) {
+            const incoming = payloadPoints(payload, Date.now());
+            if (!incoming.length) {
               return;
             }
-
-            const recordedAt = parseRecordedAt(payload.recordedAt);
+            const newest = incoming[incoming.length - 1];
+            const legacyRoutePath = timedRoutePath(payload.routePath);
 
             setTrucks((prevTrucks) => {
               const knownTruck = prevTrucks.find(
                 (truck) => truck.id === payload.collectId
               );
 
-              // Fix atrasado (entregue em lote depois de um fix mais novo): só renova o "visto por último".
+              // Nada mais novo que o já recebido (mensagem repetida ou atrasada): só renova o "visto por último".
               if (
                 knownTruck &&
-                !isNewerFix(knownTruck.lastRecordedAt, recordedAt)
+                !isNewerFix(knownTruck.lastRecordedAt, newest.at)
               ) {
                 return prevTrucks.map((truck) =>
                   truck.id === payload.collectId
@@ -332,74 +343,50 @@ const RotasAndamento = () => {
                 );
               }
 
-              const routePath =
-                payload.routePath
-                  ?.map((position) =>
-                    normalizeRoutePoint(position.latitude, position.longitude)
-                  )
-                  .filter(isRoutePoint) ?? [];
-
-              const existingTruck = prevTrucks.find(
-                (truck) => truck.id === payload.collectId
+              const { points: playback, overflow } = mergePlaybackPoints(
+                knownTruck?.playback ?? [],
+                incoming
               );
-              const previousRoutePoint = [...routePath]
-                .reverse()
-                .find(
-                  (point) =>
-                    point.lat !== currentPosition.lat ||
-                    point.lng !== currentPosition.lng
-                );
-              const previousPoint = existingTruck
-                ? { lat: existingTruck.lat, lng: existingTruck.lng }
-                : previousRoutePoint ?? null;
+              const firstPlaybackAt = playback[0]?.at ?? newest.at;
+              // Backend antigo manda o trajeto completo: o que vem antes da reprodução é o trajeto percorrido.
+              // O novo manda só os pontos novos: o trajeto cresce com o que sai da reprodução.
+              const routePath = legacyRoutePath.length
+                ? legacyRoutePath
+                    .filter(
+                      (point) => point.at === null || point.at < firstPlaybackAt
+                    )
+                    .map(({ lat, lng }) => ({ lat, lng }))
+                : [
+                    ...(knownTruck?.routePath ?? []),
+                    ...overflow.map(({ lat, lng }) => ({ lat, lng }))
+                  ];
 
-              const newTruck: LiveTruck = {
+              const nextTruck: LiveTruck = {
                 id: payload.collectId,
-                lat: currentPosition.lat,
-                lng: currentPosition.lng,
+                lat: newest.lat,
+                lng: newest.lng,
                 carPlate: payload.carPlate,
                 vehicleName: payload.vehicleName,
                 routeId: payload.routeId,
                 routePath,
+                playback,
                 heading: getRoutePointHeading(
-                  previousPoint,
-                  currentPosition,
-                  existingTruck?.heading
+                  playback[playback.length - 2] ?? null,
+                  newest,
+                  knownTruck?.heading
                 ),
                 lastSeenAt: Date.now(),
-                lastRecordedAt:
-                  recordedAt ?? existingTruck?.lastRecordedAt ?? null
+                lastRecordedAt: newest.at,
+                needsHistory: knownTruck
+                  ? knownTruck.needsHistory && !legacyRoutePath.length
+                  : !legacyRoutePath.length
               };
 
-              const existingIndex = prevTrucks.findIndex(
-                (t) => t.id === newTruck.id
-              );
-              if (existingIndex >= 0) {
-                const newTrucks = [...prevTrucks];
-                const previousRoutePath =
-                  newTrucks[existingIndex].routePath
-                    ?.map((position) =>
-                      normalizeRoutePoint(position.lat, position.lng)
-                    )
-                    .filter(isRoutePoint) ?? [];
-                newTrucks[existingIndex] = {
-                  ...newTruck,
-                  routePath: nextRoutePath(
-                    previousRoutePath,
-                    routePath,
-                    currentPosition
+              return knownTruck
+                ? prevTrucks.map((truck) =>
+                    truck.id === nextTruck.id ? nextTruck : truck
                   )
-                };
-                return newTrucks;
-              } else {
-                return [
-                  ...prevTrucks,
-                  {
-                    ...newTruck,
-                    routePath: nextRoutePath([], routePath, currentPosition)
-                  }
-                ];
-              }
+                : [...prevTrucks, nextTruck];
             });
           }
         });
@@ -443,6 +430,55 @@ const RotasAndamento = () => {
       stopReconnecting();
     };
   }, [user?.cityId]);
+
+  // Trajeto percorrido antes de o painel abrir, quando o backend manda só os pontos novos.
+  const historyRequestedRef = useRef(new Set<string>());
+  useEffect(() => {
+    trucks
+      .filter(
+        (truck) =>
+          truck.needsHistory && !historyRequestedRef.current.has(truck.id)
+      )
+      .forEach((truck) => {
+        historyRequestedRef.current.add(truck.id);
+        apiFetch<PayloadPoint[]>(`/collect/${truck.id}/track`)
+          .then((track) => {
+            const history = timedRoutePath(track);
+            setTrucks((current) =>
+              current.map((item) => {
+                if (item.id !== truck.id) return item;
+                const firstPlaybackAt = item.playback[0]?.at ?? Infinity;
+                return {
+                  ...item,
+                  needsHistory: false,
+                  routePath: [
+                    ...history
+                      .filter(
+                        (point) =>
+                          point.at === null || point.at < firstPlaybackAt
+                      )
+                      .map(({ lat, lng }) => ({ lat, lng })),
+                    ...item.routePath
+                  ]
+                };
+              })
+            );
+          })
+          .catch((error) => {
+            // Sem o histórico o caminhão segue ao vivo; o trajeto começa de onde o painel abriu.
+            console.error("Falha ao carregar o trajeto da coleta:", error);
+          });
+      });
+  }, [trucks]);
+
+  const [signalClock, setSignalClock] = useState(() => Date.now());
+  useEffect(() => {
+    const interval = window.setInterval(
+      () => setSignalClock(Date.now()),
+      SIGNAL_CLOCK_INTERVAL_MS
+    );
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -580,18 +616,6 @@ const RotasAndamento = () => {
                           />
                         )}
 
-                        {truck.routePath.length > 1 && (
-                          <Polyline
-                            path={truck.routePath}
-                            options={{
-                              strokeColor: "#004A55",
-                              strokeOpacity: 0.95,
-                              strokeWeight: 6,
-                              zIndex: 2
-                            }}
-                          />
-                        )}
-
                         {currentRoute &&
                           currentRoute.waypoints?.map(
                             (wp: any, idx: number) => (
@@ -610,58 +634,85 @@ const RotasAndamento = () => {
                             )
                           )}
 
-                        <OverlayViewF
-                          position={{ lat: truck.lat, lng: truck.lng }}
-                          mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
-                          getPixelPositionOffset={(width, height) => ({
-                            x: -(width / 2),
-                            y: -(height / 2)
-                          })}
+                        <PlaybackPosition
+                          points={truck.playback}
+                          fallback={{ lat: truck.lat, lng: truck.lng }}
+                          fallbackHeading={truck.heading}
                         >
-                          <button
-                            type="button"
-                            aria-label={`Acompanhar ${truck.vehicleName}`}
-                            onMouseEnter={() => setHoveredTruck(truck)}
-                            onMouseLeave={() => setHoveredTruck(null)}
-                            onClick={() => focusTruck(truck)}
-                            className="flex h-[54px] w-[54px] cursor-pointer items-center justify-center bg-transparent p-0"
-                          >
-                            <img
-                              src="/truck-3d-top.png"
-                              alt=""
-                              className="h-[54px] w-[54px] select-none object-contain drop-shadow-[0_4px_4px_rgba(15,23,42,0.35)] transition-transform duration-700 ease-out"
-                              style={{
-                                transform: `rotate(${truck.heading}deg)`
-                              }}
-                            />
-                          </button>
-                        </OverlayViewF>
+                          {({ position, heading, reached }) => (
+                            <>
+                              {truck.routePath.length + reached > 0 && (
+                                <Polyline
+                                  // Só o que o caminhão já percorreu: o traço termina nele, não à frente.
+                                  path={[
+                                    ...truck.routePath,
+                                    ...truck.playback.slice(0, reached),
+                                    position
+                                  ]}
+                                  options={{
+                                    strokeColor: "#004A55",
+                                    strokeOpacity: 0.95,
+                                    strokeWeight: 6,
+                                    zIndex: 2
+                                  }}
+                                />
+                              )}
 
-                        {hoveredTruck?.id === truck.id && (
-                          <OverlayViewF
-                            position={{ lat: truck.lat, lng: truck.lng }}
-                            mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
-                            getPixelPositionOffset={(width, height) => ({
-                              x: -(width / 2),
-                              y: -height - 20
-                            })}
-                          >
-                            <div className="pointer-events-none flex flex-col items-center">
-                              <div className="relative rounded-lg bg-greenBlue-1000 px-4 py-3 shadow-xl">
-                                <div className="flex flex-col items-center gap-1">
-                                  <span className="whitespace-nowrap text-xs font-bold text-white-900">
-                                    {truck.vehicleName}
-                                  </span>
-                                  <span className="whitespace-nowrap text-[10px] font-medium text-greenAqua-200">
-                                    {truck.carPlate}
-                                  </span>
-                                </div>
+                              <OverlayViewF
+                                position={position}
+                                mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
+                                getPixelPositionOffset={(width, height) => ({
+                                  x: -(width / 2),
+                                  y: -(height / 2)
+                                })}
+                              >
+                                <button
+                                  type="button"
+                                  aria-label={`Acompanhar ${truck.vehicleName}`}
+                                  onMouseEnter={() => setHoveredTruck(truck)}
+                                  onMouseLeave={() => setHoveredTruck(null)}
+                                  onClick={() => focusTruck(truck)}
+                                  className="flex h-[54px] w-[54px] cursor-pointer items-center justify-center bg-transparent p-0"
+                                >
+                                  <img
+                                    src="/truck-3d-top.png"
+                                    alt=""
+                                    className="h-[54px] w-[54px] select-none object-contain drop-shadow-[0_4px_4px_rgba(15,23,42,0.35)] transition-transform duration-700 ease-out"
+                                    style={{
+                                      transform: `rotate(${heading}deg)`
+                                    }}
+                                  />
+                                </button>
+                              </OverlayViewF>
 
-                                <div className="absolute -bottom-1 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-greenBlue-1000"></div>
-                              </div>
-                            </div>
-                          </OverlayViewF>
-                        )}
+                              {hoveredTruck?.id === truck.id && (
+                                <OverlayViewF
+                                  position={position}
+                                  mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
+                                  getPixelPositionOffset={(width, height) => ({
+                                    x: -(width / 2),
+                                    y: -height - 20
+                                  })}
+                                >
+                                  <div className="pointer-events-none flex flex-col items-center">
+                                    <div className="relative rounded-lg bg-greenBlue-1000 px-4 py-3 shadow-xl">
+                                      <div className="flex flex-col items-center gap-1">
+                                        <span className="whitespace-nowrap text-xs font-bold text-white-900">
+                                          {truck.vehicleName}
+                                        </span>
+                                        <span className="whitespace-nowrap text-[10px] font-medium text-greenAqua-200">
+                                          {truck.carPlate}
+                                        </span>
+                                      </div>
+
+                                      <div className="absolute -bottom-1 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-greenBlue-1000"></div>
+                                    </div>
+                                  </div>
+                                </OverlayViewF>
+                              )}
+                            </>
+                          )}
+                        </PlaybackPosition>
                       </div>
                     );
                   })()}
@@ -722,6 +773,22 @@ const RotasAndamento = () => {
                             >
                               {truck.carPlate}
                             </span>
+                            {signalClock - truck.lastSeenAt >
+                              STALE_SIGNAL_MS && (
+                              <span
+                                className={`block truncate text-xs font-medium ${
+                                  isSelected
+                                    ? "text-greenAqua-200"
+                                    : "text-amber-700"
+                                }`}
+                              >
+                                Sem sinal há{" "}
+                                {Math.round(
+                                  (signalClock - truck.lastSeenAt) / 1000
+                                )}{" "}
+                                s
+                              </span>
+                            )}
                           </span>
                           <ChevronRight
                             className="h-4 w-4 shrink-0"

@@ -22,6 +22,7 @@ import { cn } from "@/utils";
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Prefeitura",
+  cityMember: "Equipe da prefeitura",
   platformAdmin: "Administrador da plataforma",
   employee: "Colaborador",
   vehicle: "Veículo",
@@ -63,7 +64,7 @@ export default function SidebarUser({
     );
   }
 
-  const roleLabel = ROLE_LABELS[user.role] ?? "";
+  const roleLabel = user.cityName ?? ROLE_LABELS[user.role] ?? "";
   const image = user.image as string | null;
 
   const avatar = (

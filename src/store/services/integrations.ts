@@ -1,6 +1,7 @@
 import { apiFetch } from "@/utils/apiFetch";
 
-// ---------- Backend DTOs (/admin/integrations, só PLATFORM_ADMIN) ----------
+// ---------- Backend DTOs ----------
+// Pegasus: /admin/integrations/clients. Cidade: /city/{cityId}/integrations, só as próprias.
 
 export type IntegrationEnvironment = "LIVE" | "TEST";
 export type IntegrationClientStatus = "ACTIVE" | "SUSPENDED";
@@ -16,6 +17,10 @@ export interface IntegrationClient {
   status: IntegrationClientStatus;
   ipAllowlist: string[];
   createdBy: string;
+  /** Cidade que cadastrou a integração; nulo quando foi a Pegasus. */
+  ownerCityId: string | null;
+  /** Só a Pegasus reativa o que ela suspendeu. */
+  suspendedByPlatform: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -28,6 +33,12 @@ export interface CreateIntegrationClientInput {
   environment: IntegrationEnvironment;
   ipAllowlist: string[];
 }
+
+/** A cidade não escolhe cidades nem escopo: o backend fixa os dela. */
+export type CreateCityIntegrationInput = Omit<
+  CreateIntegrationClientInput,
+  "allowedCityIds" | "scopes"
+>;
 
 export type UpdateIntegrationClientInput = Partial<
   Omit<CreateIntegrationClientInput, "environment">
@@ -56,42 +67,63 @@ export interface IssuedApiKey {
 
 // ---------- Services ----------
 
-const base = "/admin/integrations";
+/** Sem `cityId`, as rotas são as da Pegasus. */
+const clientsPath = (cityId?: string) =>
+  cityId ? `/city/${cityId}/integrations` : "/admin/integrations/clients";
 
-export const getIntegrationClients = () =>
-  apiFetch<IntegrationClient[]>(`${base}/clients`);
+export const getIntegrationClients = (cityId?: string) =>
+  apiFetch<IntegrationClient[]>(clientsPath(cityId));
 
 export const createIntegrationClient = (input: CreateIntegrationClientInput) =>
-  apiFetch<IntegrationClient>(`${base}/clients`, {
+  apiFetch<IntegrationClient>(clientsPath(), {
+    method: "POST",
+    body: JSON.stringify(input)
+  });
+
+export const createCityIntegration = (
+  cityId: string,
+  input: CreateCityIntegrationInput
+) =>
+  apiFetch<IntegrationClient>(clientsPath(cityId), {
     method: "POST",
     body: JSON.stringify(input)
   });
 
 export const updateIntegrationClient = (
   clientId: string,
-  input: UpdateIntegrationClientInput
+  input: UpdateIntegrationClientInput,
+  cityId?: string
 ) =>
-  apiFetch<IntegrationClient>(`${base}/clients/${clientId}`, {
+  apiFetch<IntegrationClient>(`${clientsPath(cityId)}/${clientId}`, {
     method: "PUT",
     body: JSON.stringify(input)
   });
 
-export const getApiKeys = (clientId: string) =>
-  apiFetch<ApiKeyInfo[]>(`${base}/clients/${clientId}/keys`);
+export const getApiKeys = (clientId: string, cityId?: string) =>
+  apiFetch<ApiKeyInfo[]>(`${clientsPath(cityId)}/${clientId}/keys`);
 
-export const issueApiKey = (clientId: string, ttlDays?: number) =>
-  apiFetch<IssuedApiKey>(`${base}/clients/${clientId}/keys`, {
+export const issueApiKey = (clientId: string, cityId?: string) =>
+  apiFetch<IssuedApiKey>(`${clientsPath(cityId)}/${clientId}/keys`, {
     method: "POST",
-    body: JSON.stringify(ttlDays ? { ttlDays } : {})
+    body: JSON.stringify({})
   });
 
-export const rotateApiKey = (clientId: string, keyId: string) =>
-  apiFetch<IssuedApiKey>(`${base}/clients/${clientId}/keys/${keyId}/rotate`, {
-    method: "POST"
-  });
+export const rotateApiKey = (
+  clientId: string,
+  keyId: string,
+  cityId?: string
+) =>
+  apiFetch<IssuedApiKey>(
+    `${clientsPath(cityId)}/${clientId}/keys/${keyId}/rotate`,
+    { method: "POST" }
+  );
 
-export const revokeApiKey = async (clientId: string, keyId: string) => {
-  await apiFetch(`${base}/clients/${clientId}/keys/${keyId}`, {
+export const revokeApiKey = async (
+  clientId: string,
+  keyId: string,
+  cityId?: string
+) => {
+  await apiFetch(`${clientsPath(cityId)}/${clientId}/keys/${keyId}`, {
     method: "DELETE"
   });
 };

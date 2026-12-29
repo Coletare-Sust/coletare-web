@@ -62,6 +62,10 @@ export type PermissionKey =
   | "COLLECT_BIOMASS_UPDATE"
   | "INTEGRATION_CLIENT_READ"
   | "INTEGRATION_CLIENT_MANAGE"
+  | "CITY_MEMBER_READ"
+  | "CITY_MEMBER_MANAGE"
+  | "CITY_INTEGRATION_READ"
+  | "CITY_INTEGRATION_MANAGE"
   | "METRICS_DASHBOARD_READ";
 
 export type PermissionRule = PermissionKey | PermissionKey[];

@@ -9,10 +9,13 @@ import { useState } from "react";
 import Button from "@atoms/Button/button";
 import { deleteRoute } from "@/store/services/route";
 import { errorToast } from "@/hooks/useAppToast";
+import useAuth from "@/hooks/useAuth";
+import useProfile from "@/hooks/queries/useProfile";
 import ConfirmationModal from "@molecules/ConfirmationModal/confirmationModal";
 
 import { RouteProps } from "./types";
 import RouteInfoCard from "../RouteInfoCard/routeInfoCard";
+import { hasPermission } from "@/common/accessControl/permissions";
 
 const RouteComponent = ({
   closeItem,
@@ -25,6 +28,8 @@ const RouteComponent = ({
   const [path, setPath] = useState<google.maps.LatLngLiteral[]>([]);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const queryClient = useQueryClient();
+  const { userUid } = useAuth();
+  const { data: user } = useProfile(userUid);
   const router = useRouter();
   const mutationDelete = useMutation(
     async () => {
@@ -77,20 +82,24 @@ const RouteComponent = ({
           </Button>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Button
-              variant="outline"
-              onClick={() =>
-                router.push(`/criar-rota?isEdit=true&routeId=${route.id}`)
-              }
-            >
-              Editar rota
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => setIsDeleteModalOpen(true)}
-            >
-              Excluir rota
-            </Button>
+            {hasPermission(user, "ROUTE_UPDATE") && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  router.push(`/criar-rota?isEdit=true&routeId=${route.id}`)
+                }
+              >
+                Editar rota
+              </Button>
+            )}
+            {hasPermission(user, "ROUTE_DELETE") && (
+              <Button
+                variant="destructive"
+                onClick={() => setIsDeleteModalOpen(true)}
+              >
+                Excluir rota
+              </Button>
+            )}
           </div>
         )}
       </div>

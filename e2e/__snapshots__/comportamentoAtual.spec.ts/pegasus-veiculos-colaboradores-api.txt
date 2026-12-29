@@ -1,0 +1,4 @@
+GET /auth/me 200
+GET /user/pegasus/city/employees 200
+GET /user/pegasus/city/vehicles 200
+GET /withdrawal-request/pegasus/city/count 200

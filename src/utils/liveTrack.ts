@@ -1,4 +1,5 @@
-import { RoutePoint } from "@/utils/coordinates";
+import { normalizeRoutePoint, RoutePoint } from "@/utils/coordinates";
+import { TimedPoint } from "@/utils/livePlayback";
 
 /** Instante (ms) de um `recordedAt` ISO-8601 vindo do backend, ou null se ausente/ilegível. */
 export function parseRecordedAt(value: unknown): number | null {
@@ -23,26 +24,49 @@ export function isNewerFix(
   return recordedAt > lastRecordedAt;
 }
 
-function samePoint(a: RoutePoint, b: RoutePoint) {
-  return a.lat === b.lat && a.lng === b.lng;
+/** Ponto como o backend publica (`TrackPoint`), com o horário do GPS em ISO-8601 quando existe. */
+export type PayloadPoint = {
+  latitude: unknown;
+  longitude: unknown;
+  recordedAt?: unknown;
+};
+
+/**
+ * Pontos novos de uma mensagem do WebSocket, em ordem cronológica e com horário. O backend novo manda o lote em
+ * `points`; o antigo, só a posição atual (`latitude`/`longitude`/`recordedAt`). Sem horário, vale `now`.
+ */
+export function payloadPoints(
+  payload: PayloadPoint & { points?: PayloadPoint[] | null },
+  now: number
+): TimedPoint[] {
+  const raw = payload.points?.length ? payload.points : [payload];
+
+  return raw
+    .map((point) => {
+      const position = normalizeRoutePoint(point.latitude, point.longitude);
+      return position
+        ? { ...position, at: parseRecordedAt(point.recordedAt) ?? now }
+        : null;
+    })
+    .filter((point): point is TimedPoint => point !== null)
+    .sort((a, b) => a.at - b.at);
 }
 
 /**
- * Trajeto percorrido depois de uma mensagem. O `routePath` do backend é o trajeto completo e já ordenado,
- * então vale como fonte da verdade, mas só se não for menor que o que já temos (uma lista menor significaria
- * perder pontos). Sem `routePath` (ou menor), acrescenta a posição atual, sem repetir o último ponto.
+ * Trajeto completo enviado pelo backend antigo (`routePath`), ou pelo `GET /collect/{id}/track`, com o horário de
+ * cada ponto (`null` em pontos antigos sem horário). Pontos inválidos ficam de fora.
  */
-export function nextRoutePath(
-  previous: RoutePoint[],
-  incoming: RoutePoint[],
-  current: RoutePoint
-): RoutePoint[] {
-  if (incoming.length > 0 && incoming.length >= previous.length) {
-    return incoming;
-  }
-
-  const base = previous.length > 0 ? previous : incoming;
-  const last = base[base.length - 1];
-
-  return last && samePoint(last, current) ? base : [...base, current];
+export function timedRoutePath(
+  routePath: PayloadPoint[] | null | undefined
+): (RoutePoint & { at: number | null })[] {
+  return (routePath ?? [])
+    .map((point) => {
+      const position = normalizeRoutePoint(point.latitude, point.longitude);
+      return position
+        ? { ...position, at: parseRecordedAt(point.recordedAt) }
+        : null;
+    })
+    .filter(
+      (point): point is RoutePoint & { at: number | null } => point !== null
+    );
 }

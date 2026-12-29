@@ -14,12 +14,13 @@ import useProfile from "@/hooks/queries/useProfile";
 import useAuth from "@/hooks/useAuth";
 
 import InfoCard from "../veiculos-colaboradores/components/InfoCard/infoCard";
+import { getWorkingCityId } from "@/common/accessControl/cityScope";
 
 const Veiculos = () => {
   const router = useRouter();
   const { userUid } = useAuth();
   const { data: user } = useProfile(userUid);
-  const cityId = user?.id as string;
+  const cityId = getWorkingCityId(user);
   const [page, setPage] = useState(0);
   const [name, setName] = useState("");
   const [carPlate, setCarPlate] = useState("");

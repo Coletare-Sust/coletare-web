@@ -14,18 +14,20 @@ import BackgroundWrapper from "@atoms/BackgroudWrapper/backgroundWrapper";
 import LoadingComponent from "@atoms/Loading/loading";
 import { errorToast, successToast } from "@/hooks/useAppToast";
 import useAllCities from "@/hooks/queries/useAllCities";
+import { hasPermission } from "@/common/accessControl/permissions";
 import useAuth from "@/hooks/useAuth";
 import useProfile from "@/hooks/queries/useProfile";
 import useAllWithdrawalsRequest from "@/hooks/queries/useAllWithdrawalsRequests";
 import useOneUser from "@/hooks/queries/useOneUser";
 import { sendEmail } from "@/store/services/email";
-import { escapeHtml } from "@/utils/escapeHtml";
+import { emailLayout } from "@/utils/emailLayout";
 import { Divide } from "lucide-react";
 
 const Solicitations = () => {
   const { userUid } = useAuth();
   const { data: user } = useProfile(userUid);
   const isAdmin = user?.role === "platformAdmin";
+  const canCreateRoute = hasPermission(user, "ROUTE_CREATE");
   const searchParams = useSearchParams();
   const garbagePointId = searchParams.get("garbagePoint");
   const cityId = searchParams.get("city");
@@ -45,23 +47,24 @@ const Solicitations = () => {
       : solicitationsData[0]
     : undefined;
 
-  const { data: requesterData } = useOneUser(
-    filteredData?.createdById as string
-  );
+  const { data: requesterData, isInitialLoading: isLoadingRequester } =
+    useOneUser(filteredData?.createdById as string);
   const infoCardData =
-    filteredData && requesterData
+    filteredData && !isLoadingRequester
       ? [
-          {
-            label: "Origem",
-            value: requesterData?.cpf ? "Motorista" : "Cidadão"
-          },
-          { label: "Solicitante", value: requesterData?.name },
-          {
-            label: requesterData?.cpf ? "CPF" : "Contato",
-            value: (requesterData?.cpf
-              ? requesterData?.cpf
-              : requesterData?.email) as string
-          },
+          ...(requesterData
+            ? [
+                {
+                  label: "Origem",
+                  value: requesterData.cpf ? "Motorista" : "Cidadão"
+                },
+                { label: "Solicitante", value: requesterData.name },
+                {
+                  label: requesterData.cpf ? "CPF" : "Contato",
+                  value: (requesterData.cpf ?? requesterData.email) as string
+                }
+              ]
+            : []),
           {
             label: "Situação ",
             value:
@@ -101,15 +104,18 @@ const Solicitations = () => {
     const { error } = await sendEmail({
       email: currentCity?.email as string,
       subject: `Crie uma rota pra esse ponto de coleta!`,
-      html: `
-        <p> Olá, ${escapeHtml(
-          currentCity?.name
-        )}! Foi solicatada uma nova retirada de lixo na plataforma Coletare. </p>
-        <p> Ponto de lixo no endereço <strong>${escapeHtml(
-          filteredData?.fullAddress
-        )}</strong> foi registrado na plataforma. </p>
-        <p> A retirada do lixo desse ponto é essencial para a sociedade. Acesse nossa plataforma e crie uma nova rota!  </p>
-      `
+      html: emailLayout({
+        title: "Nova retirada solicitada",
+        paragraphs: [
+          `Olá, ${currentCity?.name}! Um novo ponto de lixo foi registrado no Coletapp.`,
+          "A retirada é essencial para a sociedade. Acesse o painel e crie uma rota para esse ponto."
+        ],
+        detail: { label: "Endereço", value: filteredData?.fullAddress },
+        action: {
+          label: "Ver solicitação",
+          url: `${window.location.origin}/solicitacoes-retirada`
+        }
+      })
     });
     if (error) {
       errorToast("Não foi possível notificar o município!");
@@ -125,10 +131,12 @@ const Solicitations = () => {
       if (isAdmin) {
         setDropdownValue(cities[0].id);
       } else {
-        setDropdownValue(cities.find((c) => c.id === user?.id)?.id as string);
+        setDropdownValue(
+          cities.find((c) => c.id === user?.cityId)?.id as string
+        );
       }
     }
-  }, [cities, isAdmin, user?.id]);
+  }, [cities, isAdmin, user?.cityId]);
 
   useEffect(() => {
     router.push(`/solicitacoes-retirada?city=${dropdownValue}`, {
@@ -144,28 +152,28 @@ const Solicitations = () => {
     <section className="space-y-[40px] pt-2">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Title> Solicitações de retirada de lixo </Title>
-        {isAdmin ? (
-          dropdownOptions && (
-            <Dropdown
-              value={
-                cities?.find((c) => c.id === dropdownValue)?.name as string
-              }
-              options={dropdownOptions}
-            />
-          )
-        ) : (
-          <Button onClick={() => router.push("/criar-rota?especial=true")}>
-            <span className="flex items-center gap-2">
-              <Image
-                src={"/icon-plus-white.svg"}
-                width={20}
-                height={20}
-                alt="Icon de mais"
-              />{" "}
-              Criar nova rota{" "}
-            </span>
-          </Button>
-        )}
+        {isAdmin
+          ? dropdownOptions && (
+              <Dropdown
+                value={
+                  cities?.find((c) => c.id === dropdownValue)?.name as string
+                }
+                options={dropdownOptions}
+              />
+            )
+          : canCreateRoute && (
+              <Button onClick={() => router.push("/criar-rota?especial=true")}>
+                <span className="flex items-center gap-2">
+                  <Image
+                    src={"/icon-plus-white.svg"}
+                    width={20}
+                    height={20}
+                    alt="Icon de mais"
+                  />{" "}
+                  Criar nova rota{" "}
+                </span>
+              </Button>
+            )}
       </div>
       <BackgroundWrapper className="flex flex-col items-stretch justify-between gap-8 bg-white-800 px-4 py-6 sm:px-8 lg:flex-row lg:items-center">
         {isLoadingSolicitationsData && (
@@ -248,10 +256,12 @@ const Solicitations = () => {
                       Notificar município
                     </Button>
                   ) : (
-                    <p className="text-center text-xs text-greenBlue-1000">
-                      Resolva esse e outros pontos em aberto em “criar rota de
-                      ponto de lixo.”
-                    </p>
+                    canCreateRoute && (
+                      <p className="text-center text-xs text-greenBlue-1000">
+                        Resolva esse e outros pontos em aberto em “criar rota de
+                        ponto de lixo.”
+                      </p>
+                    )
                   )}
                 </div>
               </div>

@@ -1,0 +1,1 @@
+Cadastrar novo Veículo Nome do veículo Placa Emissão (kgCO2eq/L) Consumo (L/km) Combustível Não informado Não informado Diesel Diesel S10 Gasolina Etanol Biodiesel Criar login Senha Confirmar senha Cadastrar

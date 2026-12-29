@@ -4,11 +4,19 @@ import { ColorsOptions } from "./colors";
 export interface UserEntity {
   id: string;
   name: string;
-  role: "admin" | "vehicle" | "employee" | "citizen" | "platformAdmin";
+  role:
+    | "admin"
+    | "cityMember"
+    | "vehicle"
+    | "employee"
+    | "citizen"
+    | "platformAdmin";
   email: string | null;
   image: string | null;
   supportEmail: string | null;
   cityId: string | null;
+  /** Nome da prefeitura; só para quem é da equipe dela. */
+  cityName?: string | null;
   facilitatorName: string | null;
   color: ColorsOptions | null;
   carPlate: string | null;

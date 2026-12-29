@@ -19,6 +19,7 @@ import { updateUserDoc } from "@/store/services/user";
 import { registerVehicle } from "@/store/services/auth";
 import EditVehicleFormSchema from "@/validations/editVehicle";
 import { FUEL_TYPE_LABELS } from "@/common/mappers/backendEnums";
+import { getWorkingCityId } from "@/common/accessControl/cityScope";
 
 type RegisterVehicleForm = z.infer<typeof RegisterVehicleFormSchema>;
 type EditVehicleForm = z.infer<typeof EditVehicleFormSchema>;
@@ -83,7 +84,7 @@ const CadastrarVeiculoPage = () => {
         name: formData.name,
         email: formData.email,
         password: formData.password,
-        cityId: user?.id as string,
+        cityId: getWorkingCityId(user),
         carPlate: formData.carPlate,
         consume: parseFloat(formData.consume),
         emission: parseFloat(formData.emission),
