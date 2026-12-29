@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { CircleCheck, CircleX } from "lucide-react";
 import { Toaster as Sonner } from "sonner";
 import useIsDark from "@/hooks/useIsDark";
@@ -11,14 +12,30 @@ const closeButtonOnTheRight = {
   "--toast-close-button-transform": "translate(35%, -35%)"
 };
 
+const DURATION = 5000;
+
+const onVisibilityChange = (notify: () => void) => {
+  document.addEventListener("visibilitychange", notify);
+  return () => document.removeEventListener("visibilitychange", notify);
+};
+
+const useIsPageHidden = () =>
+  useSyncExternalStore(
+    onVisibilityChange,
+    () => document.hidden,
+    () => false
+  );
+
 const Toaster = () => {
   const isDark = useIsDark();
+  const isPageHidden = useIsPageHidden();
 
   return (
     <Sonner
       theme={isDark ? "dark" : "light"}
       position="top-right"
-      duration={5000}
+      duration={DURATION}
+      className={isPageHidden ? "toasts-paused" : undefined}
       closeButton
       containerAriaLabel="Notificações"
       icons={{
@@ -29,17 +46,18 @@ const Toaster = () => {
         closeButtonAriaLabel: "Fechar notificação",
         classNames: {
           // Com um modal aberto, o Radix desliga os cliques no resto da página.
-          toast: "pointer-events-auto",
-          success: "!border-brand-aqua",
-          error: "!border-destructive"
+          toast:
+            "pointer-events-auto !border-0 !shadow-[0_12px_32px_-8px_rgb(0_0_0/0.28),0_2px_6px_rgb(0_0_0/0.08)]"
         }
       }}
       style={
         {
           ...closeButtonOnTheRight,
           "--normal-bg": "rgb(var(--popover))",
+          "--normal-border": "rgb(var(--divider))",
           "--normal-text": "rgb(var(--foreground))",
           "--border-radius": "14px",
+          "--toast-duration": `${DURATION}ms`,
           fontFamily: "inherit"
         } as React.CSSProperties
       }

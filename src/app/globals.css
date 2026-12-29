@@ -223,6 +223,47 @@
   }
 }
 
+/* Notificação: a barra na base esvazia no tempo que falta para ela fechar.
+   Pausa junto com o relógio do Sonner: mouse em cima, arrastando ou aba oculta. */
+@keyframes toast-time {
+  from {
+    background-size: 100% 3px;
+  }
+  to {
+    background-size: 0% 3px;
+  }
+}
+
+.toast-timer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+      rgb(var(--subtle-foreground) / 0.6),
+      rgb(var(--subtle-foreground) / 0.6)
+    )
+    left bottom / 100% 3px no-repeat;
+  animation: toast-time var(--toast-duration) linear forwards;
+}
+
+[data-sonner-toast] [data-content],
+[data-sonner-toast] [data-title] {
+  border-radius: inherit;
+}
+
+[data-sonner-toast][data-expanded="true"] .toast-timer,
+[data-sonner-toaster]:has([data-swiping="true"]) .toast-timer,
+.toasts-paused .toast-timer {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-timer {
+    animation-timing-function: steps(5);
+  }
+}
+
 /* Barra de rolagem da marca */
 * {
   scrollbar-width: thin;
