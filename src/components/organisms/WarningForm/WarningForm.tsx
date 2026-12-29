@@ -67,13 +67,14 @@ export default function WarningForm({
     <div style={wrapper} className="py-14">
       <form
         onSubmit={handleSubmit}
-        className="mx-auto w-full max-w-4xl rounded-lg border border-greenBlue-400 bg-white-1000 p-10 shadow"
+        className="mx-auto w-full max-w-4xl rounded-lg border border-greenBlue-400 bg-white-1000 p-5 shadow sm:p-10"
       >
-        <div className="relative mb-10 flex items-center justify-center">
+        <div className="relative mb-10 flex items-center gap-1 sm:justify-center">
           <button
             type="button"
             onClick={() => router.push("/avisos")}
-            className="absolute left-0 p-2 text-xl text-greenDark-1000 hover:text-green-800"
+            aria-label="Voltar"
+            className="-ml-3 flex h-11 w-11 shrink-0 items-center justify-center text-xl text-greenDark-1000 hover:text-green-800 sm:absolute sm:left-0 sm:ml-0"
           >
             <FaChevronLeft />
           </button>
@@ -99,9 +100,9 @@ export default function WarningForm({
             />
           </div>
 
-          <div className="bg-white relative flex w-full items-center justify-center rounded-md border border-greenBlue-400 shadow md:w-1/2">
+          <div className="relative flex w-full items-center justify-center rounded-md border border-greenBlue-400 bg-white shadow md:w-1/2">
             {preview ? (
-              <div className="bg-white relative h-40 w-full rounded-md p-2">
+              <div className="relative h-40 w-full rounded-md bg-white p-2">
                 <Image
                   src={preview}
                   alt="preview"
@@ -112,7 +113,8 @@ export default function WarningForm({
                 <button
                   type="button"
                   onClick={() => setImage(null)}
-                  className="bg-white absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-sm hover:bg-gray-200"
+                  aria-label="Remover imagem"
+                  className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-white text-sm hover:bg-gray-200"
                 >
                   <FaTimes />
                 </button>
@@ -120,7 +122,7 @@ export default function WarningForm({
             ) : (
               <label
                 htmlFor="image-upload"
-                className="bg-white flex h-40 w-full cursor-pointer flex-col items-center justify-center p-3 text-gray-600"
+                className="flex h-40 w-full cursor-pointer flex-col items-center justify-center bg-white p-3 text-gray-600"
               >
                 <span className="text-xl">
                   <FaArrowUp />

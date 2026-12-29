@@ -47,7 +47,13 @@ const DatePicker = ({
   }, [date, endDate, isRange]);
 
   return (
-    <div className="flex w-full items-center gap-2 sm:w-auto">
+    <div
+      className={cn(
+        "flex w-full gap-2 sm:w-auto sm:flex-row sm:items-center",
+        // O período não cabe ao lado do rótulo em telas estreitas.
+        isRange ? "flex-col" : "items-center"
+      )}
+    >
       <p className="font-medium text-greenBlue-1000">{label}</p>
       <Popover>
         <PopoverTrigger asChild>
@@ -55,9 +61,9 @@ const DatePicker = ({
             disabled={disabled}
             variant={"outline"}
             className={cn(
-              "flex-1 items-center justify-center border border-greenDark-600 text-left font-normal text-greenDark-1000 sm:w-[200px] sm:flex-none",
+              "min-w-0 flex-1 items-center justify-center border border-greenDark-600 text-left font-normal text-greenDark-1000 sm:w-[200px] sm:flex-none",
               !date && "",
-              isRange && "sm:w-[260px]",
+              isRange && "py-2 sm:w-[260px]",
               classNameButton
             )}
           >
