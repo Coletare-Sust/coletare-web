@@ -134,6 +134,26 @@ test("placa separa letras e números e descarta o que sobra", async ({
   await expect(plate(page)).toHaveValue("abc-1d23");
 });
 
+test("placa aceita colar e corrigir no meio", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/cadastrar-veiculo");
+  for (const pasted of ["ABC1D23", "ABC-1D23"]) {
+    await plate(page).fill("");
+    await plate(page).click();
+    await page.keyboard.insertText(pasted);
+    await expect(plate(page)).toHaveValue("ABC-1D23");
+  }
+
+  // Volta até depois do número: ABC-1|D23
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowLeft");
+  await page.waitForTimeout(100);
+  await page.keyboard.press("Backspace");
+  await expect(plate(page)).toHaveValue("ABC-D23");
+  await page.waitForTimeout(100);
+  await page.keyboard.type("9");
+  await expect(plate(page)).toHaveValue("ABC-9D23");
+});
+
 test("campos sem máscara aceitam correção no meio do texto", async ({
   page
 }) => {

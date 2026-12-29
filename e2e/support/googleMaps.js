@@ -2,7 +2,12 @@
 (() => {
   const fake = () =>
     new Proxy(function Fake() {}, {
-      construct: () => instance(),
+      construct: (_target, [, options]) => {
+        // Para os testes conferirem com que opções cada mapa foi criado.
+        if (options?.center || options?.colorScheme)
+          (window.createdMaps ??= []).push(options);
+        return instance();
+      },
       apply: () => instance(),
       get: (target, key) => {
         if (key === Symbol.toPrimitive) return () => 0;

@@ -1,7 +1,13 @@
 import type { Page } from "@playwright/test";
-import { CITY_SCREENS, expandItems, PEGASUS_SCREENS } from "./support/screens";
+import {
+  CITY_SCREENS,
+  expandItems,
+  PEGASUS_SCREENS,
+  screenOpener
+} from "./support/screens";
 import { API_URL, expect, login, menu, test } from "./support/panel";
 import { withOneCollect } from "./support/collects";
+import { TRUCKS, withLiveTrucks } from "./support/liveTrucks";
 import { layoutProblems, smallTargets, withLongTexts } from "./support/layout";
 
 const PHONES = [320, 360, 390];
@@ -45,17 +51,14 @@ for (const { email, screens } of [
     test.setTimeout(600_000);
     await login(page, email);
     await expect(page).toHaveURL(/\/dashboard/);
-    const routes = await page.request.get(`${API_URL}/route/piloto/city`);
-    const [route] = await routes.json();
+    const open = await screenOpener(page);
     await withOneCollect(page, "piloto");
     await withLongTexts(page);
 
     const problems: string[] = [];
     for (const screen of screens) {
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto(screen.replace("ROTA", route.id));
-      await expect(page.locator("main").first()).toContainText(/\S/);
-      await page.waitForLoadState("networkidle");
+      await open(screen);
       await expandItems(page);
       problems.push(...(await measure(page, screen)));
     }
@@ -144,4 +147,23 @@ test("cada tela aberta pelo menu começa no topo", async ({ page }) => {
     .first()
     .evaluate((main) => main.getBoundingClientRect().top);
   expect(top).toBe(64);
+});
+
+test("a lista de veículos ao vivo cabe em todas as larguras", async ({
+  page
+}) => {
+  test.setTimeout(120_000);
+  await withLiveTrucks(page, TRUCKS);
+  await login(page, "piloto@e2e.test");
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto("/rotas-andamento");
+  await expect(page.getByText("2 veiculos ativos")).toBeVisible();
+  const problems: string[] = [];
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    const show = page.getByRole("button", { name: /Mostrar lista/ });
+    if (await show.isVisible()) await show.click();
+    problems.push(...(await measure(page, "ao vivo", [width])));
+  }
+  expect(problems).toEqual([]);
 });

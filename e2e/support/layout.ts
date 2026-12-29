@@ -83,6 +83,13 @@ export function layoutProblems(page: Page): Promise<string[]> {
       const clipStyle = getComputedStyle(clip);
       const scrolls = /auto|scroll/.test(clipStyle.overflowX);
       const limit = clip.getBoundingClientRect();
+      // Só o que é largo por natureza pode rolar para o lado.
+      if (
+        /auto|scroll/.test(style.overflowX) &&
+        el.scrollWidth > el.clientWidth + 1 &&
+        !el.matches("[data-scroll-x], input, textarea")
+      )
+        problems.add(`rola para o lado: ${describe(el)}`);
       const cutText =
         clipStyle.textOverflow === "ellipsis" ||
         clipStyle.webkitLineClamp !== "none";
