@@ -160,7 +160,7 @@ const PermissionManagementPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <Title>Permissoes dos municipios</Title>
-          <p className="mt-3 max-w-3xl text-sm text-greenDark-800">
+          <p className="mt-3 max-w-3xl text-sm text-muted-foreground">
             Defina quais acoes cada municipio pode executar no Coletapp. As
             permissoes marcadas podem vir do perfil padrao do municipio ou de
             ajustes feitos diretamente para ele.
@@ -181,9 +181,9 @@ const PermissionManagementPage = () => {
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-        <aside className="h-fit rounded-lg border border-greenBlue-600 bg-white p-4">
-          <div className="mb-4 flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 px-3">
-            <Search size={18} className="text-greenDark-700" />
+        <aside className="h-fit rounded-lg border border-greenBlue-600 bg-popover p-4 dark:border-border">
+          <div className="mb-4 flex min-h-11 items-center gap-2 rounded-lg border border-divider px-3">
+            <Search size={18} className="text-muted-foreground" />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -203,14 +203,14 @@ const PermissionManagementPage = () => {
                   onClick={() => setSelectedCityId(city.id)}
                   className={`w-full rounded-lg border p-4 text-left transition ${
                     isSelected
-                      ? "bg-greenBlue-50 border-greenBlue-800"
-                      : "border-gray-200 bg-white hover:border-greenBlue-600"
+                      ? "border-input bg-muted"
+                      : "border-divider bg-popover hover:border-greenBlue-600 hover:dark:border-border"
                   }`}
                 >
-                  <strong className="block text-sm text-greenBlue-1000">
+                  <strong className="block text-sm text-heading">
                     {city.name}
                   </strong>
-                  <span className="text-greenDark-700 mt-1 block truncate text-xs">
+                  <span className="mt-1 block truncate text-xs text-muted-foreground">
                     {city.email}
                   </span>
                 </button>
@@ -219,35 +219,35 @@ const PermissionManagementPage = () => {
           </div>
         </aside>
 
-        <main className="min-h-[520px] rounded-lg border border-greenBlue-600 bg-white p-4 sm:p-6">
+        <main className="min-h-[520px] rounded-lg border border-greenBlue-600 bg-popover p-4 dark:border-border sm:p-6">
           {isLoading ? (
             <div className="flex h-[420px] items-center justify-center">
-              <LoadingComponent color="#004A55" />
+              <LoadingComponent />
             </div>
           ) : !selectedCity ? (
-            <div className="flex h-[420px] items-center justify-center text-sm text-greenDark-800">
+            <div className="flex h-[420px] items-center justify-center text-sm text-muted-foreground">
               Nenhum municipio encontrado.
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 pb-5">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-divider pb-5">
                 <div className="min-w-0">
-                  <p className="text-greenDark-700 text-sm">Municipio</p>
-                  <h2 className="break-words text-xl font-semibold text-greenBlue-1000 sm:text-2xl">
+                  <p className="text-sm text-muted-foreground">Municipio</p>
+                  <h2 className="break-words text-xl font-semibold text-heading sm:text-2xl">
                     {selectedCity.name}
                   </h2>
-                  <p className="text-greenDark-700 mt-1 text-sm">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     Perfil base: {userPermissions?.profile ?? "ADMIN"}
                   </p>
                 </div>
 
-                <div className="bg-greenBlue-50 flex items-center gap-3 rounded-lg px-4 py-3 text-greenBlue-1000">
+                <div className="flex items-center gap-3 rounded-lg bg-muted px-4 py-3 text-heading">
                   <ShieldCheck size={22} />
                   <div>
                     <strong className="block text-sm">
                       {enabledCount} permissoes ativas
                     </strong>
-                    <span className="text-greenDark-700 text-xs">
+                    <span className="text-xs text-muted-foreground">
                       {extraPermissions.size} adicionadas,{" "}
                       {revokedPermissions.size} revogadas
                     </span>

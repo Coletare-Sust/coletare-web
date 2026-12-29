@@ -43,7 +43,7 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-greenBlue-200 transition-colors hover:bg-greenAqua-200/40",
+      "border-b border-divider transition-colors hover:bg-accent/40",
       className
     )}
     {...props}
@@ -58,7 +58,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-11 px-4 text-left align-middle font-semibold text-brand-deep",
+      "h-11 px-4 text-left align-middle font-semibold text-heading",
       className
     )}
     {...props}
@@ -72,7 +72,7 @@ const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("p-4 align-middle text-brand-strong", className)}
+    className={cn("p-4 align-middle text-foreground", className)}
     {...props}
   />
 ));

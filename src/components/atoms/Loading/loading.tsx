@@ -8,7 +8,7 @@ export default function LoadingComponent({
   return (
     <Loader2
       className="duration-[3000ms] mx-auto animate-spin opacity-100"
-      color={color || "#004A55"}
+      color={color || "rgb(var(--heading))"}
       size={size || 32}
     />
   );

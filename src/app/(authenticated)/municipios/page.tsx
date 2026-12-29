@@ -83,6 +83,7 @@ const Municipios = () => {
                 width={22}
                 height={22}
                 alt="Icone de Adicionar"
+                className="dark:invert"
               />
               <span>Cadastrar Novo</span>
             </div>
@@ -103,7 +104,7 @@ const Municipios = () => {
       ) : (
         cities.map((city) => (
           <div
-            className="flex flex-col gap-6 rounded-[8px] border border-greenBlue-600 px-4 py-6 xl:flex-row xl:items-center"
+            className="flex flex-col gap-6 rounded-[8px] border border-greenBlue-600 px-4 py-6 dark:border-border xl:flex-row xl:items-center"
             key={city.id}
           >
             <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6 xl:w-2/5">
@@ -115,7 +116,7 @@ const Municipios = () => {
                 className="h-[70px] w-[200px] shrink-0 object-contain object-left sm:h-[90px] xl:w-[160px]"
                 unoptimized
               />
-              <p className="min-w-0 text-[20px] font-medium text-greenBlue-1000 [overflow-wrap:anywhere]">
+              <p className="min-w-0 text-[20px] font-medium text-heading [overflow-wrap:anywhere]">
                 {city.name}
               </p>
             </div>

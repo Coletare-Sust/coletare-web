@@ -45,7 +45,7 @@ const CalcData = ({ cityId }: CalcDataProps) => {
   }, [city, reset]);
 
   return (
-    <form className="space-y-12 rounded-lg bg-white-800 p-4 sm:p-8">
+    <form className="space-y-12 rounded-lg bg-background p-4 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4 sm:gap-12">
           <Subtitle className="text-[28px]">Dados para cálculo</Subtitle>
@@ -57,7 +57,7 @@ const CalcData = ({ cityId }: CalcDataProps) => {
             classNameButton="opacity-50 cursor-not-allowed pointer-events-none"
           />
         </div>
-        <p className="max-w-xs text-sm text-greenDark-800 sm:text-right">
+        <p className="max-w-xs text-sm text-muted-foreground sm:text-right">
           A atualização destes valores ainda não está disponível no painel.
         </p>
       </div>

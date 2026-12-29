@@ -25,25 +25,25 @@ const RouteInfoCard = ({
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-greenBlue-400 bg-white-900 p-4">
+    <div className="flex flex-col gap-4 rounded-lg border border-border bg-popover p-4">
       <Title className="text-xl font-semibold leading-snug sm:text-[24px]">
         {routeName}
       </Title>
       <div className="grid w-full grid-cols-1 gap-0.5 sm:grid-cols-2 sm:gap-2">
-        <p className="font-medium text-greenDark-1000">Funcionamento</p>
-        <p className="break-words text-sm text-greenDark-1000 sm:text-xs">
+        <p className="font-medium text-foreground">Funcionamento</p>
+        <p className="break-words text-sm text-foreground sm:text-xs">
           {periodName}
         </p>
       </div>
       <div className="grid w-full grid-cols-1 gap-0.5 sm:grid-cols-2 sm:gap-2">
-        <p className="font-medium text-greenDark-1000">Dias</p>
-        <p className="break-words text-sm text-greenDark-1000 sm:text-xs">
+        <p className="font-medium text-foreground">Dias</p>
+        <p className="break-words text-sm text-foreground sm:text-xs">
           {routeDays}
         </p>
       </div>
       <div className="grid w-full grid-cols-1 gap-0.5 sm:grid-cols-2 sm:gap-2">
-        <p className="font-medium text-greenDark-1000">Tipo de residuo</p>
-        <p className="break-words text-sm text-greenDark-1000 sm:text-xs">
+        <p className="font-medium text-foreground">Tipo de residuo</p>
+        <p className="break-words text-sm text-foreground sm:text-xs">
           {residueType}
         </p>
       </div>

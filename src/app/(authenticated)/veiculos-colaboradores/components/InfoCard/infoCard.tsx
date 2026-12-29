@@ -61,8 +61,8 @@ const InfoCard = ({ title, values, id, type }: InfoCardProps) => {
   }
 
   return (
-    <div className="relative flex w-full flex-col gap-4 rounded-lg border border-greenBlue-600 p-4 pr-14 lg:flex-row lg:items-center lg:gap-10 lg:pr-4">
-      <p className="text-lg font-medium text-greenBlue-1000 lg:mr-10 lg:w-44 lg:text-xl">
+    <div className="relative flex w-full flex-col gap-4 rounded-lg border border-greenBlue-600 p-4 pr-14 dark:border-border lg:flex-row lg:items-center lg:gap-10 lg:pr-4">
+      <p className="text-lg font-medium text-heading lg:mr-10 lg:w-44 lg:text-xl">
         {title}
       </p>
       <div className="grid min-w-0 grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:flex lg:w-2/3 lg:gap-10">
@@ -72,8 +72,8 @@ const InfoCard = ({ title, values, id, type }: InfoCardProps) => {
               className="flex min-w-0 flex-1 flex-col gap-1 lg:gap-6"
               key={index}
             >
-              <p className="font-medium text-greenDark-1000">{value.label}</p>
-              <p className="min-w-0 text-sm text-greenDark-1000 [overflow-wrap:anywhere]">
+              <p className="font-medium text-foreground">{value.label}</p>
+              <p className="min-w-0 text-sm text-foreground [overflow-wrap:anywhere]">
                 {value.content}
               </p>
             </div>

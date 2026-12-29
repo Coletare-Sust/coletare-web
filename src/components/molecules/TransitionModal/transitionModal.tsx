@@ -19,9 +19,7 @@ export default function TransitionModal({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent
-        className={`bg-white-1000 p-8 ${
-          dismissible ? "" : "[&>button]:hidden"
-        }`}
+        className={`bg-card p-8 ${dismissible ? "" : "[&>button]:hidden"}`}
         onOpenAutoFocus={(e) => e.preventDefault()}
         onInteractOutside={dismissible ? undefined : (e) => e.preventDefault()}
         onEscapeKeyDown={dismissible ? undefined : (e) => e.preventDefault()}

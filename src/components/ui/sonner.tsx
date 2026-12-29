@@ -18,7 +18,7 @@ const Toaster = () => (
     containerAriaLabel="Notificações"
     icons={{
       success: <CircleCheck className="h-5 w-5 text-brand-aqua" />,
-      error: <CircleX className="h-5 w-5 text-error" />
+      error: <CircleX className="h-5 w-5 text-destructive" />
     }}
     toastOptions={{
       closeButtonAriaLabel: "Fechar notificação",
@@ -26,14 +26,14 @@ const Toaster = () => (
         // Com um modal aberto, o Radix desliga os cliques no resto da página.
         toast: "pointer-events-auto",
         success: "!border-brand-aqua",
-        error: "!border-error"
+        error: "!border-destructive"
       }
     }}
     style={
       {
         ...closeButtonOnTheRight,
-        "--normal-bg": "#FFFFFF",
-        "--normal-text": "#232B22",
+        "--normal-bg": "rgb(var(--popover))",
+        "--normal-text": "rgb(var(--foreground))",
         "--border-radius": "14px",
         fontFamily: "inherit"
       } as React.CSSProperties

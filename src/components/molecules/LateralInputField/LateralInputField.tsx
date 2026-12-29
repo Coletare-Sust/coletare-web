@@ -22,9 +22,7 @@ const LateralInputField = ({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-        <label className="shrink-0 font-medium text-greenDark-1000">
-          {label}
-        </label>
+        <label className="shrink-0 font-medium text-foreground">{label}</label>
         <Input
           className={twMerge("h-11 min-w-0", className)}
           placeholder={placeholder}

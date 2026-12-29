@@ -3,12 +3,12 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  GoogleMap,
   Marker,
   OverlayView,
   OverlayViewF,
   Polyline
 } from "@react-google-maps/api";
+import ThemedMap from "@atoms/ThemedMap/themedMap";
 
 import CreateRoute from "@/components/molecules/CreateRoute/createRoute";
 import MapPanel from "@/components/molecules/MapPanel/mapPanel";
@@ -181,9 +181,9 @@ const CriarRota = () => {
       })}
     >
       <div className="pointer-events-none flex flex-col items-center">
-        <div className="relative rounded-md bg-greenBlue-1000 px-3 py-2 text-xs font-bold text-white-1000 shadow-lg">
+        <div className="relative rounded-md bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-lg">
           {label}
-          <div className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-greenBlue-1000" />
+          <div className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-primary" />
         </div>
       </div>
     </OverlayViewF>
@@ -268,7 +268,7 @@ const CriarRota = () => {
     <div className="relative -m-4 h-[calc(100dvh-4rem)] overflow-hidden sm:-m-6">
       <div className="h-full w-full">
         <>
-          <GoogleMap
+          <ThemedMap
             onLoad={onMapLoad}
             mapContainerStyle={{ width: "100%", height: "100%" }}
             center={initialCenter}
@@ -339,7 +339,7 @@ const CriarRota = () => {
             {isRouteCalculated &&
               waypoints[waypoints.length - 1] &&
               renderEndpointLabel(waypoints[waypoints.length - 1], "Fim")}
-          </GoogleMap>
+          </ThemedMap>
         </>
       </div>
     </div>

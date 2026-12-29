@@ -102,7 +102,7 @@ const RevealKeyDialog = ({
     >
       <code
         data-testid="issued-api-key"
-        className="mt-4 block break-all rounded-lg border border-greenBlue-800 bg-greenBebe-200 p-3 text-sm"
+        className="mt-4 block break-all rounded-lg border border-input bg-muted p-3 text-sm"
       >
         {issued?.apiKey}
       </code>
@@ -185,7 +185,7 @@ const ClientKeys = ({
   return (
     <div className="mt-6 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-semibold text-greenDark-800">Chaves de API</p>
+        <p className="font-semibold text-muted-foreground">Chaves de API</p>
         {canManage && (
           <Button
             className="h-fit w-fit"
@@ -201,13 +201,13 @@ const ClientKeys = ({
       {isLoading ? (
         <LoadingComponent />
       ) : !keys?.length ? (
-        <p className="text-greenDark-800">Nenhuma chave emitida.</p>
+        <p className="text-muted-foreground">Nenhuma chave emitida.</p>
       ) : (
         <ul className="space-y-2">
           {keys.map((key) => (
             <li
               key={key.keyId}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-greenBlue-400 bg-white-1000 p-3 text-sm text-greenDark-800"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 text-sm text-muted-foreground"
             >
               <div className="min-w-0 space-y-1">
                 <p className="flex flex-wrap items-center gap-2 font-mono [overflow-wrap:anywhere]">
@@ -295,7 +295,7 @@ const IntegrationForm = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className="mb-10 flex max-w-2xl flex-col gap-4 rounded-lg border border-greenBlue-400 bg-white-1000 p-6"
+      className="mb-10 flex max-w-2xl flex-col gap-4 rounded-lg border border-border bg-card p-6"
     >
       <InputField
         label={nameLabel}
@@ -320,7 +320,7 @@ const IntegrationForm = ({
       />
 
       <div className="flex flex-col gap-2">
-        <label className="font-medium text-greenDark-800">
+        <label className="font-medium text-muted-foreground">
           Ambiente (não muda depois)
         </label>
         <Dropdown
@@ -412,7 +412,7 @@ const NewClientForm = ({ onDone }: { onDone: () => void }) => {
       onCancel={onDone}
     >
       <fieldset>
-        <legend className="mb-2 font-medium text-greenDark-800">
+        <legend className="mb-2 font-medium text-muted-foreground">
           Cidades liberadas
         </legend>
         <div className="grid max-h-48 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
@@ -427,7 +427,7 @@ const NewClientForm = ({ onDone }: { onDone: () => void }) => {
               />
               <label
                 htmlFor={`city-${city.id}`}
-                className="cursor-pointer text-greenDark-800"
+                className="cursor-pointer text-muted-foreground"
               >
                 {city.name}
               </label>
@@ -602,7 +602,7 @@ const IntegracoesPage = () => {
       {isLoading ? (
         <LoadingComponent />
       ) : !clients?.length ? (
-        <p className="text-lg font-medium text-greenDark-800">
+        <p className="text-lg font-medium text-muted-foreground">
           Nenhuma integração cadastrada.
         </p>
       ) : (
@@ -640,7 +640,7 @@ const IntegracoesPage = () => {
             children: (
               <div>
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-1 text-greenDark-800">
+                  <div className="space-y-1 text-muted-foreground">
                     <p>
                       <strong>Responsáveis:</strong>{" "}
                       {client.ownerEmails.join(", ")}
@@ -688,7 +688,7 @@ const IntegracoesPage = () => {
           }))}
           itemClassName="mb-4"
           triggerClassName={`
-            bg-white-1000 border border-greenBlue-400
+            bg-card border border-border
             p-4 pr-12 xl:pr-4
             xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-4 xl:items-center
             rounded-lg
@@ -696,7 +696,7 @@ const IntegracoesPage = () => {
             data-[state=open]:border-b-0
             transition-all
           `}
-          contentClassName="bg-white-800 border border-greenBlue-400 border-t-0 py-8 px-6 rounded-b-lg"
+          contentClassName="bg-background border border-border border-t-0 py-8 px-6 rounded-b-lg"
         />
       )}
 

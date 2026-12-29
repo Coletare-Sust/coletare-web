@@ -29,7 +29,7 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const sheetVariants = cva(
-  "fixed z-[70] flex flex-col gap-4 bg-brand-paper shadow-xl transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:duration-300",
+  "fixed z-[70] flex flex-col gap-4 bg-card shadow-xl transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:duration-300",
   {
     variants: {
       side: {
@@ -67,12 +67,12 @@ const SheetContent = React.forwardRef<
       {side === "bottom" && (
         <div
           aria-hidden="true"
-          className="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-brand-deep/20"
+          className="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-brand-deep/20 dark:bg-heading/40"
         />
       )}
       {children}
       {!hideClose && (
-        <SheetPrimitive.Close className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-brand-deep opacity-80 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua">
+        <SheetPrimitive.Close className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-heading opacity-80 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua">
           <X className="h-5 w-5" />
           <span className="sr-only">Fechar</span>
         </SheetPrimitive.Close>
@@ -99,10 +99,7 @@ const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Title
     ref={ref}
-    className={cn(
-      "font-display text-lg font-semibold text-brand-deep",
-      className
-    )}
+    className={cn("font-display text-lg font-semibold text-heading", className)}
     {...props}
   />
 ));
@@ -114,7 +111,7 @@ const SheetDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-brand-ink", className)}
+    className={cn("text-sm text-muted-foreground", className)}
     {...props}
   />
 ));

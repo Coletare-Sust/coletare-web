@@ -2,7 +2,8 @@
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { GoogleMap, Marker, Polyline } from "@react-google-maps/api";
+import { Marker, Polyline } from "@react-google-maps/api";
+import ThemedMap from "@atoms/ThemedMap/themedMap";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -151,7 +152,7 @@ const Rota = () => {
           width={13}
           alt="Voltar"
           onClick={() => router.back()}
-          className="cursor-pointer"
+          className="cursor-pointer dark:invert"
         />
         {route?.name || "Carregando..."} - {collectDate}
       </Title>
@@ -160,7 +161,7 @@ const Rota = () => {
         <div className="mb-10 grid grid-cols-1 justify-center gap-6 lg:mb-28 lg:grid-cols-5 lg:gap-28">
           <div className="h-72 w-full sm:h-96 lg:col-span-3">
             <>
-              <GoogleMap
+              <ThemedMap
                 mapContainerStyle={{ width: "100%", height: "100%" }}
                 center={path[0] || { lat: -8.047, lng: -34.945 }}
                 zoom={15}
@@ -178,11 +179,11 @@ const Rota = () => {
                     label={{ text: String(i + 1), color: "white" }}
                   />
                 ))}
-              </GoogleMap>
+              </ThemedMap>
             </>
           </div>
           <div className="flex flex-col items-center gap-8 lg:col-span-2">
-            <p className="text-[24px] font-semibold text-greenBlue-1000">
+            <p className="text-[24px] font-semibold text-heading">
               Informações
             </p>
             <InfoCard
@@ -211,7 +212,7 @@ const Rota = () => {
         </div>
 
         <div>
-          <p className="mb-6 text-xl font-semibold text-greenBlue-1000 sm:mb-14 sm:text-[24px]">
+          <p className="mb-6 text-xl font-semibold text-heading sm:mb-14 sm:text-[24px]">
             Dados da coleta
           </p>
           <DataCarousel
@@ -237,7 +238,7 @@ const Rota = () => {
 
         {biomass && (
           <div>
-            <p className="mb-8 text-[24px] font-semibold text-greenBlue-1000">
+            <p className="mb-8 text-[24px] font-semibold text-heading">
               Biomassa da coleta
             </p>
             <BiomassSummary biomass={biomass} />

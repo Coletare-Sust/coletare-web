@@ -53,7 +53,7 @@ const Input = ({
     <input
       disabled={disabled}
       className={twMerge(
-        "h-11 w-full rounded-lg border border-greenBlue-800 bg-white-1000 px-4 py-2 text-greenBlue-1000 outline-none focus:border-greenDark-400 disabled:cursor-not-allowed disabled:opacity-50",
+        "h-11 w-full rounded-lg border border-input bg-card px-4 py-2 text-heading outline-none focus:border-greenDark-400 disabled:cursor-not-allowed disabled:opacity-50 focus:dark:border-border",
         className
       )}
       type={type}

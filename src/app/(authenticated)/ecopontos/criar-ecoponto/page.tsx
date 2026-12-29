@@ -4,7 +4,8 @@ import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { twMerge } from "tailwind-merge";
-import { GoogleMap, Marker } from "@react-google-maps/api";
+import { Marker } from "@react-google-maps/api";
+import ThemedMap from "@atoms/ThemedMap/themedMap";
 
 import Title from "@atoms/Title/title";
 import InputField from "@molecules/InputField/inputField";
@@ -196,7 +197,7 @@ const CriarEcopontoPage = () => {
     <div className="relative -m-4 h-[calc(100dvh-4rem)] overflow-hidden sm:-m-6">
       <>
         <div className="absolute inset-0 h-full w-full">
-          <GoogleMap
+          <ThemedMap
             onLoad={onMapLoad}
             mapContainerStyle={{ width: "100%", height: "100%" }}
             center={initialCenter}
@@ -208,7 +209,7 @@ const CriarEcopontoPage = () => {
             }}
           >
             {markerPosition && <Marker position={markerPosition} />}
-          </GoogleMap>
+          </ThemedMap>
         </div>
 
         <MapPanel
@@ -218,7 +219,7 @@ const CriarEcopontoPage = () => {
           <div
             className={twMerge(
               "max-h-[50dvh] w-full overflow-y-auto p-5 font-medium",
-              "lg:h-full lg:max-h-none lg:rounded-xl lg:bg-white-1000 lg:p-8 lg:shadow-2xl"
+              "lg:h-full lg:max-h-none lg:rounded-xl lg:bg-card lg:p-8 lg:shadow-2xl"
             )}
           >
             <Title className="mb-8 flex items-center gap-2 text-2xl">
@@ -228,13 +229,15 @@ const CriarEcopontoPage = () => {
                 width={13}
                 alt="Seta"
                 onClick={() => router.back()}
-                className="cursor-pointer"
+                className="cursor-pointer dark:invert"
               />
               {isEdit ? "Editar Ecoponto" : "Novo Ecoponto"}
             </Title>
 
             {isEdit && loadingEcopoint ? (
-              <p className="text-center text-gray-500">Carregando dados...</p>
+              <p className="text-center text-muted-foreground">
+                Carregando dados...
+              </p>
             ) : (
               <form
                 className="flex flex-col gap-6"
@@ -243,7 +246,7 @@ const CriarEcopontoPage = () => {
                   handleSubmit();
                 }}
               >
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   Clique no mapa para definir a localização ou busque o
                   endereço.
                 </p>
@@ -265,7 +268,7 @@ const CriarEcopontoPage = () => {
                 />
 
                 <div className="flex flex-col gap-2">
-                  <label className="font-medium text-greenDark-800">
+                  <label className="font-medium text-muted-foreground">
                     Tipo de Resíduo
                   </label>
                   <Dropdown

@@ -34,7 +34,7 @@ export default function MapPanel({
   return (
     <div
       className={cn(
-        "absolute inset-x-0 bottom-0 z-10 rounded-t-3xl bg-white-1000 shadow-[0_-12px_32px_-12px_rgba(0,74,85,0.45)]",
+        "absolute inset-x-0 bottom-0 z-10 rounded-t-3xl bg-card shadow-[0_-12px_32px_-12px_rgba(0,74,85,0.45)]",
         "lg:inset-x-auto lg:bottom-auto lg:w-full lg:max-w-[480px] lg:rounded-none lg:bg-transparent lg:shadow-none",
         className
       )}
@@ -45,11 +45,11 @@ export default function MapPanel({
         aria-expanded={expanded}
         aria-controls={contentId}
         aria-label={expanded ? `Recolher ${label}` : `Mostrar ${label}`}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-t-3xl text-sm font-medium text-greenBlue-1000 outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua lg:hidden"
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-t-3xl text-sm font-medium text-heading outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua lg:hidden"
       >
         <span
           aria-hidden="true"
-          className="h-1.5 w-12 rounded-full bg-brand-deep/25"
+          className="h-1.5 w-12 rounded-full bg-brand-deep/25 dark:bg-heading/40"
         />
         {!expanded && (
           <span className="flex items-center gap-1">

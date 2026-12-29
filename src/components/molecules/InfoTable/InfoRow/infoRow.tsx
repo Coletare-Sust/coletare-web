@@ -8,7 +8,7 @@ import { Extended } from "../types";
 
 const InfoRow = ({ data }: { data: Extended }) => {
   const labelStyles = " font-medium ";
-  const boxStyles = `min-h-[80px] min-w-0 px-5 py-3 border border-greenBlue-400 flex flex-col justify-center gap-1 2xl:flex-row 2xl:items-center 2xl:justify-start 2xl:gap-8 `;
+  const boxStyles = `min-h-[80px] min-w-0 px-5 py-3 border border-border flex flex-col justify-center gap-1 2xl:flex-row 2xl:items-center 2xl:justify-start 2xl:gap-8 `;
 
   const { data: requesterData } = useOneUser(data.createdById);
 
@@ -34,31 +34,31 @@ const InfoRow = ({ data }: { data: Extended }) => {
             data.onClick();
           }
         }}
-        className={`flex flex-col gap-3 rounded-xl border border-greenBlue-400 p-4 xl:hidden ${
+        className={`flex flex-col gap-3 rounded-xl border border-border p-4 xl:hidden ${
           isOpen
-            ? "cursor-pointer bg-greenAqua-200 active:bg-greenAqua-400"
-            : "bg-white-800"
+            ? "cursor-pointer bg-accent active:bg-accent-strong"
+            : "bg-background"
         }`}
       >
         <div className="flex items-center justify-between gap-3">
           <Badge variant={isOpen ? "warning" : "neutral"}>
             {isOpen ? "Aberto" : "Fechado"}
           </Badge>
-          <span className="text-sm text-greenDark-800">{dateLabel}</span>
+          <span className="text-sm text-muted-foreground">{dateLabel}</span>
         </div>
-        <p className="line-clamp-2 font-medium text-greenBlue-1000">
+        <p className="line-clamp-2 font-medium text-heading">
           {data.fullAddress}
         </p>
         <dl className="grid grid-cols-2 gap-3 text-sm">
           <div>
-            <dt className="text-greenDark-600">Solicitante</dt>
-            <dd className="text-greenDark-1000 [overflow-wrap:anywhere]">
+            <dt className="text-subtle-foreground">Solicitante</dt>
+            <dd className="text-foreground [overflow-wrap:anywhere]">
               {requesterData?.name ?? "—"}
             </dd>
           </div>
           <div>
-            <dt className="text-greenDark-600">Tipo de resíduo</dt>
-            <dd className="text-greenDark-1000">{data.residueType}</dd>
+            <dt className="text-subtle-foreground">Tipo de resíduo</dt>
+            <dd className="text-foreground">{data.residueType}</dd>
           </div>
         </dl>
       </div>
@@ -80,7 +80,7 @@ const InfoRow = ({ data }: { data: Extended }) => {
           className={
             boxStyles +
             " col-span-3 rounded-l-md " +
-            `${isOpen ? "bg-greenAqua-200" : "bg-white-800"}`
+            `${isOpen ? "bg-accent" : "bg-background"}`
           }
         >
           <span className={labelStyles}>Local</span>
@@ -90,8 +90,7 @@ const InfoRow = ({ data }: { data: Extended }) => {
         </div>
         <div
           className={
-            boxStyles +
-            `col-span-2 ${isOpen ? "bg-greenAqua-200" : "bg-white-800"}`
+            boxStyles + `col-span-2 ${isOpen ? "bg-accent" : "bg-background"}`
           }
         >
           <span className={labelStyles}>Solicitante</span>
@@ -101,8 +100,7 @@ const InfoRow = ({ data }: { data: Extended }) => {
         </div>
         <div
           className={
-            boxStyles +
-            `col-span-2 ${isOpen ? "bg-greenAqua-200" : "bg-white-800"}`
+            boxStyles + `col-span-2 ${isOpen ? "bg-accent" : "bg-background"}`
           }
         >
           <span className={labelStyles}>Data</span>
@@ -112,7 +110,7 @@ const InfoRow = ({ data }: { data: Extended }) => {
           className={
             boxStyles +
             " col-span-2 rounded-r-md " +
-            `${isOpen ? "bg-greenAqua-200" : "bg-white-800"}`
+            `${isOpen ? "bg-accent" : "bg-background"}`
           }
         >
           <span className={labelStyles}>

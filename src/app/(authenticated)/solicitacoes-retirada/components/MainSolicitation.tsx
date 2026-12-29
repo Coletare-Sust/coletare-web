@@ -1,7 +1,8 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { GoogleMap, Marker } from "@react-google-maps/api";
+import { Marker } from "@react-google-maps/api";
+import ThemedMap from "@atoms/ThemedMap/themedMap";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ptBR } from "date-fns/locale";
 import { format } from "date-fns";
@@ -169,13 +170,14 @@ const Solicitations = () => {
                     width={20}
                     height={20}
                     alt="Icon de mais"
+                    className="dark:invert"
                   />{" "}
                   Criar nova rota{" "}
                 </span>
               </Button>
             )}
       </div>
-      <BackgroundWrapper className="flex flex-col items-stretch justify-between gap-8 bg-white-800 px-4 py-6 sm:px-8 xl:flex-row xl:items-center">
+      <BackgroundWrapper className="flex flex-col items-stretch justify-between gap-8 bg-background px-4 py-6 sm:px-8 xl:flex-row xl:items-center">
         {isLoadingSolicitationsData && (
           <div className="flex h-[200px] w-full items-center">
             <LoadingComponent />
@@ -207,7 +209,7 @@ const Solicitations = () => {
                 <div className="flex h-[320px] w-full items-center justify-center sm:h-[420px] xl:h-[518px]">
                   {!isViewingImage ? (
                     <>
-                      <GoogleMap
+                      <ThemedMap
                         onLoad={onMapLoad}
                         mapContainerStyle={{ width: "100%", height: "100%" }}
                         center={{
@@ -227,7 +229,7 @@ const Solicitations = () => {
                             fontSize: "12px"
                           }}
                         />
-                      </GoogleMap>
+                      </ThemedMap>
                     </>
                   ) : (
                     <Image
@@ -257,7 +259,7 @@ const Solicitations = () => {
                     </Button>
                   ) : (
                     canCreateRoute && (
-                      <p className="text-center text-xs text-greenBlue-1000">
+                      <p className="text-center text-xs text-heading">
                         Resolva esse e outros pontos em aberto em “criar rota de
                         ponto de lixo.”
                       </p>

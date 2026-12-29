@@ -53,7 +53,7 @@ const ImageUploadInput = ({ onImageCropped, defaultImage }: Props) => {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="relative h-36 w-36 overflow-hidden rounded-full border-2 border-dashed border-greenBlue-400 sm:h-48 sm:w-48">
+      <div className="relative h-36 w-36 overflow-hidden rounded-full border-2 border-dashed border-border sm:h-48 sm:w-48">
         <Image
           src={preview || defaultImage || "/collaborator.png"}
           fill
@@ -61,7 +61,9 @@ const ImageUploadInput = ({ onImageCropped, defaultImage }: Props) => {
           alt="Profile"
         />
         <label className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/40 opacity-0 transition-opacity hover:opacity-100">
-          <span className="text-xs font-bold text-white-900">Alterar Foto</span>
+          <span className="text-xs font-bold text-primary-foreground">
+            Alterar Foto
+          </span>
           <input
             type="file"
             className="hidden"
@@ -73,12 +75,12 @@ const ImageUploadInput = ({ onImageCropped, defaultImage }: Props) => {
 
       {showModal && (
         <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/80 p-4">
-          <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl bg-white-900 p-6 shadow-xl">
-            <Subtitle className="mb-4 text-greenBlue-1000">
+          <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl bg-popover p-6 shadow-xl">
+            <Subtitle className="mb-4 text-heading">
               Ajustar foto de perfil
             </Subtitle>
 
-            <div className="relative h-64 w-full overflow-hidden rounded-md bg-greenBebe-200 sm:h-80">
+            <div className="relative h-64 w-full overflow-hidden rounded-md bg-muted sm:h-80">
               <Cropper
                 image={image!}
                 crop={crop}
@@ -99,7 +101,7 @@ const ImageUploadInput = ({ onImageCropped, defaultImage }: Props) => {
                 step={0.1}
                 value={zoom}
                 onChange={(e) => setZoom(Number(e.target.value))}
-                className="w-full accent-greenBlue-1000"
+                className="w-full accent-greenBlue-1000 dark:accent-brand-aqua"
               />
             </div>
 

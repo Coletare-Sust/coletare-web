@@ -2,12 +2,15 @@
 
 import MapPanel from "@/components/molecules/MapPanel/mapPanel";
 import {
-  GoogleMap,
   Marker,
   Polyline,
   OverlayView,
   OverlayViewF
 } from "@react-google-maps/api";
+import ThemedMap from "@atoms/ThemedMap/themedMap";
+import { brandColors } from "@/common/constants/brandColors";
+import useIsDark from "@/hooks/useIsDark";
+import { liveMapStyles } from "./mapStyles";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { ChevronRight, Truck } from "lucide-react";
 import Title from "@/components/atoms/Title/title";
@@ -120,48 +123,8 @@ function hasCollectEnded(payload: LiveLocationPayload) {
   );
 }
 
-const mapStyles: google.maps.MapTypeStyle[] = [
-  { elementType: "geometry", stylers: [{ color: "#f3f5f6" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#5b6670" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#f3f5f6" }] },
-  {
-    featureType: "administrative",
-    elementType: "geometry.stroke",
-    stylers: [{ color: "#d7dde1" }]
-  },
-  {
-    featureType: "poi",
-    elementType: "labels",
-    stylers: [{ visibility: "off" }]
-  },
-  {
-    featureType: "road",
-    elementType: "geometry",
-    stylers: [{ color: "#ffffff" }]
-  },
-  {
-    featureType: "road.arterial",
-    elementType: "geometry",
-    stylers: [{ color: "#e1e6e9" }]
-  },
-  {
-    featureType: "road.highway",
-    elementType: "geometry",
-    stylers: [{ color: "#cbd4d8" }]
-  },
-  {
-    featureType: "transit",
-    elementType: "labels",
-    stylers: [{ visibility: "off" }]
-  },
-  {
-    featureType: "water",
-    elementType: "geometry",
-    stylers: [{ color: "#dbe9ed" }]
-  }
-];
-
 const RotasAndamento = () => {
+  const isDark = useIsDark();
   const mapRef = useRef<google.maps.Map | null>(null);
 
   const { userUid } = useAuth();
@@ -555,7 +518,7 @@ const RotasAndamento = () => {
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4">
         <header className="flex flex-col gap-1 px-1 sm:flex-row sm:items-end sm:justify-between">
           <Title>Monitoramento de Rotas</Title>
-          <p className="flex items-center gap-2 text-sm font-medium text-brand-ink">
+          <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
               <span className="login-live absolute inline-flex h-full w-full rounded-full bg-brand-aqua" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-brand-aqua" />
@@ -565,9 +528,9 @@ const RotasAndamento = () => {
         </header>
 
         <main>
-          <div className="relative h-[calc(100dvh-15rem)] min-h-[420px] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100 shadow-sm lg:h-[72vh] lg:min-h-[540px]">
+          <div className="relative h-[calc(100dvh-15rem)] min-h-[420px] w-full overflow-hidden rounded-lg border border-divider bg-muted shadow-sm lg:h-[72vh] lg:min-h-[540px]">
             <div className="absolute inset-0">
-              <GoogleMap
+              <ThemedMap
                 onLoad={onMapLoad}
                 onZoomChanged={onMapZoomChanged}
                 onDragEnd={onMapDragEnd}
@@ -585,8 +548,8 @@ const RotasAndamento = () => {
                   fullscreenControl: false,
                   mapTypeControl: false,
                   gestureHandling: "greedy",
-                  backgroundColor: "#dbe9ed",
-                  styles: mapStyles
+                  backgroundColor: isDark ? "#00262B" : "#dbe9ed",
+                  styles: liveMapStyles(isDark)
                 }}
               >
                 {selectedTruck &&
@@ -625,7 +588,9 @@ const RotasAndamento = () => {
                                 icon={{
                                   path: window.google?.maps.SymbolPath.CIRCLE,
                                   scale: 5,
-                                  fillColor: "#004A55",
+                                  fillColor: isDark
+                                    ? brandColors.mint
+                                    : brandColors.deep,
                                   fillOpacity: 1,
                                   strokeWeight: 1,
                                   strokeColor: "white"
@@ -650,7 +615,9 @@ const RotasAndamento = () => {
                                     position
                                   ]}
                                   options={{
-                                    strokeColor: "#004A55",
+                                    strokeColor: isDark
+                                      ? brandColors.mint
+                                      : brandColors.deep,
                                     strokeOpacity: 0.95,
                                     strokeWeight: 6,
                                     zIndex: 2
@@ -695,17 +662,17 @@ const RotasAndamento = () => {
                                   })}
                                 >
                                   <div className="pointer-events-none flex flex-col items-center">
-                                    <div className="relative rounded-lg bg-greenBlue-1000 px-4 py-3 shadow-xl">
+                                    <div className="relative rounded-lg bg-primary px-4 py-3 shadow-xl">
                                       <div className="flex flex-col items-center gap-1">
-                                        <span className="whitespace-nowrap text-xs font-bold text-white-900">
+                                        <span className="whitespace-nowrap text-xs font-bold text-primary-foreground">
                                           {truck.vehicleName}
                                         </span>
-                                        <span className="whitespace-nowrap text-[10px] font-medium text-greenAqua-200">
+                                        <span className="whitespace-nowrap text-[10px] font-medium text-greenAqua-200 dark:text-primary-foreground">
                                           {truck.carPlate}
                                         </span>
                                       </div>
 
-                                      <div className="absolute -bottom-1 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-greenBlue-1000"></div>
+                                      <div className="absolute -bottom-1 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-primary"></div>
                                     </div>
                                   </div>
                                 </OverlayViewF>
@@ -716,7 +683,7 @@ const RotasAndamento = () => {
                       </div>
                     );
                   })()}
-              </GoogleMap>
+              </ThemedMap>
             </div>
 
             <MapPanel
@@ -724,16 +691,16 @@ const RotasAndamento = () => {
               defaultExpanded={false}
               className="lg:left-4 lg:top-4 lg:max-w-[21rem]"
             >
-              <aside className="flex max-h-[45dvh] w-full flex-col overflow-hidden bg-white/95 backdrop-blur lg:max-h-[calc(72vh-2rem)] lg:rounded-lg lg:border lg:border-slate-200 lg:shadow-lg">
-                <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-4">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md bg-greenAqua-200 text-greenBlue-1000">
+              <aside className="flex max-h-[45dvh] w-full flex-col overflow-hidden bg-popover/95 backdrop-blur lg:max-h-[calc(72vh-2rem)] lg:rounded-lg lg:border lg:border-divider lg:shadow-lg">
+                <div className="flex items-center gap-3 border-b border-divider px-4 py-4">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-md bg-accent text-heading">
                     <Truck className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-greenBlue-1000">
+                    <p className="text-sm font-semibold text-heading">
                       Veiculos em rota
                     </p>
-                    <p className="text-xs text-brand-ink">
+                    <p className="text-xs text-muted-foreground">
                       Selecione um veiculo para acompanhar
                     </p>
                   </div>
@@ -751,8 +718,8 @@ const RotasAndamento = () => {
                           onClick={() => focusTruck(truck)}
                           className={`mb-1 flex w-full items-center gap-3 rounded-md px-3 py-3 text-left transition-colors last:mb-0 ${
                             isSelected
-                              ? "bg-greenBlue-1000 text-white-900"
-                              : "text-brand-ink hover:bg-greenBebe-200"
+                              ? "bg-primary text-primary-foreground"
+                              : "text-muted-foreground hover:bg-muted"
                           }`}
                         >
                           <span
@@ -767,8 +734,8 @@ const RotasAndamento = () => {
                             <span
                               className={`block truncate text-xs ${
                                 isSelected
-                                  ? "text-greenAqua-200"
-                                  : "text-brand-ink"
+                                  ? "text-greenAqua-200 dark:text-primary-foreground"
+                                  : "text-muted-foreground"
                               }`}
                             >
                               {truck.carPlate}
@@ -778,8 +745,8 @@ const RotasAndamento = () => {
                               <span
                                 className={`block truncate text-xs font-medium ${
                                   isSelected
-                                    ? "text-greenAqua-200"
-                                    : "text-amber-700"
+                                    ? "text-greenAqua-200 dark:text-primary-foreground"
+                                    : "text-amber-700 dark:text-amber-300"
                                 }`}
                               >
                                 Sem sinal há{" "}
@@ -798,7 +765,7 @@ const RotasAndamento = () => {
                       );
                     })
                   ) : (
-                    <p className="px-3 py-6 text-center text-sm text-brand-ink">
+                    <p className="px-3 py-6 text-center text-sm text-muted-foreground">
                       Nenhuma coleta ativa agora.
                     </p>
                   )}

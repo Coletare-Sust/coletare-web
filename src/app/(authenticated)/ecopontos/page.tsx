@@ -105,6 +105,7 @@ const EcopontosPage = () => {
               alt="icone"
               width={26}
               height={26}
+              className="dark:invert"
             />
             Criar novo ecoponto
           </Button>
@@ -112,7 +113,7 @@ const EcopontosPage = () => {
       </div>
 
       <div className="relative mb-14">
-        <p className="mb-2 font-medium text-greenDark-800">
+        <p className="mb-2 font-medium text-muted-foreground">
           Filtrar ecopontos:
         </p>
 
@@ -144,7 +145,7 @@ const EcopontosPage = () => {
       {isLoading ? (
         <LoadingComponent />
       ) : ecopoints.length === 0 ? (
-        <p className="text-lg font-medium text-greenDark-800">
+        <p className="text-lg font-medium text-muted-foreground">
           Nenhum ecoponto encontrado para este municipio.
         </p>
       ) : (
@@ -202,7 +203,7 @@ const EcopontosPage = () => {
             }))}
             itemClassName="mb-4"
             triggerClassName={`
-              bg-white-1000 border border-greenBlue-400
+              bg-card border border-border
               p-4 pr-12 xl:pr-4
               xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)_auto] gap-4 xl:items-center
               rounded-lg
@@ -210,7 +211,7 @@ const EcopontosPage = () => {
               data-[state=open]:border-b-0
               transition-all
             `}
-            contentClassName="bg-white-800 border border-greenBlue-400 border-t-0 py-8 px-6 rounded-b-lg"
+            contentClassName="bg-background border border-border border-t-0 py-8 px-6 rounded-b-lg"
           />
 
           <div className="mt-8">

@@ -5,23 +5,13 @@ import { ButtonProps, ButtonVariant } from "./types";
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "border-transparent bg-greenBlue-1000 text-white-1000 shadow-sm lg:hover:bg-greenBlue-800",
+    "border-transparent bg-primary text-primary-foreground shadow-sm lg:hover:bg-primary-hover",
   secondary:
-    "border-transparent bg-greenAqua-200 text-greenBlue-1000 lg:hover:bg-greenAqua-400",
-  outline:
-    "border-greenBlue-800 bg-white-1000 text-greenBlue-1000 lg:hover:bg-greenAqua-200",
+    "border-transparent bg-accent text-heading lg:hover:bg-accent-strong",
+  outline: "border-input bg-card text-heading lg:hover:bg-accent",
   destructive:
-    "border-transparent bg-error text-white-1000 shadow-sm lg:hover:bg-error/90",
-  ghost:
-    "border-transparent bg-transparent text-greenBlue-1000 lg:hover:bg-greenAqua-200"
-};
-
-const loadingColor: Record<ButtonVariant, string> = {
-  primary: "#fff",
-  secondary: "#004A55",
-  outline: "#004A55",
-  destructive: "#fff",
-  ghost: "#004A55"
+    "border-transparent bg-destructive text-destructive-foreground shadow-sm lg:hover:bg-destructive/90",
+  ghost: "border-transparent bg-transparent text-heading lg:hover:bg-accent"
 };
 
 export default function Button({
@@ -47,12 +37,12 @@ export default function Button({
       )}
     >
       {loading ? (
-        <LoadingComponent color={loadingColor[variant]} size={20} />
+        <LoadingComponent color="currentColor" size={20} />
       ) : (
         <div className={`${classNameText}`}>{children}</div>
       )}
       {alertNumber && (
-        <span className="absolute -right-2 -top-3 flex h-[24px] min-w-[24px] items-center justify-center rounded-full bg-error px-1.5 text-xs font-bold leading-none text-white-900 ring-2 ring-white-1000">
+        <span className="absolute -right-2 -top-3 flex h-[24px] min-w-[24px] items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-bold leading-none text-destructive-foreground ring-2 ring-card">
           {alertNumber > 99 ? "99+" : alertNumber}
         </span>
       )}

@@ -35,7 +35,7 @@ const InserirDadosRota = () => {
     <section style={wrapper} className="space-y-[64px] py-[77px]">
       <Title
         className={`flex cursor-pointer items-center gap-2 hover:underline ${
-          isAdmin && "text-greenDark-1000"
+          isAdmin && "text-foreground"
         }`}
         onClick={() => router.back()}
       >

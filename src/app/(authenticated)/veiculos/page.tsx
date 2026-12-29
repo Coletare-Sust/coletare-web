@@ -46,7 +46,7 @@ const Veiculos = () => {
           height={20}
           width={13}
           alt="Seta para esquerda"
-          className="cursor-pointer"
+          className="cursor-pointer dark:invert"
         />
         Todos os veiculos
       </Title>
@@ -87,7 +87,7 @@ const Veiculos = () => {
             />
           ))}
           {vehicles.length === 0 && (
-            <p className="text-center text-sm text-greenDark-800">
+            <p className="text-center text-sm text-muted-foreground">
               Nenhum veiculo encontrado.
             </p>
           )}

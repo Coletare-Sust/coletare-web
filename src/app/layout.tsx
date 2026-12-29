@@ -1,6 +1,7 @@
 import "./globals.css";
 import localFont from "next/font/local";
 import AuthProvider from "@providers/Auth";
+import AppThemeProvider from "@providers/Theme";
 import QueryClientProviderApp from "@providers/QueryClientApp";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -56,15 +57,19 @@ export default function RootLayout({
   return (
     <html
       lang="pt-br"
+      // O tema é aplicado ao <html> antes de o React assumir a página.
+      suppressHydrationWarning
       className={`${workSans.variable} ${barlow.variable} ${unbounded.variable}`}
     >
       <body className={workSans.className}>
-        <QueryClientProviderApp>
-          <AuthProvider>
-            <Toaster />
-            {children}
-          </AuthProvider>
-        </QueryClientProviderApp>
+        <AppThemeProvider>
+          <QueryClientProviderApp>
+            <AuthProvider>
+              <Toaster />
+              {children}
+            </AuthProvider>
+          </QueryClientProviderApp>
+        </AppThemeProvider>
       </body>
     </html>
   );

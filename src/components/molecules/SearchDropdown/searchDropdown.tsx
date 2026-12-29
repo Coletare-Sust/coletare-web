@@ -34,9 +34,11 @@ export function SearchDropdown({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="h-11 w-full justify-between gap-2 rounded-lg border border-greenBlue-800 bg-greenBebe-200 px-4 font-normal text-greenBlue-1000 hover:bg-greenBebe-200 sm:w-[400px] [&[aria-expanded=true]>svg]:rotate-180"
+          className="h-11 w-full justify-between gap-2 rounded-lg border border-input bg-muted px-4 font-normal text-heading hover:bg-muted sm:w-[400px] [&[aria-expanded=true]>svg]:rotate-180"
         >
-          <span className={value ? "truncate" : "truncate text-greenDark-600"}>
+          <span
+            className={value ? "truncate" : "truncate text-subtle-foreground"}
+          >
             {value
               ? options?.find((option) => option.value === value)?.label
               : placeholder}
@@ -44,7 +46,7 @@ export function SearchDropdown({
           <ChevronDown size={18} className="shrink-0 transition-transform" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[var(--radix-popover-trigger-width)] rounded-lg border-greenBlue-800 bg-white-1000 p-0 shadow-md">
+      <PopoverContent className="w-[var(--radix-popover-trigger-width)] rounded-lg border-input bg-card p-0 shadow-md">
         <Command className={""}>
           <CommandInput placeholder={placeholder} className="h-9" />
           <CommandList>

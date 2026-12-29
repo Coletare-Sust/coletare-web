@@ -15,7 +15,7 @@ export default function AuthShell({
   children
 }: AuthShellProps) {
   return (
-    <main className="flex min-h-[100dvh] w-full flex-col overflow-x-hidden bg-brand-paper lg:flex-row">
+    <main className="flex min-h-[100dvh] w-full flex-col overflow-x-hidden bg-brand-paper text-black lg:flex-row">
       {/* Área clara: logo, mensagem e a gota que cai na onda */}
       <section className="relative flex flex-col px-6 pt-8 lg:flex-1 lg:overflow-hidden lg:px-14 lg:pt-12 xl:px-20">
         <Image

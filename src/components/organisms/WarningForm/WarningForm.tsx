@@ -67,14 +67,14 @@ export default function WarningForm({
     <div style={wrapper} className="py-14">
       <form
         onSubmit={handleSubmit}
-        className="mx-auto w-full max-w-4xl rounded-lg border border-greenBlue-400 bg-white-1000 p-5 shadow sm:p-10"
+        className="mx-auto w-full max-w-4xl rounded-lg border border-border bg-card p-5 shadow sm:p-10"
       >
         <div className="relative mb-10 flex items-center gap-1 sm:justify-center">
           <button
             type="button"
             onClick={() => router.push("/avisos")}
             aria-label="Voltar"
-            className="-ml-3 flex h-11 w-11 shrink-0 items-center justify-center text-xl text-greenDark-1000 hover:text-green-800 sm:absolute sm:left-0 sm:ml-0"
+            className="-ml-3 flex h-11 w-11 shrink-0 items-center justify-center text-xl text-foreground hover:text-heading sm:absolute sm:left-0 sm:ml-0"
           >
             <FaChevronLeft />
           </button>
@@ -88,7 +88,7 @@ export default function WarningForm({
               placeholder="Inserir título"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-md border border-greenBlue-400 p-3 text-gray-800 focus:outline-none"
+              className="w-full rounded-md border border-border bg-popover p-3 text-foreground focus:outline-none"
             />
 
             <textarea
@@ -96,13 +96,13 @@ export default function WarningForm({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={6}
-              className="w-full resize-none rounded-md border border-greenBlue-400 p-3 text-gray-800 focus:outline-none"
+              className="w-full resize-none rounded-md border border-border bg-popover p-3 text-foreground focus:outline-none"
             />
           </div>
 
-          <div className="relative flex w-full items-center justify-center rounded-md border border-greenBlue-400 bg-white shadow md:w-1/2">
+          <div className="relative flex w-full items-center justify-center rounded-md border border-border bg-popover shadow md:w-1/2">
             {preview ? (
-              <div className="relative h-40 w-full rounded-md bg-white p-2">
+              <div className="relative h-40 w-full rounded-md bg-popover p-2">
                 <Image
                   src={preview}
                   alt="preview"
@@ -114,7 +114,7 @@ export default function WarningForm({
                   type="button"
                   onClick={() => setImage(null)}
                   aria-label="Remover imagem"
-                  className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-white text-sm hover:bg-gray-200"
+                  className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-popover text-sm hover:bg-muted"
                 >
                   <FaTimes />
                 </button>
@@ -122,7 +122,7 @@ export default function WarningForm({
             ) : (
               <label
                 htmlFor="image-upload"
-                className="flex h-40 w-full cursor-pointer flex-col items-center justify-center bg-white p-3 text-gray-600"
+                className="flex h-40 w-full cursor-pointer flex-col items-center justify-center bg-popover p-3 text-muted-foreground"
               >
                 <span className="text-xl">
                   <FaArrowUp />

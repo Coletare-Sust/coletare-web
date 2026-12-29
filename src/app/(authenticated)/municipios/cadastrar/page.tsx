@@ -209,7 +209,7 @@ const Cadastrar = () => {
     <section style={wrapper} className="space-y-[32px] ">
       <Title>
         <div
-          className="flex cursor-pointer items-center gap-2 text-greenDark-1000 hover:underline"
+          className="flex cursor-pointer items-center gap-2 text-foreground hover:underline"
           onClick={() => router.back()}
         >
           <ChevronLeft size={32} />
@@ -304,7 +304,7 @@ const Cadastrar = () => {
                           }}
                         />
                         <div className="space-y-2">
-                          <p className="text-sm font-medium text-gray-700">
+                          <p className="text-sm font-medium text-muted-foreground">
                             Status
                           </p>
                           <Radio
@@ -313,7 +313,7 @@ const Cadastrar = () => {
                             options={statusOptions}
                           />
                           {errors.status && (
-                            <span className="text-sm text-red-500">
+                            <span className="text-sm text-red-500 dark:text-destructive">
                               {errors.status.message?.toString()}
                             </span>
                           )}
@@ -337,7 +337,7 @@ const Cadastrar = () => {
               </div>
             </div>
             {city && (
-              <p className="max-w-[724px] text-center text-sm text-greenDark-800">
+              <p className="max-w-[724px] text-center text-sm text-muted-foreground">
                 A imagem do município ainda não pode ser alterada por aqui.
               </p>
             )}

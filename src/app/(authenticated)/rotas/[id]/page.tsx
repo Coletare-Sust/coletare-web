@@ -138,7 +138,7 @@ const DetalhesDaRota = () => {
     <section style={wrapper} className="py-[83px]">
       <div>
         <Title
-          className="mb-20 flex cursor-pointer items-center gap-2 text-black hover:underline"
+          className="mb-20 flex cursor-pointer items-center gap-2 text-foreground hover:underline"
           onClick={() => router.back()}
         >
           <ChevronLeft size={32} /> Detalhes da {route?.name}{" "}

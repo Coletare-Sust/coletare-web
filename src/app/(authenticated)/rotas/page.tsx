@@ -76,6 +76,7 @@ const Rotas = () => {
               alt="Ícone de mais"
               width={26}
               height={26}
+              className="dark:invert"
             />
             Criar nova rota
           </Button>
@@ -83,18 +84,18 @@ const Rotas = () => {
       </div>
       <div className="mb-8 grid w-full max-w-[900px] grid-cols-1 gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-greenBlue-1000">
+          <label className="text-sm font-medium text-heading">
             Filtrar por nome da rota
           </label>
           <input
-            className="rounded-lg border border-greenBlue-400 bg-white-1000 px-4 py-3 outline-none focus:border-greenBlue-1000"
+            className="rounded-lg border border-border bg-card px-4 py-3 outline-none focus:border-heading"
             placeholder="Digite o nome da rota"
             value={routeName}
             onChange={(event) => setRouteName(event.target.value)}
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-greenBlue-1000">
+          <label className="text-sm font-medium text-heading">
             Filtrar por tipo de residuo
           </label>
           <Select
@@ -174,8 +175,8 @@ const Rotas = () => {
                 }) ?? []
               }
               itemClassName="mb-10"
-              triggerClassName="bg-white-1000 border border-greenBlue-400 py-4 data-[state=open]:opacity-0 data-[state=open]:h-0 xl:grid xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] place-items-between"
-              contentClassName="bg-white-800 border border-greenBlue-400 py-8 px-6 rounded-lg"
+              triggerClassName="bg-card border border-border py-4 data-[state=open]:opacity-0 data-[state=open]:h-0 xl:grid xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] place-items-between"
+              contentClassName="bg-background border border-border py-8 px-6 rounded-lg"
             />
             <PaginationControls
               page={page}

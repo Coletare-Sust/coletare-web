@@ -24,7 +24,7 @@ const RegisterVehiclesCollaborators = ({
           width={13}
           alt="Seta para esquerda"
           onClick={() => router.back()}
-          className="cursor-pointer"
+          className="cursor-pointer dark:invert"
         />
         {isEdit ? "Editar" : "Cadastrar novo"}{" "}
         {type === "vehicle" ? "Veículo" : "Colaborador"}

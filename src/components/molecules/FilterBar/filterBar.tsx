@@ -161,7 +161,7 @@ const FilterBar = ({
               width={32}
               height={32}
               alt="Ícone de fechar "
-              className="cursor-pointer opacity-80 transition-all hover:scale-[105%] hover:opacity-100"
+              className="cursor-pointer opacity-80 transition-all hover:scale-[105%] hover:opacity-100 dark:brightness-0 dark:invert"
               onClick={() => handleRemove()}
             />
           </div>

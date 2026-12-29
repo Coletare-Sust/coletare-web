@@ -131,7 +131,6 @@ const AddCollectData = ({ collectData, isAdmin }: AddCollectDataProps) => {
           <Subtitle className="text-[20px]">Dados da coleta</Subtitle>
           {collectData.mass?.toString() && (
             <MdEdit
-              color="#004A55"
               size={20}
               className="cursor-pointer opacity-70 transition-all hover:scale-[103%] hover:opacity-100"
               onClick={() => {
@@ -184,7 +183,7 @@ const AddCollectData = ({ collectData, isAdmin }: AddCollectDataProps) => {
           )}
           <div className="relative">
             <span
-              className={`absolute -top-5 left-[125px] text-[10px] text-greenDark-1000/80 ${
+              className={`absolute -top-5 left-[125px] text-[10px] text-foreground/80 ${
                 (collectData.mass?.toString() || !isAdmin) && "hidden"
               }`}
             >
@@ -195,7 +194,7 @@ const AddCollectData = ({ collectData, isAdmin }: AddCollectDataProps) => {
               name="mass"
               placeholder=""
               className={`w-full text-center sm:w-[100px] ${
-                !collectData.mass && "border-[1.5px] border-error"
+                !collectData.mass && "border-[1.5px] border-destructive"
               }`}
               disabled={collectData.mass?.toString() ? !isEdit : false}
               formRegister={register}

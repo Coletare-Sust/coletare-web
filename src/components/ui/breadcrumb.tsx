@@ -19,7 +19,7 @@ const BreadcrumbList = React.forwardRef<
   <ol
     ref={ref}
     className={cn(
-      "flex min-w-0 flex-nowrap items-center gap-1.5 text-sm text-brand-ink sm:gap-2",
+      "flex min-w-0 flex-nowrap items-center gap-1.5 text-sm text-muted-foreground sm:gap-2",
       className
     )}
     {...props}
@@ -48,7 +48,7 @@ const BreadcrumbLink = React.forwardRef<
     <Comp
       ref={ref}
       className={cn(
-        "truncate py-3 transition-colors hover:text-brand-deep",
+        "truncate py-3 transition-colors hover:text-heading",
         className
       )}
       {...props}
@@ -64,7 +64,7 @@ const BreadcrumbPage = React.forwardRef<
   <span
     ref={ref}
     aria-current="page"
-    className={cn("truncate font-semibold text-brand-deep", className)}
+    className={cn("truncate font-semibold text-heading", className)}
     {...props}
   />
 ));

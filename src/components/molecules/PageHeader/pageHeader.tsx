@@ -22,11 +22,11 @@ export default function PageHeader({
     <header className={cn("flex flex-col gap-4", className)}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold leading-tight text-greenBlue-1000 sm:text-[30px]">
+          <h1 className="font-display text-2xl font-semibold leading-tight text-heading sm:text-[30px]">
             {title}
           </h1>
           {description && (
-            <p className="mt-1 max-w-prose text-sm text-brand-ink sm:text-base">
+            <p className="mt-1 max-w-prose text-sm text-muted-foreground sm:text-base">
               {description}
             </p>
           )}

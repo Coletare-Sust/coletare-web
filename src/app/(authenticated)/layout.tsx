@@ -104,7 +104,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       console.warn("Google Maps nao pode ser carregado:", loadError);
 
       return (
-        <div className="flex h-full min-h-[320px] items-center justify-center text-center text-greenDark-800">
+        <div className="flex h-full min-h-[320px] items-center justify-center text-center text-muted-foreground">
           Nao foi possivel carregar o Google Maps. Verifique a chave de API.
         </div>
       );
@@ -112,10 +112,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     if (user && !canAccessCurrentRoute && !homeUrl) {
       return (
         <section className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-center">
-          <h1 className="text-2xl font-semibold text-brand-strong">
+          <h1 className="text-2xl font-semibold text-foreground">
             Acesso restrito
           </h1>
-          <p className="max-w-md text-sm text-brand-ink">
+          <p className="max-w-md text-sm text-muted-foreground">
             Seu usuario nao possui permissao para acessar esta tela.
           </p>
         </section>
@@ -125,7 +125,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     if (!isLoaded || homeUrl) {
       return (
         <div className="flex h-full min-h-[320px] items-center justify-center">
-          <LoadingComponent color="#004A55" size={32} />
+          <LoadingComponent size={32} />
         </div>
       );
     }
@@ -136,7 +136,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <AuthenticatedOnlyFeatureWrapper>
       <BlockInactiveUserWrapper>
-        <div className="flex h-dvh overflow-hidden bg-white-800">
+        <div className="flex h-dvh overflow-hidden bg-background">
           {deveMostrarSidebar && (
             <>
               <Sidebar isOpen={isSidebarOpen} links={linksComNotificacao} />
@@ -154,7 +154,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           <div
             className={cn(
-              "relative flex min-w-0 flex-1 scroll-pt-16 flex-col overflow-y-auto overflow-x-hidden bg-white-800 transition-[margin] duration-300 ease-in-out",
+              "relative flex min-w-0 flex-1 scroll-pt-16 flex-col overflow-y-auto overflow-x-hidden bg-background transition-[margin] duration-300 ease-in-out",
               deveMostrarSidebar && (isSidebarOpen ? "lg:ml-72" : "lg:ml-20")
             )}
           >
@@ -165,7 +165,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               showAccount={!deveMostrarSidebar}
             />
 
-            <main className="flex-1 bg-white-800 p-4 sm:p-6 lg:px-8">
+            <main className="flex-1 bg-background p-4 sm:p-6 lg:px-8">
               {renderContent()}
             </main>
 
