@@ -175,7 +175,7 @@ const Rotas = () => {
                 }) ?? []
               }
               itemClassName="mb-10"
-              triggerClassName="bg-card border border-border py-4 data-[state=open]:opacity-0 data-[state=open]:h-0 xl:grid xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] place-items-between"
+              triggerClassName="bg-card border border-border py-4 data-[state=open]:opacity-0 data-[state=open]:h-0 xl:grid xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]"
               contentClassName="bg-background border border-border py-8 px-6 rounded-lg"
             />
             <PaginationControls

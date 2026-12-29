@@ -268,7 +268,7 @@ const Cadastrar = () => {
                         key={key}
                         className={`rounded-md border-2 ${
                           color === item.name
-                            ? " border-black/40"
+                            ? "border-black/40 dark:border-heading"
                             : "border-transparent"
                         }`}
                       >

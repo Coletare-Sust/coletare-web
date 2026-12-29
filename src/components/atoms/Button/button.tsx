@@ -31,7 +31,7 @@ export default function Button({
       type={buttonType}
       disabled={disabled || loading}
       className={twMerge(
-        "relative min-h-11 select-none rounded-[8px] border px-[16px] py-[10px] text-[14px] font-medium tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
+        "relative min-h-11 select-none rounded-[8px] border px-[16px] py-[10px] text-[14px] font-medium tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60",
         variantStyles[variant],
         className
       )}
