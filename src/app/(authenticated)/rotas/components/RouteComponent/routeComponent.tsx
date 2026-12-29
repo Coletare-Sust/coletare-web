@@ -67,8 +67,8 @@ const RouteComponent = ({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-4 lg:gap-10">
-      <div className="flex flex-col gap-6 lg:col-span-1 lg:gap-16">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-4 xl:gap-10">
+      <div className="flex flex-col gap-6 xl:col-span-1 xl:gap-16">
         <RouteInfoCard
           days={route.days}
           period={route.period}
@@ -103,8 +103,8 @@ const RouteComponent = ({
           </div>
         )}
       </div>
-      <div className="flex h-[320px] w-full items-start justify-between gap-3 sm:h-[420px] lg:col-span-3 lg:h-[518px]">
-        <div className="relative flex h-full min-w-0 flex-1 lg:w-[95%] lg:flex-none">
+      <div className="flex h-[320px] w-full items-start justify-between gap-3 sm:h-[420px] xl:col-span-3 xl:h-[518px]">
+        <div className="relative flex h-full min-w-0 flex-1 xl:w-[95%] xl:flex-none">
           <>
             <GoogleMap
               onLoad={onMapLoad}

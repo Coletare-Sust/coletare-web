@@ -13,8 +13,7 @@ export function AccordionChildren({
   contentClassName,
   itemClassName,
   openItem,
-  setOpenItem,
-  isRoute = false
+  setOpenItem
 }: AccordionChildrenProps) {
   return (
     <Accordion
@@ -32,27 +31,23 @@ export function AccordionChildren({
         >
           <AccordionTrigger
             className={twMerge(
-              "relative my-0 flex flex-col items-stretch gap-3 rounded-[8px] bg-greenAqua-200 p-4 pr-12 text-left text-greenDark-1000 data-[state=open]:rounded-b-none lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:pr-4 [&>svg]:absolute [&>svg]:right-3 [&>svg]:top-4 [&>svg]:h-6 [&>svg]:w-6 lg:[&>svg]:static lg:[&>svg]:h-8 lg:[&>svg]:w-8",
+              "relative my-0 flex flex-col items-stretch gap-3 rounded-[8px] bg-greenAqua-200 p-4 pr-12 text-left text-greenDark-1000 data-[state=open]:rounded-b-none xl:flex-row xl:items-center xl:justify-between xl:gap-4 xl:pr-4 [&>svg]:absolute [&>svg]:right-3 [&>svg]:top-4 [&>svg]:h-6 [&>svg]:w-6 xl:[&>svg]:static xl:[&>svg]:h-8 xl:[&>svg]:w-8",
               triggerClassName,
               item.triggerClassName
             )}
           >
-            <h2
-              className={`${
-                isRoute ? "lg:w-[90%]" : "lg:w-[300px]"
-              } w-full break-words text-left text-lg font-bold sm:text-xl lg:text-[24px]`}
-            >
+            <h2 className="w-full text-left text-lg font-bold [overflow-wrap:anywhere] sm:text-xl xl:w-[300px] xl:max-w-full xl:text-[24px]">
               {item.title}
             </h2>
             {item.properties.map((property, key) => (
               <span
-                className="flex flex-col items-start gap-0.5 tracking-wide lg:flex-row lg:items-center lg:gap-4"
+                className="flex min-w-0 flex-col items-start gap-0.5 tracking-wide xl:flex-row xl:items-center xl:gap-4"
                 key={key}
               >
-                <span className="text-sm font-semibold lg:text-base">
+                <span className="text-sm font-semibold xl:text-base">
                   {property.prop}
                 </span>
-                <span className="break-words text-[14px]">
+                <span className="text-[14px] [overflow-wrap:anywhere]">
                   {property.answer}
                 </span>
               </span>

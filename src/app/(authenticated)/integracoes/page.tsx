@@ -209,8 +209,8 @@ const ClientKeys = ({
               key={key.keyId}
               className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-greenBlue-400 bg-white-1000 p-3 text-sm text-greenDark-800"
             >
-              <div className="space-y-1">
-                <p className="flex items-center gap-2 font-mono">
+              <div className="min-w-0 space-y-1">
+                <p className="flex flex-wrap items-center gap-2 font-mono [overflow-wrap:anywhere]">
                   {key.prefix}…{key.last4}
                   <Badge variant={KEY_STATUS[key.status]?.variant ?? "neutral"}>
                     {KEY_STATUS[key.status]?.label ?? key.status}
@@ -689,8 +689,8 @@ const IntegracoesPage = () => {
           itemClassName="mb-4"
           triggerClassName={`
             bg-white-1000 border border-greenBlue-400
-            py-4 px-4
-            grid grid-cols-[1fr_1fr_1fr_auto] gap-4 items-center
+            p-4 pr-12 xl:pr-4
+            xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-4 xl:items-center
             rounded-lg
             data-[state=open]:rounded-b-none
             data-[state=open]:border-b-0

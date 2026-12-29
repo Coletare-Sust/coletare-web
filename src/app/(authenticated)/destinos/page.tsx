@@ -229,8 +229,8 @@ const DestinosPage = () => {
             itemClassName="mb-4"
             triggerClassName={`
               bg-white-1000 border border-greenBlue-400
-              py-4 px-4
-              grid grid-cols-[1fr_2fr_1fr_1fr_auto] gap-4 items-center
+              p-4 pr-12 xl:pr-4
+              xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-4 xl:items-center
               rounded-lg
               data-[state=open]:rounded-b-none
               data-[state=open]:border-b-0
