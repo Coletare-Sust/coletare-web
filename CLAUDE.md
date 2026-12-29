@@ -39,7 +39,7 @@ src/app/(authenticated)/   pages: dashboard, rotas, rota, criar-rota, rotas-anda
                            solicitacoes-retirada, veiculos, colaboradores, veiculos-colaboradores, cadastrar-*, municipios, permissoes, equipe, integracoes
 src/app/api/               server routes: email (nodemailer), notifications (Expo push). Both require a backend session.
 src/store/services/        one module per backend resource; all HTTP goes through apiFetch
-src/store/providers/       Auth (session by polling /auth/me), QueryClientApp (persisted cache)
+src/store/providers/       Auth (session by polling /auth/me), QueryClientApp (persisted cache), Theme (light/dark)
 src/hooks/queries/         React Query hooks over the services (+ usePermissions/useUserPermissions)
 src/common/accessControl/  permissions.ts (PermissionKey type, check helpers) and routes.ts (route -> required permissions)
 src/components/            atomic design: atoms, molecules, organisms, templates (Authenticated, Administrator, FetchAuth, BlockInactiveUser)

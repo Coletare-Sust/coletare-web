@@ -16,6 +16,8 @@ Nas telas, use as cores **por função**. Elas trocam de valor sozinhas (`src/ap
 | `text-foreground` / `text-muted-foreground` | `#232B22` / `#4D534C` | `#FAF7FA` / `#C4E7E8` | Texto / texto de apoio |
 | `bg-primary` + `text-primary-foreground` | `#004A55` | `#00ADB4` | Ação principal |
 | `bg-accent` / `bg-muted` | `#C4E7E8` / `#E8F1F1` | `#0B6672` / `#003B44` | Item ativo / fundo suave e hover |
+| `text-subtle-foreground` | `#777C76` | `#C0DEE0` | Dica em campo vazio, rótulo secundário |
+| `bg-primary-hover` / `bg-accent-strong` | `#316C75` / `#93D8DB` | `#31BBC1` / `#0E7380` | Hover do botão principal / do item ativo |
 | `border-border` / `border-input` / `border-divider` | `#93B1B5` / `#316C75` / `#C4D3D5` | `#316C75` / `#628E95` / `#1D5C67` | Cartões / campos / linhas |
 | `bg-destructive`, `text-destructive` | `#ED3030` | `#FFB4A6` | Erro e exclusão |
 

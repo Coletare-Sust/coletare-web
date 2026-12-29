@@ -22,7 +22,7 @@ src/
   components/    atoms, molecules, organisms, templates, ui
   config/        api.ts (URL da API)
   hooks/         useAuth, useAppToast, queries/* (React Query)
-  store/         providers (Auth, QueryClientApp) e services (HTTP por recurso)
+  store/         providers (Auth, QueryClientApp, Theme) e services (HTTP por recurso)
   utils/         apiFetch, serverSession, polyline, datas, coordenadas
   validations/   schemas zod dos formulários
 ```
