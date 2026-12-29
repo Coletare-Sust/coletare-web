@@ -1,5 +1,6 @@
 import React from "react";
 import ChartArea from "@atoms/ChartArea/chartArea";
+import useChartColors from "@/hooks/useChartColors";
 import StackedChart from "@atoms/StackedChart/StackedChart";
 import { StackedChartProps } from "@atoms/StackedChart/types";
 
@@ -9,6 +10,7 @@ const StackedChartLabels = ({
   className,
   barThickness
 }: StackedChartProps) => {
+  const colors = useChartColors();
   return (
     <div className="flex w-full flex-col gap-4 lg:flex-row lg:gap-8">
       <div className="min-w-0 lg:w-[75%]">
@@ -25,11 +27,11 @@ const StackedChartLabels = ({
         {chartData.map((data, key) => (
           <div
             key={key}
-            className="flex items-center gap-3 text-base font-medium text-greenBlue-1000 sm:text-lg lg:mt-8 lg:text-[20px]"
+            className="flex items-center gap-3 text-base font-medium text-heading sm:text-lg lg:mt-8 lg:text-[20px]"
           >
             <span
               className="h-[29px] w-[34px] shrink-0"
-              style={{ backgroundColor: data.color }}
+              style={{ backgroundColor: colors.series[key] }}
             ></span>
             <span>{data.label}</span>
           </div>
