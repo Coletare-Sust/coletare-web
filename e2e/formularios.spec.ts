@@ -188,7 +188,8 @@ test("a busca do dashboard leva da rota ao dia da coleta", async ({ page }) => {
   await page.getByPlaceholder("Pesquisar rota").fill("inexistente");
   await expect(page.getByText("Sem resultados")).toBeVisible();
   await page.getByPlaceholder("Pesquisar rota").fill("rota");
-  await page.getByRole("option", { name: "Rota antiga" }).click();
+  await expect(page.getByRole("option", { name: "Rota antiga" })).toBeVisible();
+  await page.keyboard.press("Enter");
   await expect(search).toHaveText("Rota antiga");
 
   await page.getByRole("button", { name: "Selecione uma data" }).click();

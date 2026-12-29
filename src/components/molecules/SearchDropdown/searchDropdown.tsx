@@ -9,7 +9,8 @@ import {
   CommandEmpty,
   CommandGroup,
   CommandInput,
-  CommandItem
+  CommandItem,
+  CommandList
 } from "@/components/ui/command";
 import {
   Popover,
@@ -46,21 +47,23 @@ export function SearchDropdown({
       <PopoverContent className="w-[var(--radix-popover-trigger-width)] rounded-lg border-greenBlue-800 bg-white-1000 p-0 shadow-md">
         <Command className={""}>
           <CommandInput placeholder={placeholder} className="h-9" />
-          <CommandEmpty>Sem resultados</CommandEmpty>
-          <CommandGroup>
-            {options?.map((option) => (
-              <CommandItem
-                key={option.value}
-                value={option.value}
-                onSelect={(currentValue: string) => {
-                  setValue(currentValue === value ? "" : currentValue);
-                  setOpen(false);
-                }}
-              >
-                {option.label}
-              </CommandItem>
-            ))}
-          </CommandGroup>
+          <CommandList>
+            <CommandEmpty>Sem resultados</CommandEmpty>
+            <CommandGroup>
+              {options?.map((option) => (
+                <CommandItem
+                  key={option.value}
+                  value={option.value}
+                  onSelect={(currentValue: string) => {
+                    setValue(currentValue === value ? "" : currentValue);
+                    setOpen(false);
+                  }}
+                >
+                  {option.label}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
         </Command>
       </PopoverContent>
     </Popover>
