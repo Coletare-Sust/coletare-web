@@ -48,7 +48,7 @@ const BreadcrumbLink = React.forwardRef<
     <Comp
       ref={ref}
       className={cn(
-        "truncate transition-colors hover:text-brand-deep",
+        "truncate py-3 transition-colors hover:text-brand-deep",
         className
       )}
       {...props}

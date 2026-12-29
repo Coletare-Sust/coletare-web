@@ -41,7 +41,7 @@ function Brand({ collapsed }: { collapsed?: boolean }) {
       aria-label="Coletapp"
       className={cn(
         "flex shrink-0 items-center overflow-hidden rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua",
-        collapsed ? "h-10 w-10" : "h-10 w-40"
+        collapsed ? "h-11 w-10" : "h-11 w-40"
       )}
     >
       <Image

@@ -72,7 +72,7 @@ const SheetContent = React.forwardRef<
       )}
       {children}
       {!hideClose && (
-        <SheetPrimitive.Close className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full text-brand-deep opacity-80 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua">
+        <SheetPrimitive.Close className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-brand-deep opacity-80 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua">
           <X className="h-5 w-5" />
           <span className="sr-only">Fechar</span>
         </SheetPrimitive.Close>

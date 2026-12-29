@@ -63,6 +63,7 @@ module.exports = {
           200: "#CBCDCB"
         },
         white: {
+          DEFAULT: "#FFFFFF",
           1000: "#FAF7FA",
           900: "#FFFFFF",
           800: "#F9F7F9",

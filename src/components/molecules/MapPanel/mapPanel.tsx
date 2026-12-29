@@ -45,7 +45,7 @@ export default function MapPanel({
         aria-expanded={expanded}
         aria-controls={contentId}
         aria-label={expanded ? `Recolher ${label}` : `Mostrar ${label}`}
-        className="flex h-9 w-full items-center justify-center gap-2 rounded-t-3xl text-sm font-medium text-greenBlue-1000 outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua lg:hidden"
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-t-3xl text-sm font-medium text-greenBlue-1000 outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua lg:hidden"
       >
         <span
           aria-hidden="true"
