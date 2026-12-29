@@ -48,7 +48,9 @@ const AccordionRoute = ({ route, isAdmin }: AccordionRouteProps) => {
   return (
     <div className="space-y-8 pb-[54px]">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Title className="text-xl leading-tight sm:text-[28px]"> {route.name}</Title>
+        <Title className="text-xl leading-tight sm:text-[28px]">
+          {route.name}
+        </Title>
         {paginatedCollects && !date && (
           <p className="text-sm font-medium text-gray-500">
             {paginatedCollects.totalElements} coletas
