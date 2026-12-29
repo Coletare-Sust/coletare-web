@@ -1,7 +1,6 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useTheme } from "next-themes";
 import { useState } from "react";
 import { ChevronsUpDown, LogOut } from "lucide-react";
 
@@ -14,13 +13,12 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import ConfirmationModal from "@molecules/ConfirmationModal/confirmationModal";
+import ThemeSlider from "@molecules/ThemeSlider/themeSlider";
 import { cn } from "@/utils";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -31,12 +29,6 @@ const ROLE_LABELS: Record<string, string> = {
   vehicle: "Veículo",
   citizen: "Cidadão"
 };
-
-const THEMES = [
-  { value: "light", label: "Claro" },
-  { value: "dark", label: "Escuro" },
-  { value: "system", label: "Igual ao sistema" }
-];
 
 type SidebarUserProps = {
   /** Mostra só a foto (sidebar recolhida). */
@@ -61,7 +53,6 @@ export default function SidebarUser({
 }: SidebarUserProps) {
   const { logoutUser, userUid } = useAuth();
   const queryClient = useQueryClient();
-  const { theme, setTheme } = useTheme();
   const { data: user } = useProfile(userUid);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
@@ -137,29 +128,7 @@ export default function SidebarUser({
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel
-            id="tema-do-painel"
-            className="pb-0 text-xs text-muted-foreground"
-          >
-            Tema
-          </DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            aria-labelledby="tema-do-painel"
-            value={theme}
-            onValueChange={setTheme}
-          >
-            {THEMES.map((option) => (
-              <DropdownMenuRadioItem
-                key={option.value}
-                value={option.value}
-                // O menu continua aberto para a pessoa ver o resultado.
-                onSelect={(event) => event.preventDefault()}
-                className="min-h-11 cursor-pointer rounded-lg text-heading"
-              >
-                {option.label}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
+          <ThemeSlider />
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem

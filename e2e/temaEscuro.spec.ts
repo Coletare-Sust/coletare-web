@@ -63,6 +63,43 @@ test("igual ao sistema acompanha o aparelho", async ({ page }) => {
   await expect.poll(() => pageColor(page)).toBe(LIGHT_PAGE);
 });
 
+test("o seletor desliza até a opção e anda com as setas do teclado", async ({
+  page
+}) => {
+  await login(page, "piloto@e2e.test");
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.getByRole("button", { name: "Menu da conta" }).click();
+  const thumb = page.locator("[data-theme-thumb]");
+  await expect(thumb).toBeVisible();
+  await page.waitForTimeout(400);
+  // Posições, em px, a cada quadro depois do clique em "Escuro".
+  const steps = await thumb.evaluate(async (el) => {
+    const x = () => new DOMMatrix(getComputedStyle(el).transform).m41;
+    const seen = [x()];
+    document
+      .querySelector<HTMLElement>("[role=menuitemradio][aria-label=Escuro]")!
+      .click();
+    const end = performance.now() + 600;
+    while (performance.now() < end) {
+      await new Promise(requestAnimationFrame);
+      seen.push(x());
+    }
+    return seen;
+  });
+  expect(steps[0]).toBe(0);
+  expect(steps.at(-1)).toBe(44);
+  expect(steps.filter((x) => x > 1 && x < 43).length).toBeGreaterThan(2);
+  expect(await pageColor(page)).toBe(DARK_PAGE);
+
+  await page.getByRole("menuitemradio", { name: "Escuro" }).focus();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("menuitemradio", { name: "Claro" })
+  ).toHaveAttribute("aria-checked", "true");
+  expect(await pageColor(page)).toBe(LIGHT_PAGE);
+});
+
 test("a tela já nasce escura, sem piscar branco", async ({ page }) => {
   await startDark(page);
   await page.addInitScript(() => {
