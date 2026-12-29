@@ -32,6 +32,8 @@ const initialCenter = {
   lng: -34.928612
 };
 
+const mapOptions = { disableDefaultUI: true, zoomControl: true };
+
 const CriarEcopontoPage = () => {
   // Removemos o useJsApiLoader daqui
 
@@ -203,10 +205,7 @@ const CriarEcopontoPage = () => {
             center={initialCenter}
             zoom={15}
             onClick={handleMapClick}
-            options={{
-              disableDefaultUI: true,
-              zoomControl: true
-            }}
+            options={mapOptions}
           >
             {markerPosition && <Marker position={markerPosition} />}
           </ThemedMap>

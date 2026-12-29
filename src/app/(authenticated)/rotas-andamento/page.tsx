@@ -10,7 +10,7 @@ import {
 import ThemedMap from "@atoms/ThemedMap/themedMap";
 import { brandColors } from "@/common/constants/brandColors";
 import useIsDark from "@/hooks/useIsDark";
-import { liveMapStyles } from "./mapStyles";
+import { liveMapOptions } from "./mapOptions";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { ChevronRight, Truck } from "lucide-react";
 import Title from "@/components/atoms/Title/title";
@@ -125,6 +125,7 @@ function hasCollectEnded(payload: LiveLocationPayload) {
 
 const RotasAndamento = () => {
   const isDark = useIsDark();
+  const mapOptions = useMemo(() => liveMapOptions(isDark), [isDark]);
   const mapRef = useRef<google.maps.Map | null>(null);
 
   const { userUid } = useAuth();
@@ -537,20 +538,7 @@ const RotasAndamento = () => {
                 mapContainerStyle={{ width: "100%", height: "100%" }}
                 zoom={mapZoom}
                 center={center}
-                options={{
-                  disableDefaultUI: true,
-                  zoomControl: true,
-                  minZoom: 14,
-                  maxZoom: 20,
-                  clickableIcons: false,
-                  keyboardShortcuts: false,
-                  streetViewControl: false,
-                  fullscreenControl: false,
-                  mapTypeControl: false,
-                  gestureHandling: "greedy",
-                  backgroundColor: isDark ? "#00262B" : "#dbe9ed",
-                  styles: liveMapStyles(isDark)
-                }}
+                options={mapOptions}
               >
                 {selectedTruck &&
                   (() => {

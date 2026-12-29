@@ -28,9 +28,7 @@ const dark: MapPalette = {
   water: "#00262B"
 };
 
-/** Mapa discreto, sem comércios nem transporte, para os veículos se destacarem. */
-export function liveMapStyles(isDark: boolean): google.maps.MapTypeStyle[] {
-  const palette = isDark ? dark : light;
+function stylesFor(palette: MapPalette): google.maps.MapTypeStyle[] {
   const paint = (
     color: string,
     elementType: string,
@@ -58,4 +56,24 @@ export function liveMapStyles(isDark: boolean): google.maps.MapTypeStyle[] {
     hideLabels("transit"),
     paint(palette.water, "geometry", "water")
   ];
+}
+
+/** Mapa discreto, sem comércios nem transporte, para os veículos se destacarem. */
+export function liveMapOptions(isDark: boolean): google.maps.MapOptions {
+  const palette = isDark ? dark : light;
+
+  return {
+    disableDefaultUI: true,
+    zoomControl: true,
+    minZoom: 14,
+    maxZoom: 20,
+    clickableIcons: false,
+    keyboardShortcuts: false,
+    streetViewControl: false,
+    fullscreenControl: false,
+    mapTypeControl: false,
+    gestureHandling: "greedy",
+    backgroundColor: palette.water,
+    styles: stylesFor(palette)
+  };
 }
