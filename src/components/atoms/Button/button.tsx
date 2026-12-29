@@ -10,7 +10,7 @@ const variantStyles: Record<ButtonVariant, string> = {
     "border-transparent bg-accent text-heading lg:hover:bg-accent-strong",
   outline: "border-input bg-card text-heading lg:hover:bg-accent",
   destructive:
-    "border-transparent bg-destructive text-destructive-foreground shadow-sm lg:hover:bg-destructive/90",
+    "border-transparent bg-destructive text-destructive-foreground shadow-sm lg:hover:bg-destructive/90 dark:border-destructive dark:bg-transparent dark:text-destructive dark:lg:hover:bg-destructive/10",
   ghost: "border-transparent bg-transparent text-heading lg:hover:bg-accent"
 };
 

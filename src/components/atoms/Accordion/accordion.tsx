@@ -31,7 +31,7 @@ export function AccordionChildren({
         >
           <AccordionTrigger
             className={twMerge(
-              "relative my-0 flex flex-col items-stretch gap-3 rounded-[8px] bg-accent p-4 pr-12 text-left text-foreground data-[state=open]:rounded-b-none xl:flex-row xl:items-center xl:justify-between xl:gap-4 xl:pr-4 [&>svg]:absolute [&>svg]:right-3 [&>svg]:top-4 [&>svg]:h-6 [&>svg]:w-6 xl:[&>svg]:static xl:[&>svg]:h-8 xl:[&>svg]:w-8",
+              "relative my-0 flex flex-col items-stretch gap-3 rounded-[8px] bg-accent p-4 pr-12 text-left text-foreground data-[state=open]:rounded-b-none dark:bg-muted xl:flex-row xl:items-center xl:justify-between xl:gap-4 xl:pr-4 [&>svg]:absolute [&>svg]:right-3 [&>svg]:top-4 [&>svg]:h-6 [&>svg]:w-6 xl:[&>svg]:static xl:[&>svg]:h-8 xl:[&>svg]:w-8",
               triggerClassName,
               item.triggerClassName
             )}

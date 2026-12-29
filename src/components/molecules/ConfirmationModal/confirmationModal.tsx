@@ -30,6 +30,12 @@ const ConfirmationModal = ({
               variant={destructive ? "destructive" : "primary"}
               onClick={onConfirm}
               loading={confirmIsLoading}
+              // Aqui excluir é a ação principal: preenchido também no escuro.
+              className={
+                destructive
+                  ? "dark:bg-destructive dark:text-destructive-foreground dark:lg:hover:bg-destructive/90"
+                  : undefined
+              }
             >
               Confirmar
             </Button>

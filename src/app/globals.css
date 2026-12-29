@@ -22,27 +22,31 @@
     --border: 147 177 181; /* #93b1b5 */
     --divider: 196 211 213; /* #c4d3d5 */
     --input: 49 108 117; /* #316c75 */
+    --scrollbar: 147 216 219; /* #93d8db */
     --destructive: 237 48 48; /* #ed3030 */
     --destructive-foreground: 250 247 250; /* #faf7fa */
   }
 
+  /* Petróleo da marca em camadas: quanto mais alto o elemento, mais claro
+     (fundo, cartão, menu). Aqua só na ação principal e nos destaques. */
   .dark {
-    --background: 0 46 53; /* #002e35 */
-    --card: 0 74 85; /* #004a55 */
+    --background: 0 38 43; /* #00262b */
+    --card: 0 55 64; /* #003740 */
     --popover: 0 74 85; /* #004a55 */
     --heading: 250 247 250; /* #faf7fa */
     --foreground: 250 247 250; /* #faf7fa */
     --muted-foreground: 196 231 232; /* #c4e7e8 */
-    --subtle-foreground: 192 222 224; /* #c0dee0 */
-    --muted: 0 59 68; /* #003b44 */
-    --accent: 11 102 114; /* #0b6672 */
-    --accent-strong: 14 115 128; /* #0e7380 */
+    --subtle-foreground: 196 211 213; /* #c4d3d5 */
+    --muted: 0 65 75; /* #00414b */
+    --accent: 49 108 117; /* #316c75 */
+    --accent-strong: 59 118 127; /* #3b767f */
     --primary: 0 173 180; /* #00adb4 */
     --primary-hover: 49 187 193; /* #31bbc1 */
     --primary-foreground: 0 38 43; /* #00262b */
     --border: 49 108 117; /* #316c75 */
     --divider: 29 92 103; /* #1d5c67 */
     --input: 98 142 149; /* #628e95 */
+    --scrollbar: 49 108 117; /* #316c75 */
     --destructive: 255 180 166; /* #ffb4a6 */
     --destructive-foreground: 58 10 4; /* #3a0a04 */
   }
@@ -267,7 +271,7 @@
 /* Barra de rolagem da marca */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #93d8db transparent;
+  scrollbar-color: rgb(var(--scrollbar)) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -280,7 +284,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #93d8db;
+  background: rgb(var(--scrollbar));
   border-radius: 999px;
 }
 

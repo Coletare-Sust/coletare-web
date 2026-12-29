@@ -10,7 +10,7 @@ import {
   screenOpener
 } from "./support/screens";
 
-const DARK_PAGE = "rgb(0, 46, 53)";
+const DARK_PAGE = "rgb(0, 38, 43)";
 const LIGHT_PAGE = "rgb(249, 247, 249)";
 
 const pageColor = (page: Page) =>
@@ -208,7 +208,10 @@ test("a notificação de erro é legível no escuro", async ({ page }) => {
     .click();
   const toast = page.locator("[data-sonner-toast]").first();
   await expect(toast).toHaveCSS("background-color", "rgb(0, 74, 85)");
-  await expect(toast).toHaveCSS("border-top-color", "rgb(255, 180, 166)");
+  await expect(toast.locator("[data-icon] svg")).toHaveCSS(
+    "color",
+    "rgb(255, 180, 166)"
+  );
   await page.waitForTimeout(500);
   expect(await lowContrast(page)).toEqual([]);
 });

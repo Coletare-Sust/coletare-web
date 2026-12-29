@@ -4,23 +4,24 @@ O painel é **mobile-first**: escreva as classes base para ~360px e acrescente `
 
 ## Cores e temas
 
-O painel tem modo claro (padrão) e escuro. A pessoa escolhe em **Menu da conta > Tema**: Claro, Escuro ou Igual ao sistema. A escolha fica no navegador (`coletapp-tema`, `next-themes`).
+O painel tem modo claro (padrão) e escuro. A pessoa escolhe em **Menu da conta > Tema**, em um seletor deslizante (`molecules/ThemeSlider`): Claro, Escuro ou Igual ao sistema. A escolha fica no navegador (`coletapp-tema`, `next-themes`).
 
 Nas telas, use as cores **por função**. Elas trocam de valor sozinhas (`src/app/globals.css`), então não é preciso escrever `dark:`:
 
 | Classe | Claro | Escuro | Uso |
 | --- | --- | --- | --- |
-| `bg-background` | `#F9F7F9` | `#002E35` | Fundo da página |
-| `bg-card` / `bg-popover` | `#FAF7FA` / `#FFFFFF` | `#004A55` | Cartões e campos / menus e modais |
+| `bg-background` | `#F9F7F9` | `#00262B` | Fundo da página |
+| `bg-card` / `bg-popover` | `#FAF7FA` / `#FFFFFF` | `#003740` / `#004A55` | Cartões e campos / menus e modais |
 | `text-heading` | `#004A55` | `#FAF7FA` | Títulos, ícones e texto em destaque |
 | `text-foreground` / `text-muted-foreground` | `#232B22` / `#4D534C` | `#FAF7FA` / `#C4E7E8` | Texto / texto de apoio |
 | `bg-primary` + `text-primary-foreground` | `#004A55` | `#00ADB4` | Ação principal |
-| `bg-accent` / `bg-muted` | `#C4E7E8` / `#E8F1F1` | `#0B6672` / `#003B44` | Item ativo / fundo suave e hover |
-| `text-subtle-foreground` | `#777C76` | `#C0DEE0` | Dica em campo vazio, rótulo secundário |
-| `bg-primary-hover` / `bg-accent-strong` | `#316C75` / `#93D8DB` | `#31BBC1` / `#0E7380` | Hover do botão principal / do item ativo |
+| `bg-accent` / `bg-muted` | `#C4E7E8` / `#E8F1F1` | `#316C75` / `#00414B` | Item ativo / fundo suave e hover |
+| `text-subtle-foreground` | `#777C76` | `#C4D3D5` | Dica em campo vazio, rótulo secundário |
+| `bg-primary-hover` / `bg-accent-strong` | `#316C75` / `#93D8DB` | `#31BBC1` / `#3B767F` | Hover do botão principal / do item ativo |
 | `border-border` / `border-input` / `border-divider` | `#93B1B5` / `#316C75` / `#C4D3D5` | `#316C75` / `#628E95` / `#1D5C67` | Cartões / campos / linhas |
 | `bg-destructive`, `text-destructive` | `#ED3030` | `#FFB4A6` | Erro e exclusão |
 
+- No escuro, a base é o petróleo da marca em camadas: quanto mais alto o elemento, mais claro (fundo, cartão, menu ou modal). Aqua fica só na ação principal e nos destaques; excluir é contorno salmão, para não competir com ela.
 - A paleta da marca (`brand-*`, `greenAqua`, `greenBlue`...) é igual nos dois temas. Use só no que não muda com o tema, como o login, ou com um par `dark:`.
 - Gráficos usam `useChartColors()`. Mapas usam `atoms/ThemedMap` no lugar de `GoogleMap`.
 - Ícone escuro em arquivo (`<Image>`): `dark:invert`, ou `dark:brightness-0 dark:invert` se for colorido.
@@ -45,7 +46,7 @@ Nas telas, use as cores **por função**. Elas trocam de valor sozinhas (`src/ap
 - `e2e/responsivo.spec.ts` abre todas as telas de 320 a 1440 px, com textos longos, e falha se algo passar da borda, for cortado ou tiver alvo de toque pequeno. Tela nova entra em `e2e/support/screens.ts`.
 - `ui/*` (shadcn): `sheet`, `table`, `tabs`, `select`, `tooltip`, `avatar`, `breadcrumb`, `skeleton`, `separator`. `ui/dialog` rola quando o conteúdo é alto.
 - `atoms/Button` tem `variant`: `primary` (ação principal da tela/formulário), `secondary` (ação de apoio, ex.: calcular, ativar/desativar), `outline` (cancelar, copiar, editar, rotacionar), `destructive` (excluir, revogar, suspender) e `ghost`. Use uma só `primary` por grupo de ações. `ConfirmationModal` aceita `destructive` para pintar o botão de confirmar de vermelho.
-- Notificações: `successToast` e `errorToast` (`src/hooks/useAppToast.ts`), sobre o `ui/sonner` do shadcn. Cartão branco (verde no modo escuro) com detalhe aqua no sucesso e vermelho no erro.
+- Notificações: `successToast` e `errorToast` (`src/hooks/useAppToast.ts`), sobre o `ui/sonner` do shadcn. Cartão sem borda; a cor (aqua no sucesso, vermelho no erro) fica só no ícone. A barra na base mostra o tempo até fechar e pausa com o mouse em cima.
 - Alvos de toque com no mínimo 44px (`min-h-11`); efeitos de hover com `scale` só em `lg:`.
 
 ## Animações

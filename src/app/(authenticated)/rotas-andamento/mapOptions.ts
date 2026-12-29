@@ -19,7 +19,7 @@ const light: MapPalette = {
 };
 
 const dark: MapPalette = {
-  land: "#003B44",
+  land: "#003740",
   label: "#C4E7E8",
   boundary: "#1D5C67",
   road: "#1D5C67",

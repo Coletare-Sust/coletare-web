@@ -36,7 +36,7 @@ const InfoRow = ({ data }: { data: Extended }) => {
         }}
         className={`flex flex-col gap-3 rounded-xl border border-border p-4 xl:hidden ${
           isOpen
-            ? "cursor-pointer bg-accent active:bg-accent-strong"
+            ? "cursor-pointer bg-accent active:bg-accent-strong dark:bg-muted"
             : "bg-background"
         }`}
       >
@@ -80,7 +80,7 @@ const InfoRow = ({ data }: { data: Extended }) => {
           className={
             boxStyles +
             " col-span-3 rounded-l-md " +
-            `${isOpen ? "bg-accent" : "bg-background"}`
+            `${isOpen ? "bg-accent dark:bg-muted" : "bg-background"}`
           }
         >
           <span className={labelStyles}>Local</span>
@@ -90,7 +90,8 @@ const InfoRow = ({ data }: { data: Extended }) => {
         </div>
         <div
           className={
-            boxStyles + `col-span-2 ${isOpen ? "bg-accent" : "bg-background"}`
+            boxStyles +
+            `col-span-2 ${isOpen ? "bg-accent dark:bg-muted" : "bg-background"}`
           }
         >
           <span className={labelStyles}>Solicitante</span>
@@ -100,7 +101,8 @@ const InfoRow = ({ data }: { data: Extended }) => {
         </div>
         <div
           className={
-            boxStyles + `col-span-2 ${isOpen ? "bg-accent" : "bg-background"}`
+            boxStyles +
+            `col-span-2 ${isOpen ? "bg-accent dark:bg-muted" : "bg-background"}`
           }
         >
           <span className={labelStyles}>Data</span>
@@ -110,7 +112,7 @@ const InfoRow = ({ data }: { data: Extended }) => {
           className={
             boxStyles +
             " col-span-2 rounded-r-md " +
-            `${isOpen ? "bg-accent" : "bg-background"}`
+            `${isOpen ? "bg-accent dark:bg-muted" : "bg-background"}`
           }
         >
           <span className={labelStyles}>
