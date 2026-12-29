@@ -175,7 +175,7 @@ const Solicitations = () => {
               </Button>
             )}
       </div>
-      <BackgroundWrapper className="flex flex-col items-stretch justify-between gap-8 bg-white-800 px-4 py-6 sm:px-8 lg:flex-row lg:items-center">
+      <BackgroundWrapper className="flex flex-col items-stretch justify-between gap-8 bg-white-800 px-4 py-6 sm:px-8 xl:flex-row xl:items-center">
         {isLoadingSolicitationsData && (
           <div className="flex h-[200px] w-full items-center">
             <LoadingComponent />
@@ -184,7 +184,7 @@ const Solicitations = () => {
         {!isLoadingSolicitationsData &&
           (filteredData ? (
             <>
-              <div className="flex min-w-0 flex-col items-center justify-center lg:flex-none">
+              <div className="flex min-w-0 flex-col items-center justify-center xl:flex-1">
                 {filteredData.image ? (
                   <div className="mb-4 flex w-full flex-row justify-evenly">
                     <Subtitle
@@ -204,7 +204,7 @@ const Solicitations = () => {
                     </Subtitle>
                   </div>
                 ) : null}
-                <div className="flex h-[320px] w-full items-center justify-center sm:h-[420px] lg:h-[518px] lg:w-[752px]">
+                <div className="flex h-[320px] w-full items-center justify-center sm:h-[420px] xl:h-[518px]">
                   {!isViewingImage ? (
                     <>
                       <GoogleMap
@@ -241,7 +241,7 @@ const Solicitations = () => {
                   )}
                 </div>
               </div>
-              <div className="min-w-0 space-y-8">
+              <div className="min-w-0 space-y-8 xl:w-[425px] xl:shrink-0">
                 <Subtitle className="text-center">
                   Ponto de lixo em aberto{" "}
                 </Subtitle>

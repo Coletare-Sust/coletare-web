@@ -12,7 +12,7 @@ const InfoCard = ({ infos }: InfoCardProps) => {
             <span className="text-base font-medium text-greenBlue-1000 sm:text-xl">
               {info.label}
             </span>
-            <span className="line-clamp-4 text-greenDark-1000">
+            <span className="line-clamp-4 text-greenDark-1000 [overflow-wrap:anywhere]">
               {info.value}
             </span>
           </div>

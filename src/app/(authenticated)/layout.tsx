@@ -154,7 +154,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           <div
             className={cn(
-              "relative flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden bg-white-800 transition-[margin] duration-300 ease-in-out",
+              "relative flex min-w-0 flex-1 scroll-pt-16 flex-col overflow-y-auto overflow-x-hidden bg-white-800 transition-[margin] duration-300 ease-in-out",
               deveMostrarSidebar && (isSidebarOpen ? "lg:ml-72" : "lg:ml-20")
             )}
           >

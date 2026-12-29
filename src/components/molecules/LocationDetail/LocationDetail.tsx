@@ -32,8 +32,8 @@ const LocationDetail = ({
   const center = { lat, lng };
 
   return (
-    <div className="flex w-full flex-col gap-6 lg:flex-row lg:gap-8">
-      <div className="flex flex-1 flex-col justify-between">
+    <div className="flex w-full flex-col gap-6 xl:flex-row xl:gap-8">
+      <div className="flex min-w-0 flex-1 flex-col justify-between">
         <div>
           <h3 className="mb-2 text-lg font-bold text-greenBlue-1000">
             Localização
@@ -55,7 +55,7 @@ const LocationDetail = ({
         )}
       </div>
 
-      <div className="h-[240px] w-full overflow-hidden rounded-xl border border-greenBlue-200 shadow-md sm:h-[300px] lg:w-[500px] lg:shrink-0">
+      <div className="h-[240px] w-full overflow-hidden rounded-xl border border-greenBlue-200 shadow-md sm:h-[300px] xl:w-[500px] xl:shrink-0">
         <GoogleMap
           mapContainerStyle={{ width: "100%", height: "100%" }}
           center={center}

@@ -8,7 +8,7 @@ import { Extended } from "../types";
 
 const InfoRow = ({ data }: { data: Extended }) => {
   const labelStyles = " font-medium ";
-  const boxStyles = `h-[80px] pl-[20px] border border-greenBlue-400 space-x-8 flex items-center `;
+  const boxStyles = `min-h-[80px] min-w-0 px-5 py-3 border border-greenBlue-400 flex flex-col justify-center gap-1 2xl:flex-row 2xl:items-center 2xl:justify-start 2xl:gap-8 `;
 
   const { data: requesterData } = useOneUser(data.createdById);
 
@@ -34,7 +34,7 @@ const InfoRow = ({ data }: { data: Extended }) => {
             data.onClick();
           }
         }}
-        className={`flex flex-col gap-3 rounded-xl border border-greenBlue-400 p-4 lg:hidden ${
+        className={`flex flex-col gap-3 rounded-xl border border-greenBlue-400 p-4 xl:hidden ${
           isOpen
             ? "cursor-pointer bg-greenAqua-200 active:bg-greenAqua-400"
             : "bg-white-800"
@@ -52,7 +52,7 @@ const InfoRow = ({ data }: { data: Extended }) => {
         <dl className="grid grid-cols-2 gap-3 text-sm">
           <div>
             <dt className="text-greenDark-600">Solicitante</dt>
-            <dd className="truncate text-greenDark-1000">
+            <dd className="text-greenDark-1000 [overflow-wrap:anywhere]">
               {requesterData?.name ?? "—"}
             </dd>
           </div>
@@ -65,12 +65,12 @@ const InfoRow = ({ data }: { data: Extended }) => {
 
       {/* Desktop: linha em grade */}
       <div
-        className={`hidden grid-cols-10 items-center transition-all lg:grid ${
+        className={`hidden grid-cols-10 items-stretch transition-all xl:grid ${
           isOpen && "cursor-pointer hover:scale-[101%]"
         }`}
         onClick={handleClick}
       >
-        <div className="col-span-1 p-4 pr-10">
+        <div className="col-span-1 flex items-center pr-4">
           <Badge variant={isOpen ? "warning" : "neutral"}>
             {isOpen ? "Aberto" : "Fechado"}
           </Badge>
@@ -84,7 +84,9 @@ const InfoRow = ({ data }: { data: Extended }) => {
           }
         >
           <span className={labelStyles}>Local</span>
-          <span className="truncate">{data.fullAddress}</span>
+          <span className="line-clamp-2" title={data.fullAddress}>
+            {data.fullAddress}
+          </span>
         </div>
         <div
           className={
@@ -93,7 +95,9 @@ const InfoRow = ({ data }: { data: Extended }) => {
           }
         >
           <span className={labelStyles}>Solicitante</span>
-          <span className="truncate">{requesterData?.name}</span>
+          <span className="line-clamp-2" title={requesterData?.name}>
+            {requesterData?.name}
+          </span>
         </div>
         <div
           className={
@@ -112,7 +116,7 @@ const InfoRow = ({ data }: { data: Extended }) => {
           }
         >
           <span className={labelStyles}>
-            Tipo de <br />
+            Tipo de <br className="hidden 2xl:block" />
             Resíduo
           </span>
           <span>{data.residueType}</span>
