@@ -1,9 +1,8 @@
 import "./globals.css";
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
 import localFont from "next/font/local";
 import AuthProvider from "@providers/Auth";
 import QueryClientProviderApp from "@providers/QueryClientApp";
+import { Toaster } from "@/components/ui/sonner";
 
 // Fontes hospedadas no projeto (src/app/fonts, subset latin, licença OFL) em vez de next/font/google.
 // O next/font/google baixa o CSS do Google Fonts a cada build, e quando o Google devolve uma URL de
@@ -68,7 +67,7 @@ export default function RootLayout({
         </head>
         <AuthProvider>
           <body className={workSans.className}>
-            <ToastContainer />
+            <Toaster />
             {children}
           </body>
         </AuthProvider>

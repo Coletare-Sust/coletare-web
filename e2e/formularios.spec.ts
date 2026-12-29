@@ -243,7 +243,5 @@ test("sem coletas, o relatório avisa em vez de baixar", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   await page.locator("main section [aria-haspopup=menu]").first().click();
   await page.getByRole("menuitem", { name: "Extrair informação" }).click();
-  await expect(
-    page.getByRole("alert").filter({ hasText: "Não há dados" })
-  ).toBeVisible();
+  await expect(page.getByText("Não há dados pra compartilhar!")).toBeVisible();
 });
