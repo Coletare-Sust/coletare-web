@@ -39,7 +39,8 @@ const InserirDadosRota = () => {
         }`}
         onClick={() => router.back()}
       >
-        <ChevronLeft size={32} /> Inserir dados de rotas - {cityName}
+        <ChevronLeft size={32} className="shrink-0" /> Inserir dados de rotas -{" "}
+        {cityName}
       </Title>
       {isAdmin && <CalcData cityId={cityId as string} />}
       <AllRoutes isAdmin={isAdmin} />
