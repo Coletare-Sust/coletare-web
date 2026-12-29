@@ -2,19 +2,28 @@
 
 O painel é **mobile-first**: escreva as classes base para ~360px e acrescente `sm:` (640), `md:` (768) e `lg:` (1024) para telas maiores. A sidebar fixa só aparece a partir de `lg`.
 
-## Cores
+## Cores e temas
 
-Tokens `brand.*` em `tailwind.config.js` (espelhados em `src/common/constants/brandColors.ts` para Chart.js, Google Maps e atributos de SVG):
+O painel tem modo claro (padrão) e escuro. A pessoa escolhe em **Menu da conta > Tema**: Claro, Escuro ou Igual ao sistema. A escolha fica no navegador (`coletapp-tema`, `next-themes`).
 
-| Token | Hex | Uso |
-| --- | --- | --- |
-| `brand-aqua` | `#00ADB4` | Destaques, rotas no mapa, estados ativos |
-| `brand-deep` | `#004A55` | Títulos, botões, painel do login |
-| `brand-ink` / `brand-strong` | `#4D534C` / `#232B22` | Texto |
-| `brand-paper` | `#FAF7FA` | Superfícies claras |
-| `brand-mint` | `#C4E7E8` | Fundos de destaque, bordas suaves |
+Nas telas, use as cores **por função**. Elas trocam de valor sozinhas (`src/app/globals.css`), então não é preciso escrever `dark:`:
 
-As escalas `greenAqua`, `greenBlue`, `greenDark`, `greenBebe` e `white` continuam válidas. Evite hex solto e as paletas padrão do Tailwind (`slate`, `teal`, `emerald`, `gray`).
+| Classe | Claro | Escuro | Uso |
+| --- | --- | --- | --- |
+| `bg-background` | `#F9F7F9` | `#002E35` | Fundo da página |
+| `bg-card` / `bg-popover` | `#FAF7FA` / `#FFFFFF` | `#004A55` | Cartões e campos / menus e modais |
+| `text-heading` | `#004A55` | `#FAF7FA` | Títulos, ícones e texto em destaque |
+| `text-foreground` / `text-muted-foreground` | `#232B22` / `#4D534C` | `#FAF7FA` / `#C4E7E8` | Texto / texto de apoio |
+| `bg-primary` + `text-primary-foreground` | `#004A55` | `#00ADB4` | Ação principal |
+| `bg-accent` / `bg-muted` | `#C4E7E8` / `#E8F1F1` | `#0B6672` / `#003B44` | Item ativo / fundo suave e hover |
+| `border-border` / `border-input` / `border-divider` | `#93B1B5` / `#316C75` / `#C4D3D5` | `#316C75` / `#628E95` / `#1D5C67` | Cartões / campos / linhas |
+| `bg-destructive`, `text-destructive` | `#ED3030` | `#FFB4A6` | Erro e exclusão |
+
+- A paleta da marca (`brand-*`, `greenAqua`, `greenBlue`...) é igual nos dois temas. Use só no que não muda com o tema, como o login, ou com um par `dark:`.
+- Gráficos usam `useChartColors()`. Mapas usam `atoms/ThemedMap` no lugar de `GoogleMap`.
+- Ícone escuro em arquivo (`<Image>`): `dark:invert`, ou `dark:brightness-0 dark:invert` se for colorido.
+- `e2e/temaEscuro.spec.ts` mede o contraste do texto de todas as telas no escuro (mínimo 4,5, ou 3 para texto grande).
+- Evite hex solto e as paletas padrão do Tailwind (`slate`, `teal`, `emerald`, `gray`).
 
 ## Tipografia
 
@@ -31,10 +40,10 @@ As escalas `greenAqua`, `greenBlue`, `greenDark`, `greenBebe` e `white` continua
 
 - `MapPanel`: painel sobre mapa. No desktop é flutuante; no celular fica acoplado à base do mapa e pode ser recolhido para liberar toques no mapa.
 - `InfoTable`/`InfoRow` e os cartões expansíveis (`atoms/Accordion`): colunas só em `xl+`, empilhados abaixo disso. Em 1024 px a sidebar aberta deixa pouco espaço para colunas.
-- `e2e/responsivo.spec.ts` abre todas as telas de 320 a 1440 px, com textos longos, e falha se algo passar da borda, for cortado ou tiver alvo de toque pequeno. Tela nova entra na lista dele.
+- `e2e/responsivo.spec.ts` abre todas as telas de 320 a 1440 px, com textos longos, e falha se algo passar da borda, for cortado ou tiver alvo de toque pequeno. Tela nova entra em `e2e/support/screens.ts`.
 - `ui/*` (shadcn): `sheet`, `table`, `tabs`, `select`, `tooltip`, `avatar`, `breadcrumb`, `skeleton`, `separator`. `ui/dialog` rola quando o conteúdo é alto.
 - `atoms/Button` tem `variant`: `primary` (ação principal da tela/formulário), `secondary` (ação de apoio, ex.: calcular, ativar/desativar), `outline` (cancelar, copiar, editar, rotacionar), `destructive` (excluir, revogar, suspender) e `ghost`. Use uma só `primary` por grupo de ações. `ConfirmationModal` aceita `destructive` para pintar o botão de confirmar de vermelho.
-- Notificações: `successToast` e `errorToast` (`src/hooks/useAppToast.ts`), sobre o `ui/sonner` do shadcn. Cartão branco com detalhe aqua no sucesso e vermelho no erro.
+- Notificações: `successToast` e `errorToast` (`src/hooks/useAppToast.ts`), sobre o `ui/sonner` do shadcn. Cartão branco (verde no modo escuro) com detalhe aqua no sucesso e vermelho no erro.
 - Alvos de toque com no mínimo 44px (`min-h-11`); efeitos de hover com `scale` só em `lg:`.
 
 ## Animações
