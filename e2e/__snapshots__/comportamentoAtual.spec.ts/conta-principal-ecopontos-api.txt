@@ -1,0 +1,3 @@
+GET /auth/me 200
+GET /ecopoint/antiga/city/page?page=0&size=10 200
+GET /withdrawal-request/antiga/city/count 200

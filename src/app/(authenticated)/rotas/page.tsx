@@ -23,6 +23,7 @@ import { hasPermission } from "@/common/accessControl/permissions";
 import PaginationControls from "@/components/molecules/PaginationControls/paginationControls";
 
 import RouteComponent from "./components/RouteComponent/routeComponent";
+import { getWorkingCityId } from "@/common/accessControl/cityScope";
 
 const Rotas = () => {
   const searchParams = useSearchParams();
@@ -34,7 +35,7 @@ const Rotas = () => {
   const [page, setPage] = useState(0);
   const [routeName, setRouteName] = useState("");
   const [routeResidueType, setRouteResidueType] = useState("");
-  const currentCityId = cityId ?? (user?.id as string);
+  const currentCityId = cityId ?? getWorkingCityId(user);
   const pageSize = 10;
   const {
     data: routesPage,

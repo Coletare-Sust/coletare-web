@@ -1,0 +1,3 @@
+GET /admin/integrations/clients 200
+GET /auth/me 200
+GET /withdrawal-request/pegasus/city/count 200

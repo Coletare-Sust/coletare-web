@@ -23,9 +23,10 @@ yarn install            # yarn is the package manager (yarn.lock)
 yarn dev                # http://localhost:3000  (needs the backend at NEXT_PUBLIC_API_URL, default http://localhost:8080)
 yarn build && yarn start
 yarn lint               # next lint (eslint 8, rocketseat + airbnb config)
+yarn test:e2e           # Playwright against a disposable local backend (see docs/development.md)
 ```
 
-There is no unit-test suite. `load_tests/coletapp_test.js` is a k6 script for the backend's location endpoint. Prettier: `trailingComma: none`, tailwind plugin; run it on files you touch (CRLF/LF warnings from Git on Windows are noise).
+There is no unit-test suite; `e2e/` holds the screen tests, and `comportamentoAtual.spec.ts` snapshots what current users see. `load_tests/coletapp_test.js` is a k6 script for the backend's location endpoint. Prettier: `trailingComma: none`, tailwind plugin; run it on files you touch (CRLF/LF warnings from Git on Windows are noise).
 
 Env vars (see `docs/development.md`; never print or commit values): `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, and server-only `NODEMAILER_USER/PASS`, `EXPO_ACCESS_TOKEN`. The Firebase Admin service-account JSON that sits in the repo root is **untracked on purpose**; never `git add` it.
 
@@ -35,7 +36,7 @@ Next.js 14 App Router, TypeScript, Tailwind, Radix/shadcn-style primitives, TanS
 
 ```
 src/app/(authenticated)/   pages: dashboard, rotas, rota, criar-rota, rotas-andamento (live map), ecopontos, avisos,
-                           solicitacoes-retirada, veiculos, colaboradores, veiculos-colaboradores, cadastrar-*, municipios, permissoes
+                           solicitacoes-retirada, veiculos, colaboradores, veiculos-colaboradores, cadastrar-*, municipios, permissoes, equipe, integracoes
 src/app/api/               server routes: email (nodemailer), notifications (Expo push). Both require a backend session.
 src/store/services/        one module per backend resource; all HTTP goes through apiFetch
 src/store/providers/       Auth (session by polling /auth/me), QueryClientApp (persisted cache)
@@ -54,7 +55,7 @@ Path aliases (`tsconfig.json`): `@/*` -> `src/*`, plus `@atoms/`, `@molecules/`,
 - **All data goes through the backend** via `apiFetch` in `src/store/services/*`. Do not add Firebase reads/writes. The Firebase SDK is no longer a dependency (`Timestamp`/`DocumentData` are local types in `common/entities`); `firebaseStorage.ts` is a stub (uploads are multipart to the backend).
 - **Session = HttpOnly cookie `jwt`** set by `POST /auth/login`. JavaScript never sees the token; there is no `onAuthStateChanged`. The Auth provider calls `/auth/me`; a 401 anywhere dispatches `coletare:authorization-expired`, which clears the query cache and sends the user to `/`.
 - **Authorization is permission-based.** The backend returns the user's permissions; gate routes in `src/common/accessControl/routes.ts` and UI with the helpers in `permissions.ts`. Do not add new `role === "admin"` checks; the backend enforces the same permissions (`@PreAuthorize`) and city scope, so the UI gate is UX only. When the backend adds a permission, add it to `PermissionKey`.
-- **Multi-tenant:** most endpoints are `/{resource}/{cityId}/city`. `PLATFORM_ADMIN` can access any city (the `/municipios` area); `ADMIN` is bound to the user's `cityId`. Some legacy guards still compare `user.role` (e.g. `templates/Administrator` checks `platformAdmin`); migrate them to permissions when touching them.
+- **Multi-tenant:** most endpoints are `/{resource}/{cityId}/city`. `PLATFORM_ADMIN` can access any city (the `/municipios` area); `ADMIN` (the city's main account) and `CITY_MEMBER` (a person on its team) are bound to one city: always take it from `getWorkingCityId(user)`, never `user.id`. Some legacy guards still compare `user.role` (e.g. `templates/Administrator` checks `platformAdmin`); migrate them to permissions when touching them.
 - **Live map:** `rotas-andamento` subscribes to `/topic/locations/{cityId}` at `${apiUrl}/ws` (cookie authenticates the handshake; a new SockJS per reconnect). Payload `hasEnded=true` means the collect finished. The backend sends the new points of each batch in `points[]`; the page does not jump to the newest one but replays them at the pace they were recorded, 5 s behind real time (`utils/livePlayback.ts`, `hooks/usePlaybackFrame.ts`), so batches arriving irregularly still look like continuous movement. The trail before the page opened comes from the legacy full `routePath[]` or, when the backend stops sending it, from `GET /collect/{id}/track`. A truck with no message for 30 s shows "Sem sinal há X s" in the list.
 - Security headers live in `next.config.js` (CSP is **Report-Only** on purpose; tighten only after checking reports). Keep `connect-src` in sync with the API origin.
 - `/api/email` and `/api/notifications` must keep their session checks (`requireRole`/`getSessionUser`).

@@ -1,0 +1,9 @@
+Dashboard
+Rotas em tempo real
+Visualizar rota
+Cadastrar ecopontos
+Destinos de resíduos
+Solicitação de retirada de lixo
+Colaboradores e veículos
+Avisos
+Municípios

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  createCityIntegration,
   createIntegrationClient,
   getApiKeys,
   getIntegrationClients,
@@ -7,6 +8,7 @@ import {
   revokeApiKey,
   rotateApiKey,
   updateIntegrationClient,
+  CreateCityIntegrationInput,
   CreateIntegrationClientInput,
   UpdateIntegrationClientInput
 } from "@/store/services/integrations";
@@ -15,13 +17,18 @@ const clientsKey = ["integration-clients"];
 const keysKey = (clientId: string) => ["integration-keys", clientId];
 
 // Dados sensíveis de gestão: sem cache longo, sempre revalida.
-export function useIntegrationClients() {
-  return useQuery(clientsKey, getIntegrationClients, { staleTime: 0 });
+// `cityId` só existe para a cidade; a Pegasus vê as de todas.
+export function useIntegrationClients(cityId?: string) {
+  return useQuery(
+    [...clientsKey, cityId],
+    () => getIntegrationClients(cityId),
+    { staleTime: 0 }
+  );
 }
 
-export function useApiKeys(clientId: string, enabled = true) {
-  return useQuery(keysKey(clientId), () => getApiKeys(clientId), {
-    enabled: Boolean(clientId) && enabled,
+export function useApiKeys(clientId: string, cityId?: string) {
+  return useQuery(keysKey(clientId), () => getApiKeys(clientId, cityId), {
+    enabled: Boolean(clientId),
     staleTime: 0
   });
 }
@@ -34,7 +41,15 @@ export function useCreateIntegrationClient() {
   );
 }
 
-export function useUpdateIntegrationClient() {
+export function useCreateCityIntegration(cityId: string) {
+  const queryClient = useQueryClient();
+  return useMutation(
+    (input: CreateCityIntegrationInput) => createCityIntegration(cityId, input),
+    { onSuccess: () => queryClient.invalidateQueries(clientsKey) }
+  );
+}
+
+export function useUpdateIntegrationClient(cityId?: string) {
   const queryClient = useQueryClient();
   return useMutation(
     ({
@@ -43,7 +58,7 @@ export function useUpdateIntegrationClient() {
     }: {
       clientId: string;
       input: UpdateIntegrationClientInput;
-    }) => updateIntegrationClient(clientId, input),
+    }) => updateIntegrationClient(clientId, input, cityId),
     { onSuccess: () => queryClient.invalidateQueries(clientsKey) }
   );
 }
@@ -52,23 +67,23 @@ export function useUpdateIntegrationClient() {
  * Emitir/rotacionar devolvem a key completa. O resultado NÃO deve ir para o cache do
  * React Query (que é persistido em localStorage): quem chama guarda só em estado local.
  */
-export function useIssueApiKey(clientId: string) {
+export function useIssueApiKey(clientId: string, cityId?: string) {
   const queryClient = useQueryClient();
-  return useMutation((ttlDays?: number) => issueApiKey(clientId, ttlDays), {
+  return useMutation(() => issueApiKey(clientId, cityId), {
     onSuccess: () => queryClient.invalidateQueries(keysKey(clientId))
   });
 }
 
-export function useRotateApiKey(clientId: string) {
+export function useRotateApiKey(clientId: string, cityId?: string) {
   const queryClient = useQueryClient();
-  return useMutation((keyId: string) => rotateApiKey(clientId, keyId), {
+  return useMutation((keyId: string) => rotateApiKey(clientId, keyId, cityId), {
     onSuccess: () => queryClient.invalidateQueries(keysKey(clientId))
   });
 }
 
-export function useRevokeApiKey(clientId: string) {
+export function useRevokeApiKey(clientId: string, cityId?: string) {
   const queryClient = useQueryClient();
-  return useMutation((keyId: string) => revokeApiKey(clientId, keyId), {
+  return useMutation((keyId: string) => revokeApiKey(clientId, keyId, cityId), {
     onSuccess: () => queryClient.invalidateQueries(keysKey(clientId))
   });
 }

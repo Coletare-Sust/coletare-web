@@ -14,10 +14,19 @@ Referência de endpoints e permissões: `coletapp-backend/docs/api-reference.md`
 | `warning.ts` | `GET/POST /warning/{cityId}/city` (multipart), `GET/PUT/DELETE /warning/{id}` | avisos |
 | `withdrawalsRequests.ts` | `GET /withdrawal-request/{cityId}/city` (+`/page`, `/count`), `PUT/DELETE /withdrawal-request/{id}` | solicitações de retirada |
 | `access.ts` | `GET /access/permissions`, `GET/PUT /access/users/{userId}/permissions` | permissões |
+| `cityMembers.ts` | `GET/POST /city/{cityId}/members`, `GET /city/{cityId}/members/profiles`, `PUT/DELETE /city/{cityId}/members/{id}`, `POST .../{id}/invite`, `GET .../{id}/api-keys` | equipe |
+| `integrations.ts` | Pegasus: `/admin/integrations/clients`; cidade: `/city/{cityId}/integrations` (mesmas sub-rotas: `PUT /{id}`, `GET/POST /{id}/keys`, `POST /{id}/keys/{keyId}/rotate`, `DELETE /{id}/keys/{keyId}`) | integrações |
 | `email.ts` | `POST /api/email` (rota do próprio Next) | notificações por e-mail |
 | WebSocket | `{API}/ws` -> `/topic/locations/{cityId}` | rotas em andamento |
 
 Notificações push: o web envia por `POST /api/notifications` (Expo Push) usando os tokens salvos pelo mobile em `PUT /user/{id}/tokens`.
+
+## Equipe da cidade
+- `ADMIN` é a conta principal (a própria cidade). `CITY_MEMBER` é uma pessoa da equipe: tem `cityId`, `cityName` e só as permissões do perfil dela. No painel, os papéis são `admin` e `cityMember`.
+- Para saber de qual cidade buscar ou gravar, use `getWorkingCityId(user)` (`common/accessControl/cityScope.ts`), nunca `user.id`.
+- As telas `/equipe` e `/integracoes` só aparecem na cidade em que a Pegasus ligou `CITY_MEMBER_*` e `CITY_INTEGRATION_*` em `/permissoes`.
+- Botões de criar, editar e excluir seguem a permissão da ação. Quem não acessa o dashboard começa na primeira tela que pode ver.
+- `/api/email` e `/api/notifications` não aceitam `CITY_MEMBER`: nenhuma tela da equipe as usa.
 
 ## Contrato de sessão
 - Cookie `jwt` HttpOnly; `credentials: "include"` em todo `fetch`. A API precisa listar a origem do web em `APP_CORS_ALLOWED_ORIGIN_PATTERNS`.

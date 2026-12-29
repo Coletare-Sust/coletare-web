@@ -31,6 +31,7 @@ import { Badge } from "@/components/ui/badge";
 import LocationDetail from "@/components/molecules/LocationDetail/LocationDetail";
 import ConfirmationModal from "@molecules/ConfirmationModal/confirmationModal";
 import Dropdown from "@atoms/Dropdown/dropdown";
+import { getWorkingCityId } from "@/common/accessControl/cityScope";
 
 const PAGE_SIZE = 10;
 
@@ -38,7 +39,7 @@ const DestinosPage = () => {
   const router = useRouter();
   const { userUid } = useAuth();
   const { data: user } = useProfile(userUid);
-  const cityId = user?.id as string;
+  const cityId = getWorkingCityId(user);
 
   const { mutateAsync: deleteSite, isLoading: deleting } =
     useDeleteDisposalSite(cityId);

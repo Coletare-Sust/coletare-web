@@ -6,13 +6,16 @@ import MoreDropdown from "@atoms/MoreDropdown/moreDropdown";
 import ConfirmationModal from "@molecules/ConfirmationModal/confirmationModal";
 import { errorToast, successToast } from "@/hooks/useAppToast";
 import useAuth from "@/hooks/useAuth";
+import useProfile from "@/hooks/queries/useProfile";
+import { hasPermission } from "@/common/accessControl/permissions";
 
 import { InfoCardProps } from "./types";
 
 const InfoCard = ({ title, values, id, type }: InfoCardProps) => {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const { deleteUserAuth } = useAuth();
+  const { deleteUserAuth, userUid } = useAuth();
+  const { data: user } = useProfile(userUid);
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
@@ -41,6 +44,22 @@ const InfoCard = ({ title, values, id, type }: InfoCardProps) => {
     await mutationDelete.mutateAsync().catch(() => undefined);
   };
 
+  const isVehicle = type === "vehicle";
+  const editPath = isVehicle ? "/cadastrar-veiculo" : "/cadastrar-colaborador";
+  const options = [];
+  if (hasPermission(user, isVehicle ? "VEHICLE_UPDATE" : "EMPLOYEE_UPDATE")) {
+    options.push({
+      label: "Editar",
+      onClick: () => router.push(`${editPath}?isEdit=true&id=${id}`)
+    });
+  }
+  if (hasPermission(user, isVehicle ? "VEHICLE_DELETE" : "EMPLOYEE_DELETE")) {
+    options.push({
+      label: "Excluir",
+      onClick: () => setIsDeleteModalOpen(true)
+    });
+  }
+
   return (
     <div className="relative flex w-full flex-col gap-4 rounded-lg border border-greenBlue-600 p-4 pr-14 lg:flex-row lg:items-center lg:gap-10 lg:pr-4">
       <p className="text-lg font-medium text-greenBlue-1000 lg:mr-10 lg:w-44 lg:text-xl">
@@ -61,22 +80,11 @@ const InfoCard = ({ title, values, id, type }: InfoCardProps) => {
           );
         })}
       </div>
-      <div className="absolute right-4 top-4 cursor-pointer lg:top-1/2 lg:-translate-y-1/2">
-        <MoreDropdown
-          options={[
-            {
-              label: "Editar",
-              onClick: () =>
-                router.push(
-                  `/cadastrar-${
-                    type === "collaborator" ? "colaborador" : "veiculo"
-                  }?isEdit=true&id=${id}`
-                )
-            },
-            { label: "Excluir", onClick: () => setIsDeleteModalOpen(true) }
-          ]}
-        />
-      </div>
+      {options.length > 0 && (
+        <div className="absolute right-4 top-4 cursor-pointer lg:top-1/2 lg:-translate-y-1/2">
+          <MoreDropdown options={options} />
+        </div>
+      )}
       <ConfirmationModal
         isOpen={isDeleteModalOpen}
         onOpenChange={setIsDeleteModalOpen}

@@ -1,0 +1,1 @@
+Destinos de resíduos Cadastrar destino Todos os tipos Aterro antiga Endereço Rua Principal, 1 Tipo Aterro sanitário Situação Ativo Localização Tipo: Aterro sanitário Ativo Rua Principal, 1 Editar Desativar Excluir

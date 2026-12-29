@@ -20,7 +20,7 @@ const InputField = ({
 }: InputFieldProps) => {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-greenDark-800">
+      <label htmlFor={name} className="text-greenDark-800">
         {label}
         {mandatory && <span className="text-red-600">*</span>}
       </label>

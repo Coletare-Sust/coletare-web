@@ -22,7 +22,14 @@ yarn dev            # http://localhost:3000
 `NEXT_PUBLIC_*` vai para o bundle do navegador **no momento do build**: nunca coloque segredo nessas variáveis, e mudar o valor exige um novo build. A conta de serviço do Firebase Admin não deve estar no repositório.
 
 ## Scripts
-`yarn dev`, `yarn build`, `yarn start`, `yarn lint`. Não há testes unitários; use `yarn build` para checar tipos. `load_tests/coletapp_test.js` é um teste de carga k6 contra o backend.
+`yarn dev`, `yarn build`, `yarn start`, `yarn lint`. Não há testes unitários; use `yarn build` para checar tipos e `yarn test:e2e` para os testes de tela. `load_tests/coletapp_test.js` é um teste de carga k6 contra o backend.
+
+## Testes de tela (Playwright)
+`yarn test:e2e` compila o painel, sobe o backend real com um banco descartável e roda os testes de `e2e/` no Chromium. Precisa de Java 25, Maven e do repositório `coletapp-backend` na pasta ao lado, em um branch que tenha `PanelE2eServer` (ou `COLETAPP_BACKEND_DIR` apontando para ele). Na primeira vez: `npx playwright install chromium`.
+
+Nada sai da máquina: Google Maps é simulado, os e-mails viram arquivos e as demais requisições externas são bloqueadas. As portas 3100 e 18080 precisam estar livres.
+
+`comportamentoAtual.spec.ts` compara telas e chamadas à API com snapshots gravados. Se ele falhar, algo mudou para quem já usa o painel: só atualize com `--update-snapshots` se a mudança for intencional.
 
 ## Build e deploy
 - `Dockerfile` multi-stage (Node 20 alpine, saída `standalone`, porta 3000). As `NEXT_PUBLIC_*` entram como build args:
