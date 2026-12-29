@@ -69,7 +69,9 @@ export function layoutProblems(page: Page): Promise<string[]> {
       if (
         el.closest("svg, [aria-hidden=true], [data-sonner-toaster]") ||
         // Com o menu recolhido, só o símbolo do logo aparece.
-        el.matches("aside img")
+        el.matches("aside img") ||
+        // Os cartões seguintes do carrossel esperam fora da tela.
+        el.closest("[aria-roledescription=carousel]")
       )
         continue;
       if (!(el as HTMLElement).checkVisibility({ visibilityProperty: true }))
