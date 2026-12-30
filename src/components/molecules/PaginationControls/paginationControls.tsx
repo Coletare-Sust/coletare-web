@@ -33,7 +33,7 @@ export default function PaginationControls({
           <span className="hidden sm:inline">Anterior</span>
         </span>
       </Button>
-      <span className="text-sm font-medium text-greenBlue-1000">
+      <span className="text-sm font-medium text-heading">
         {page + 1} de {totalPages}
       </span>
       <Button

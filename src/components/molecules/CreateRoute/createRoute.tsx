@@ -348,7 +348,7 @@ const CreateRoute = ({
   return (
     <div
       className={twMerge(
-        "h-[85%] w-full max-w-[480px] overflow-y-auto rounded-lg bg-white-1000 p-8 font-medium",
+        "h-[85%] w-full max-w-[480px] overflow-y-auto rounded-lg bg-card p-8 font-medium",
         className
       )}
       ref={scrollContainerRef}
@@ -360,7 +360,7 @@ const CreateRoute = ({
           width={13}
           alt="Seta para esquerda"
           onClick={() => router.back()}
-          className="cursor-pointer"
+          className="cursor-pointer dark:invert"
         />
         {isEdit ? "Editar rota" : "Criar nova rota"}
       </Title>
@@ -379,7 +379,7 @@ const CreateRoute = ({
           <FormErrorLabel>{routeNameError}</FormErrorLabel>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-greenDark-800">Dias de coleta</label>
+          <label className="text-muted-foreground">Dias de coleta</label>
           <div className="flex flex-wrap items-center gap-3">
             {weekDays.map((day, index) => (
               <DayCheckbox
@@ -396,7 +396,7 @@ const CreateRoute = ({
           <FormErrorLabel>{daysError}</FormErrorLabel>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-greenDark-800">Período da coleta</label>
+          <label className="text-muted-foreground">Período da coleta</label>
           <Radio
             orientation="horizontal"
             value={period}
@@ -417,16 +417,16 @@ const CreateRoute = ({
           <div>
             {!hasSecondaryCollection ? (
               <p
-                className="cursor-pointer text-sm font-medium italic text-greenAqua-1000 underline"
+                className="cursor-pointer text-sm font-medium italic text-greenAqua-1000 underline dark:text-brand-mint"
                 onClick={() => setHasSecondaryCollection(true)}
               >
                 Criar coleta secundária{" "}
               </p>
             ) : (
               <div className="flex flex-col gap-8">
-                <div className="h-[1px] w-full bg-greenDark-200"></div>
+                <div className="h-[1px] w-full bg-divider"></div>
                 <div className="flex items-center justify-between">
-                  <p className="font-medium text-greenDark-1000">
+                  <p className="font-medium text-foreground">
                     Coleta secundária
                   </p>
                   <Image
@@ -434,7 +434,7 @@ const CreateRoute = ({
                     width={26}
                     height={26}
                     alt="Lixeira"
-                    className="cursor-pointer transition-all hover:scale-[103%]"
+                    className="cursor-pointer transition-all hover:scale-[103%] dark:brightness-0 dark:invert"
                     onClick={() => setHasSecondaryCollection(false)}
                   />
                 </div>
@@ -452,7 +452,9 @@ const CreateRoute = ({
                   <FormErrorLabel>{routeNameErrorSecondary}</FormErrorLabel>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-greenDark-800">Dias de coleta</label>
+                  <label className="text-muted-foreground">
+                    Dias de coleta
+                  </label>
                   <div className="flex flex-wrap items-center gap-3">
                     {weekDays.map((day, index) => (
                       <DayCheckbox
@@ -469,7 +471,7 @@ const CreateRoute = ({
                   <FormErrorLabel>{daysErrorSecondary}</FormErrorLabel>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-greenDark-800">
+                  <label className="text-muted-foreground">
                     Período da coleta
                   </label>
                   <Radio
@@ -495,7 +497,7 @@ const CreateRoute = ({
           </div>
         )}
         <div className="mb-4">
-          <p className="mb-4 text-[20px] font-medium text-greenBlue-1000">
+          <p className="mb-4 text-[20px] font-medium text-heading">
             Adicionar endereços dessa rota
           </p>
           <div className="flex flex-col gap-6">
@@ -529,8 +531,9 @@ const CreateRoute = ({
                 width={26}
                 height={26}
                 alt="Ícone de adicionar"
+                className="dark:brightness-0 dark:invert"
               />
-              <p className="font-light italic text-greenDark-400">
+              <p className="font-light italic text-greenDark-400 dark:text-subtle-foreground">
                 Adicionar mais um endereço{" "}
               </p>
             </div>
@@ -554,7 +557,7 @@ const CreateRoute = ({
         {isSpecial && (
           <div>
             <div className="mb-6 flex items-center justify-between ">
-              <p className="font-medium text-greenDark-1000">
+              <p className="font-medium text-foreground">
                 Sugestão de pontos de retirada
               </p>
               <RadioDropdown
@@ -576,21 +579,21 @@ const CreateRoute = ({
                   <div
                     key={solicitation.id}
                     onClick={handleSuggestionClick(solicitation)}
-                    className="grid cursor-pointer grid-cols-[1fr_1fr_auto] gap-4  rounded-lg border border-greenDark-400 bg-white-1000 p-4 transition-all hover:scale-[102%]"
+                    className="grid cursor-pointer grid-cols-[1fr_1fr_auto] gap-4  rounded-lg border border-greenDark-400 bg-card p-4 transition-all hover:scale-[102%] dark:border-border"
                   >
                     <div className="flex flex-col gap-1">
-                      <p className="text-sm font-medium text-greenDark-1000">
+                      <p className="text-sm font-medium text-foreground">
                         Tipo de resíduo
                       </p>
-                      <p className="text-xs text-greenDark-800">
+                      <p className="text-xs text-muted-foreground">
                         {solicitation.residueType}
                       </p>
                     </div>
                     <div className="flex flex-col gap-1">
-                      <p className="text-sm font-medium text-greenDark-1000">
+                      <p className="text-sm font-medium text-foreground">
                         Local
                       </p>
-                      <p className="text-xs text-greenDark-800">
+                      <p className="text-xs text-muted-foreground">
                         {solicitation.fullAddress}
                       </p>
                     </div>
@@ -599,7 +602,7 @@ const CreateRoute = ({
                       width={26}
                       height={26}
                       alt="Ícone de adicionar"
-                      className="my-auto"
+                      className="my-auto dark:brightness-0 dark:invert"
                     />
                   </div>
                 );

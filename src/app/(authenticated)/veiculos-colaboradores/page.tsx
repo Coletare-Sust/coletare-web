@@ -62,7 +62,7 @@ const VeiculosColaboradoresPage = () => {
             </div>
           </div>
           {slicedVehicles?.length === 0 && (
-            <p className="text-lg font-medium text-greenDark-1000">
+            <p className="text-lg font-medium text-foreground">
               Nenhum veículo cadastrado
             </p>
           )}
@@ -90,7 +90,7 @@ const VeiculosColaboradoresPage = () => {
             })}
             {slicedVehicles?.length !== 0 && (
               <p
-                className="cursor-pointer text-center font-light italic text-greenBlue-1000 underline transition-all hover:text-greenBlue-600"
+                className="cursor-pointer text-center font-light italic text-heading underline transition-all hover:text-primary-hover"
                 onClick={() => router.push("/veiculos")}
               >
                 Ver todos os veículos
@@ -101,7 +101,7 @@ const VeiculosColaboradoresPage = () => {
       )}
 
       {canReadVehicles && canReadCollaborators && (
-        <div className="my-20 h-[1px] w-full bg-greenBlue-400"></div>
+        <div className="my-20 h-[1px] w-full bg-border"></div>
       )}
 
       {canReadCollaborators && (
@@ -115,7 +115,7 @@ const VeiculosColaboradoresPage = () => {
             )}
           </div>
           {slicedCollaborators?.length === 0 && (
-            <p className="text-lg font-medium text-greenDark-1000">
+            <p className="text-lg font-medium text-foreground">
               Nenhum colaborador cadastrado
             </p>
           )}
@@ -138,7 +138,7 @@ const VeiculosColaboradoresPage = () => {
             })}
             {slicedCollaborators?.length !== 0 && (
               <p
-                className="cursor-pointer text-center font-light italic text-greenBlue-1000 underline transition-all hover:text-greenBlue-800"
+                className="cursor-pointer text-center font-light italic text-heading underline transition-all hover:text-primary-hover"
                 onClick={() => router.push("/colaboradores")}
               >
                 Ver todos os colaboradores

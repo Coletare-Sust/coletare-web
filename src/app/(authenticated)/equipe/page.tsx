@@ -24,7 +24,7 @@ function AnyCityTeam(props: TeamProps) {
   if (isLoading) return <LoadingComponent />;
   if (!city) {
     return (
-      <p role={isError ? "alert" : undefined} className="text-greenDark-800">
+      <p role={isError ? "alert" : undefined} className="text-muted-foreground">
         {isError
           ? "Não foi possível carregar as cidades. Recarregue a página."
           : "Nenhuma cidade cadastrada."}
@@ -59,7 +59,7 @@ export default function EquipePage() {
   return (
     <div style={wrapper} className="py-14">
       <Title className="mb-3">Equipe</Title>
-      <p className="mb-8 max-w-3xl text-sm text-greenDark-800">
+      <p className="mb-8 max-w-3xl text-sm text-muted-foreground">
         Cada pessoa entra com o próprio e-mail e senha e vê só o que o perfil
         dela permite.
       </p>

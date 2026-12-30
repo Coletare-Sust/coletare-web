@@ -88,7 +88,7 @@ export default function MemberForm({
     <form
       onSubmit={handleSubmit}
       aria-label={member ? `Editar ${member.name}` : "Convidar pessoa"}
-      className="mb-10 flex max-w-3xl flex-col gap-4 rounded-lg border border-greenBlue-400 bg-white-1000 p-6"
+      className="mb-10 flex max-w-3xl flex-col gap-4 rounded-lg border border-border bg-card p-6"
     >
       <InputField
         label="Nome"
@@ -107,14 +107,14 @@ export default function MemberForm({
         disabled={Boolean(member)}
       />
       {!member && (
-        <p className="-mt-3 text-sm text-greenDark-800">
+        <p className="-mt-3 text-sm text-muted-foreground">
           A pessoa recebe um link, válido por 48 horas, para criar a própria
           senha. Quem já usa o aplicativo como cidadão precisa de outro e-mail.
         </p>
       )}
 
       <fieldset>
-        <legend className="mb-2 font-medium text-greenDark-800">
+        <legend className="mb-2 font-medium text-muted-foreground">
           Perfil de acesso
         </legend>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -123,8 +123,8 @@ export default function MemberForm({
               key={item.key}
               className={`flex cursor-pointer gap-3 rounded-lg border p-4 transition ${
                 item.key === profile
-                  ? "border-greenBlue-800 bg-greenAqua-200"
-                  : "border-greenBlue-400 hover:border-greenBlue-800"
+                  ? "border-input bg-accent"
+                  : "border-border hover:border-input"
               }`}
             >
               <input
@@ -132,13 +132,13 @@ export default function MemberForm({
                 name="memberProfile"
                 checked={item.key === profile}
                 onChange={() => chooseProfile(item.key)}
-                className="mt-1 h-4 w-4 accent-greenBlue-800"
+                className="mt-1 h-4 w-4 accent-greenBlue-800 dark:accent-brand-aqua"
               />
               <span>
-                <span className="block text-sm font-semibold text-greenBlue-1000">
+                <span className="block text-sm font-semibold text-heading">
                   {item.name}
                 </span>
-                <span className="mt-1 block text-xs text-greenDark-800">
+                <span className="mt-1 block text-xs text-muted-foreground">
                   {item.description}
                 </span>
               </span>
@@ -148,7 +148,7 @@ export default function MemberForm({
       </fieldset>
 
       {profile && !selectedProfile && (
-        <p className="text-sm text-greenDark-800">
+        <p className="text-sm text-muted-foreground">
           Você não pode ajustar o perfil atual desta pessoa. Escolha outro para
           mudar o acesso dela.
         </p>

@@ -33,7 +33,7 @@ interface CollectBiomassSectionProps {
 const MATERIALS = Object.keys(BIOMASS_MATERIAL_LABELS) as BiomassMaterial[];
 
 const inputClass =
-  "h-10 w-full rounded-lg border border-greenBlue-800 bg-greenBebe-200 px-3 text-greenBlue-1000";
+  "h-10 w-full rounded-lg border border-input bg-muted px-3 text-heading";
 
 /** ISO (UTC) -> valor de <input type="datetime-local"> no fuso do navegador. */
 function toLocalInput(iso?: string | null) {
@@ -187,7 +187,7 @@ const CollectBiomassSection = ({
   }
 
   return (
-    <div className="space-y-6 border-t border-greenBlue-400 p-5">
+    <div className="space-y-6 border-t border-border p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Subtitle className="text-[20px]">Biomassa da coleta</Subtitle>
         {canUpdate && !isOpen && (
@@ -212,7 +212,7 @@ const CollectBiomassSection = ({
       {!isOpen && isLoading && <p>Carregando...</p>}
 
       {!isOpen && !isLoading && !biomass && (
-        <p className="text-greenDark-800">
+        <p className="text-muted-foreground">
           Nenhum detalhamento registrado. É opcional: a massa da coleta já vale
           sem ele.
         </p>
@@ -223,11 +223,11 @@ const CollectBiomassSection = ({
       {isOpen && (
         <form className="space-y-6" onSubmit={handleSubmit}>
           <div>
-            <p className="mb-2 font-medium text-greenDark-800">
+            <p className="mb-2 font-medium text-muted-foreground">
               Composição (kg) — total: {totalKg.toLocaleString("pt-BR")} kg
             </p>
             {informedKg > 0 && (
-              <p className="mb-2 text-sm text-greenDark-800">
+              <p className="mb-2 text-sm text-muted-foreground">
                 Massa da coleta informada:{" "}
                 {(collectMassTons ?? 0).toLocaleString("pt-BR")} t (
                 {informedKg.toLocaleString("pt-BR")} kg). O detalhamento não
@@ -235,14 +235,14 @@ const CollectBiomassSection = ({
               </p>
             )}
             {differsFromMass && (
-              <p className="mb-2 text-sm font-medium text-amber-700">
+              <p className="mb-2 text-sm font-medium text-amber-700 dark:text-amber-300">
                 O total do detalhamento difere da massa informada em mais de 1%.
                 Confira os valores, ou salve assim se for intencional.
               </p>
             )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {MATERIALS.map((material) => (
-                <label key={material} className="text-sm text-greenDark-800">
+                <label key={material} className="text-sm text-muted-foreground">
                   {BIOMASS_MATERIAL_LABELS[material]}
                   <input
                     type="number"
@@ -263,7 +263,7 @@ const CollectBiomassSection = ({
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <label className="col-span-3 text-sm text-greenDark-800">
+            <label className="col-span-3 text-sm text-muted-foreground">
               Origem (endereço)
               <input
                 className={inputClass}
@@ -276,7 +276,7 @@ const CollectBiomassSection = ({
                 </span>
               )}
             </label>
-            <label className="text-sm text-greenDark-800">
+            <label className="text-sm text-muted-foreground">
               Latitude
               <input
                 className={inputClass}
@@ -284,7 +284,7 @@ const CollectBiomassSection = ({
                 onChange={(e) => setOriginLat(e.target.value)}
               />
             </label>
-            <label className="text-sm text-greenDark-800">
+            <label className="text-sm text-muted-foreground">
               Longitude
               <input
                 className={inputClass}
@@ -294,7 +294,7 @@ const CollectBiomassSection = ({
             </label>
           </div>
 
-          <label className="block text-sm text-greenDark-800">
+          <label className="block text-sm text-muted-foreground">
             Destino
             <Select
               className="mt-1"
@@ -310,7 +310,7 @@ const CollectBiomassSection = ({
           </label>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="text-sm text-greenDark-800">
+            <label className="text-sm text-muted-foreground">
               Coletado em
               <input
                 type="datetime-local"
@@ -319,7 +319,7 @@ const CollectBiomassSection = ({
                 onChange={(e) => setCollectedAt(e.target.value)}
               />
             </label>
-            <label className="text-sm text-greenDark-800">
+            <label className="text-sm text-muted-foreground">
               Entregue em
               <input
                 type="datetime-local"
@@ -331,7 +331,7 @@ const CollectBiomassSection = ({
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="text-sm text-greenDark-800">
+            <label className="text-sm text-muted-foreground">
               Combustível (opcional)
               <Select
                 className="mt-1"
@@ -346,7 +346,7 @@ const CollectBiomassSection = ({
                 ]}
               />
             </label>
-            <label className="text-sm text-greenDark-800">
+            <label className="text-sm text-muted-foreground">
               Litros (vazio = estimar por consumo × km)
               <input
                 type="number"

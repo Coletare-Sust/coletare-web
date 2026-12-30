@@ -33,7 +33,7 @@ docker run -d --name coletare-web --restart unless-stopped \
   -p 127.0.0.1:3000:3000 coletare-web:<tag>
 ```
 
-Imagem multi-stage (Node 20 alpine, saída `standalone`, porta 3000). O `.dockerignore` exclui `.env*`, contas de serviço do Firebase, `node_modules` e `.next`. Coloque um proxy HTTPS na frente.
+Imagem multi-stage (Node 24 alpine, saída `standalone`, porta 3000). O `.dockerignore` exclui `.env*`, contas de serviço do Firebase, `node_modules` e `.next`. Coloque um proxy HTTPS na frente.
 
 ## Opção B: Firebase App Hosting (`apphosting.yaml`, backendId `coletare-web`, projeto `coletare-60241`)
 

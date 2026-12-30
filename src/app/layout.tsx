@@ -1,13 +1,13 @@
 import "./globals.css";
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
 import localFont from "next/font/local";
 import AuthProvider from "@providers/Auth";
+import AppThemeProvider from "@providers/Theme";
 import QueryClientProviderApp from "@providers/QueryClientApp";
+import { Toaster } from "@/components/ui/sonner";
 
 // Fontes hospedadas no projeto (src/app/fonts, subset latin, licença OFL) em vez de next/font/google.
 // O next/font/google baixa o CSS do Google Fonts a cada build, e quando o Google devolve uma URL de
-// arquivo sem extensão o loader do Next 14 quebra com "Cannot read properties of null (reading '1')".
+// arquivo sem extensão o loader do Next quebra com "Cannot read properties of null (reading '1')".
 // Os argumentos precisam ser literais: o next/font os avalia na compilação.
 const barlow = localFont({
   src: [
@@ -45,7 +45,8 @@ export const viewport = {
 
 export const metadata = {
   title: "Coletapp",
-  description: "Forma inovadora de coleta de lixo!"
+  description: "Forma inovadora de coleta de lixo!",
+  icons: { icon: "/sicol-logo.svg" }
 };
 
 export default function RootLayout({
@@ -56,23 +57,20 @@ export default function RootLayout({
   return (
     <html
       lang="pt-br"
+      // O tema é aplicado ao <html> antes de o React assumir a página.
+      suppressHydrationWarning
       className={`${workSans.variable} ${barlow.variable} ${unbounded.variable}`}
     >
-      <QueryClientProviderApp>
-        <head>
-          <link
-            rel="shortcut icon"
-            href="sicol-logo.svg"
-            type="image/svg+xml"
-          />
-        </head>
-        <AuthProvider>
-          <body className={workSans.className}>
-            <ToastContainer />
-            {children}
-          </body>
-        </AuthProvider>
-      </QueryClientProviderApp>
+      <body className={workSans.className}>
+        <AppThemeProvider>
+          <QueryClientProviderApp>
+            <AuthProvider>
+              <Toaster />
+              {children}
+            </AuthProvider>
+          </QueryClientProviderApp>
+        </AppThemeProvider>
+      </body>
     </html>
   );
 }

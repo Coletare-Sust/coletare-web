@@ -38,13 +38,13 @@ export default function RemoveMemberModal({
       {isLoading ? (
         <LoadingComponent />
       ) : isError ? (
-        <p role="alert" className="mt-4 text-sm text-error">
+        <p role="alert" className="mt-4 text-sm text-destructive">
           Não foi possível verificar as chaves de API desta pessoa. Confira em
           Integrações antes de remover.
         </p>
       ) : (
         keys.length > 0 && (
-          <div className="mt-4 rounded-lg border border-greenBlue-800 bg-greenBebe-200 p-4 text-sm text-greenDark-800">
+          <div className="mt-4 rounded-lg border border-input bg-muted p-4 text-sm text-muted-foreground">
             <p className="font-semibold">
               Chaves de API emitidas por esta pessoa continuam funcionando:
             </p>

@@ -17,7 +17,7 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-greenBlue-800 bg-greenBebe-200 px-4 py-2 text-left text-greenBlue-1000 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-aqua/50 disabled:cursor-not-allowed disabled:opacity-60 data-[placeholder]:text-greenDark-600 [&>span]:truncate [&[data-state=open]>svg]:rotate-180",
+      "flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-input bg-muted px-4 py-2 text-left text-heading outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-aqua/50 disabled:cursor-not-allowed disabled:opacity-60 data-[placeholder]:text-subtle-foreground [&>span]:truncate [&[data-state=open]>svg]:rotate-180",
       className
     )}
     {...props}
@@ -39,7 +39,7 @@ const SelectContent = React.forwardRef<
       ref={ref}
       position={position}
       className={cn(
-        "relative z-[120] max-h-72 min-w-[8rem] overflow-hidden rounded-lg border border-greenBlue-800 bg-white-1000 text-greenDark-800 shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+        "relative z-[120] max-h-72 min-w-[8rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-input bg-card text-muted-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
         position === "popper" &&
           "data-[side=bottom]:translate-y-2 data-[side=top]:-translate-y-2",
         className
@@ -66,7 +66,7 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "min-h-10 relative flex w-full cursor-pointer select-none items-center px-4 py-2 outline-none data-[disabled]:pointer-events-none data-[highlighted]:bg-greenBebe-200 data-[state=checked]:font-semibold data-[state=checked]:text-greenBlue-1000 data-[disabled]:opacity-50",
+      "relative flex min-h-10 w-full cursor-pointer select-none items-center px-4 py-2 outline-none data-[disabled]:pointer-events-none data-[highlighted]:bg-muted data-[state=checked]:font-semibold data-[state=checked]:text-heading data-[disabled]:opacity-50",
       className
     )}
     {...props}

@@ -117,7 +117,7 @@ function ResetPasswordContent() {
 
       <Link
         href="/"
-        className="self-center rounded text-[15px] text-brand-mint underline underline-offset-4 outline-none hover:text-white-900 focus-visible:ring-4 focus-visible:ring-brand-mint/50"
+        className="flex min-h-11 items-center self-center rounded text-[15px] text-brand-mint underline underline-offset-4 outline-none hover:text-white-900 focus-visible:ring-4 focus-visible:ring-brand-mint/50"
       >
         Voltar para o login
       </Link>

@@ -21,10 +21,10 @@ const LateralInputField = ({
 }: LateralInputFieldProps) => {
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-4">
-        <label className="font-medium text-greenDark-1000">{label}</label>
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+        <label className="shrink-0 font-medium text-foreground">{label}</label>
         <Input
-          className={twMerge("h-[42px]", className)}
+          className={twMerge("h-11 min-w-0", className)}
           placeholder={placeholder}
           type={type}
           name={name}

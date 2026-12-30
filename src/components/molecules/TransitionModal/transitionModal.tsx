@@ -19,7 +19,7 @@ export default function TransitionModal({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent
-        className={`bg-white-1000 p-8 ${
+        className={`bg-card p-8 dark:bg-popover ${
           dismissible ? "" : "[&>button]:hidden"
         }`}
         onOpenAutoFocus={(e) => e.preventDefault()}

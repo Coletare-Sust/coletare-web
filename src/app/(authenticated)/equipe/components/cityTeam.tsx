@@ -125,7 +125,7 @@ export default function CityTeam({
   if (isLoading) return <LoadingComponent />;
   if (isError) {
     return (
-      <p role="alert" className="text-greenDark-800">
+      <p role="alert" className="text-muted-foreground">
         Não foi possível carregar a equipe. Recarregue a página.
       </p>
     );
@@ -134,7 +134,7 @@ export default function CityTeam({
   return (
     <>
       {isAccessError && (
-        <p role="alert" className="mb-4 text-greenDark-800">
+        <p role="alert" className="mb-4 text-muted-foreground">
           Não foi possível carregar os perfis de acesso. Recarregue a página
           para convidar ou editar.
         </p>
@@ -169,7 +169,7 @@ export default function CityTeam({
       )}
 
       {!members?.length ? (
-        <p className="text-lg font-medium text-greenDark-800">
+        <p className="text-lg font-medium text-muted-foreground">
           Ninguém na equipe ainda. A conta principal continua com acesso total.
         </p>
       ) : (
@@ -178,10 +178,10 @@ export default function CityTeam({
             <li
               key={member.id}
               aria-label={member.name}
-              className="flex flex-col gap-4 rounded-lg border border-greenBlue-400 bg-white-1000 p-4 lg:flex-row lg:items-center lg:justify-between"
+              className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 lg:flex-row lg:items-center lg:justify-between"
             >
-              <div className="min-w-0 text-greenDark-800">
-                <p className="flex flex-wrap items-center gap-2 text-lg font-semibold text-greenBlue-1000">
+              <div className="min-w-0 text-muted-foreground">
+                <p className="flex flex-wrap items-center gap-2 text-lg font-semibold text-heading">
                   {member.name}
                   <MemberStatus member={member} />
                 </p>

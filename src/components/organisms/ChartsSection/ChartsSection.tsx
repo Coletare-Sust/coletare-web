@@ -21,6 +21,7 @@ import useAllDashboard from "@/hooks/queries/useDashboardData";
 import { collectedMass, costsRelation, emissionsData } from "./constants";
 import { getDays, getSemester, getYear } from "./functions";
 import { formatTime } from "@/utils/formatTime";
+import { hasPermission } from "@/common/accessControl/permissions";
 
 const ChartsSection = () => {
   const searchParams = useSearchParams();
@@ -143,11 +144,13 @@ const ChartsSection = () => {
     <section style={wrapper} className="py-[88px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Title>Visão Geral {cityName}</Title>
-        <MoreDropdown
-          options={[
-            { label: "Extrair informação", onClick: () => handleExport() }
-          ]}
-        />
+        {hasPermission(currentUser, "COLLECT_READ") && (
+          <MoreDropdown
+            options={[
+              { label: "Extrair informação", onClick: () => handleExport() }
+            ]}
+          />
+        )}
       </div>
 
       {dashboardData &&
@@ -209,7 +212,7 @@ const ChartsSection = () => {
               ]}
               stackedChartData={{
                 ...costsChartData,
-                className: "pl-16",
+                className: "sm:pl-16",
                 barThickness: monthsArray.includes(costsChartData.labelsX[0])
                   ? 50
                   : 25
@@ -265,7 +268,7 @@ const ChartsSection = () => {
               barChartData={{
                 barLabel: "Massa coletada",
                 ...massChartData,
-                className: "w-[70%] m-auto",
+                className: "sm:w-[70%] m-auto",
                 barThickness: monthsArray.includes(massChartData.labelsX[0])
                   ? 50
                   : 30
@@ -323,7 +326,7 @@ const ChartsSection = () => {
               barChartData={{
                 barLabel: "Emissões",
                 ...emissionsChartData,
-                className: "w-[70%] m-auto",
+                className: "sm:w-[70%] m-auto",
                 barThickness: monthsArray.includes(
                   emissionsChartData.labelsX[0]
                 )

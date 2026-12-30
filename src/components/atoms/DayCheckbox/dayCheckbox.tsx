@@ -25,7 +25,7 @@ const DayCheckbox = ({
               <Check size={14} color="#FFF" strokeWidth={2.5} />
             </div>
           )}
-          <p className="text-xs text-greenDark-1000">{label}</p>
+          <p className="text-xs text-foreground">{label}</p>
         </div>
       </label>
       <input

@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import { GoogleMap, Marker, Polyline } from "@react-google-maps/api";
+import { Marker, Polyline } from "@react-google-maps/api";
+import ThemedMap from "@atoms/ThemedMap/themedMap";
 import { useState } from "react";
 
 import Button from "@atoms/Button/button";
@@ -67,8 +68,8 @@ const RouteComponent = ({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-4 lg:gap-10">
-      <div className="flex flex-col gap-6 lg:col-span-1 lg:gap-16">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-4 xl:gap-10">
+      <div className="flex flex-col gap-6 xl:col-span-1 xl:gap-16">
         <RouteInfoCard
           days={route.days}
           period={route.period}
@@ -103,10 +104,10 @@ const RouteComponent = ({
           </div>
         )}
       </div>
-      <div className="flex h-[320px] w-full items-start justify-between gap-3 sm:h-[420px] lg:col-span-3 lg:h-[518px]">
-        <div className="relative flex h-full min-w-0 flex-1 lg:w-[95%] lg:flex-none">
+      <div className="flex h-[320px] w-full items-start justify-between gap-3 sm:h-[420px] xl:col-span-3 xl:h-[518px]">
+        <div className="relative flex h-full min-w-0 flex-1 xl:w-[95%] xl:flex-none">
           <>
-            <GoogleMap
+            <ThemedMap
               onLoad={onMapLoad}
               mapContainerStyle={{ width: "100%", height: "100%" }}
               center={path[0] ?? fallbackCenter}
@@ -137,7 +138,7 @@ const RouteComponent = ({
                   // }}
                 />
               ))}
-            </GoogleMap>
+            </ThemedMap>
           </>
         </div>
         <Image
@@ -145,7 +146,7 @@ const RouteComponent = ({
           height={13}
           src="/icon-chevron-up.svg"
           alt="Seta"
-          className="cursor-pointer"
+          className="cursor-pointer dark:invert"
           onClick={closeItem}
         />
       </div>

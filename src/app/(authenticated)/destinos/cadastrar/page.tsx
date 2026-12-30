@@ -4,7 +4,8 @@ import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { twMerge } from "tailwind-merge";
-import { GoogleMap, Marker } from "@react-google-maps/api";
+import { Marker } from "@react-google-maps/api";
+import ThemedMap from "@atoms/ThemedMap/themedMap";
 
 import Title from "@atoms/Title/title";
 import InputField from "@molecules/InputField/inputField";
@@ -162,7 +163,7 @@ const CadastrarDestinoPage = () => {
   return (
     <div className="relative -m-4 h-[calc(100dvh-4rem)] overflow-hidden sm:-m-6">
       <div className="absolute inset-0 h-full w-full">
-        <GoogleMap
+        <ThemedMap
           onLoad={setMap}
           mapContainerStyle={{ width: "100%", height: "100%" }}
           center={initialCenter}
@@ -171,7 +172,7 @@ const CadastrarDestinoPage = () => {
           options={mapOptions}
         >
           {position && <Marker position={position} />}
-        </GoogleMap>
+        </ThemedMap>
       </div>
 
       <MapPanel
@@ -181,7 +182,7 @@ const CadastrarDestinoPage = () => {
         <div
           className={twMerge(
             "max-h-[50dvh] w-full overflow-y-auto p-5 font-medium",
-            "lg:max-h-[calc(100dvh-8rem)] lg:rounded-xl lg:bg-white-1000 lg:p-6 lg:shadow-2xl"
+            "lg:max-h-[calc(100dvh-8rem)] lg:rounded-xl lg:bg-card lg:p-6 lg:shadow-2xl"
           )}
         >
           <Title className="mb-6 flex items-center gap-2 text-2xl">
@@ -191,13 +192,15 @@ const CadastrarDestinoPage = () => {
               width={13}
               alt="Seta"
               onClick={() => router.back()}
-              className="cursor-pointer"
+              className="cursor-pointer dark:invert"
             />
             {isEdit ? "Editar destino" : "Novo destino"}
           </Title>
 
           {isEdit && loadingSite ? (
-            <p className="text-center text-gray-500">Carregando dados...</p>
+            <p className="text-center text-muted-foreground">
+              Carregando dados...
+            </p>
           ) : (
             <form
               className="flex flex-col gap-6"
@@ -206,7 +209,7 @@ const CadastrarDestinoPage = () => {
                 handleSubmit();
               }}
             >
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 Clique no mapa para definir o local ou busque o endereço.
               </p>
 
@@ -226,7 +229,7 @@ const CadastrarDestinoPage = () => {
               />
 
               <div className="flex flex-col gap-2">
-                <label className="font-medium text-greenDark-800">
+                <label className="font-medium text-muted-foreground">
                   Tipo de destino
                 </label>
                 <Dropdown

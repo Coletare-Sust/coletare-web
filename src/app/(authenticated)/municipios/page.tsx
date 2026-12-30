@@ -83,6 +83,7 @@ const Municipios = () => {
                 width={22}
                 height={22}
                 alt="Icone de Adicionar"
+                className="dark:invert"
               />
               <span>Cadastrar Novo</span>
             </div>
@@ -103,49 +104,40 @@ const Municipios = () => {
       ) : (
         cities.map((city) => (
           <div
-            className="flex flex-col gap-6 rounded-[8px] border border-greenBlue-600 px-4 py-6 lg:flex-row lg:items-center lg:justify-between"
+            className="flex flex-col gap-6 rounded-[8px] border border-greenBlue-600 px-4 py-6 dark:border-border xl:flex-row xl:items-center"
             key={city.id}
           >
-            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6 lg:gap-16">
+            <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6 xl:w-2/5">
               <Image
-                src={city.image ?? "/random-img.png"}
+                src={city.image ?? "/random-img.svg"}
                 width={300}
                 height={90}
                 alt="Imagem do município"
-                className="h-[70px] w-[200px] object-contain object-left sm:h-[90px] sm:w-[300px]"
+                className="h-[70px] w-[200px] shrink-0 object-contain object-left sm:h-[90px] xl:w-[160px]"
                 unoptimized
               />
-              <p className="text-[20px] font-medium text-greenBlue-1000">
+              <p className="min-w-0 text-[20px] font-medium text-heading [overflow-wrap:anywhere]">
                 {city.name}
               </p>
             </div>
-            <div className="flex items-start justify-between gap-3 lg:items-center">
-              <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-3 lg:w-[700px] lg:flex-none lg:gap-0">
-                <div className="flex flex-col gap-1 overflow-hidden lg:gap-6">
+            <div className="flex min-w-0 items-start justify-between gap-3 xl:flex-1 xl:items-center">
+              <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="flex min-w-0 flex-col gap-1">
                   <span className="font-medium">Login</span>
-                  <span className="text-[14px]">
-                    {" "}
-                    {city.email?.slice(0, 18)}
-                    {city.email && city.email.length > 18 && "..."}
+                  <span className="text-[14px] [overflow-wrap:anywhere]">
+                    {city.email}
                   </span>
                 </div>
-                <div className="flex flex-col gap-1 overflow-hidden lg:gap-6">
+                <div className="flex min-w-0 flex-col gap-1">
                   <span className="font-medium">Facilitador</span>
-                  <span className="text-[14px]">
-                    {" "}
-                    {city.facilitatorName?.slice(0, 18)}
-                    {city.facilitatorName &&
-                      city.facilitatorName.length > 18 &&
-                      "..."}
+                  <span className="text-[14px] [overflow-wrap:anywhere]">
+                    {city.facilitatorName}
                   </span>
                 </div>
-                <div className="flex flex-col gap-1 overflow-hidden lg:gap-6">
+                <div className="flex min-w-0 flex-col gap-1">
                   <span className="font-medium">Email de contato</span>
-                  <span className="text-[14px]">
-                    {city.supportEmail?.slice(0, 18)}
-                    {city.supportEmail &&
-                      city.supportEmail.length > 18 &&
-                      "..."}
+                  <span className="text-[14px] [overflow-wrap:anywhere]">
+                    {city.supportEmail}
                   </span>
                 </div>
               </div>

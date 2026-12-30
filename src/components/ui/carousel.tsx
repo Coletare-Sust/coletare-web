@@ -206,7 +206,7 @@ const CarouselPrevious = React.forwardRef<
       variant={variant}
       size={size}
       className={cn(
-        "absolute  h-8 w-8 border-none",
+        "absolute h-8 w-8 border-none",
         orientation === "horizontal"
           ? "-left-12 top-1/2 -translate-y-1/2"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
@@ -216,7 +216,12 @@ const CarouselPrevious = React.forwardRef<
       onClick={scrollPrev}
       {...props}
     >
-      <Image src="/icon-prev.svg" alt="Seta esquerda" fill />
+      <Image
+        src="/icon-prev.svg"
+        alt="Seta esquerda"
+        fill
+        className="dark:brightness-0 dark:invert"
+      />
       <span className="sr-only">Previous slide</span>
     </Button>
   );
@@ -245,7 +250,12 @@ const CarouselNext = React.forwardRef<
       onClick={scrollNext}
       {...props}
     >
-      <Image src="/icon-next.svg" alt="Seta direita" fill />
+      <Image
+        src="/icon-next.svg"
+        alt="Seta direita"
+        fill
+        className="dark:brightness-0 dark:invert"
+      />
       <span className="sr-only">Next slide</span>
     </Button>
   );

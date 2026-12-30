@@ -175,7 +175,7 @@ const CadastrarVeiculoPage = () => {
           <div className="flex flex-col gap-1">
             <label
               htmlFor="fuelType"
-              className="font-medium text-greenDark-800"
+              className="font-medium text-muted-foreground"
             >
               Combustível
             </label>

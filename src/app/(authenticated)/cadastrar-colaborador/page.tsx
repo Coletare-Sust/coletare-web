@@ -136,7 +136,7 @@ const CadastrarVeiculoPage = () => {
                   setImageFile(file);
                 }}
               />
-              <p className="mt-2 text-center text-xs font-medium text-gray-500">
+              <p className="mt-2 text-center text-xs font-medium text-muted-foreground">
                 Foto de Perfil
               </p>
             </div>

@@ -28,7 +28,7 @@ const AllRoutes = ({ isAdmin }: AllRoutesProps) => {
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         {isAdmin && <Title>Todas as rotas </Title>}
         <div className="flex w-full max-w-[360px] flex-col gap-2">
-          <label className="text-sm font-medium text-greenBlue-1000">
+          <label className="text-sm font-medium text-heading">
             Filtrar coletas por tipo de residuo
           </label>
           <Select

@@ -2,6 +2,7 @@ import { Bar } from "react-chartjs-2";
 import { twMerge } from "tailwind-merge";
 import ChartDataLabels from "chartjs-plugin-datalabels";
 import { monthsArray } from "@/common/constants/chartData";
+import useChartColors from "@/hooks/useChartColors";
 import useMediaQuery from "@/hooks/useMediaQuery";
 import { StackedChartProps } from "./types";
 
@@ -11,6 +12,7 @@ const StackedChart = ({
   labelsX = monthsArray,
   barThickness = 50
 }: StackedChartProps) => {
+  const colors = useChartColors();
   const compact = useMediaQuery("(max-width: 639px)");
   const tickSize = compact ? 12 : 18;
   return (
@@ -36,11 +38,11 @@ const StackedChart = ({
               align: "top",
               offset: compact ? 2 : 4,
               font: { size: compact ? 11 : 13, weight: 600 },
-              color: "#004A55"
+              color: colors.text
             },
             label: item.label,
             data: item.data,
-            backgroundColor: item.color,
+            backgroundColor: colors.series[index],
             barThickness: compact ? 22 : barThickness,
             stack: "1" // esse valor é somente pra determinar que todos os datasets passados estarão em uma só barra
           }))
@@ -61,7 +63,7 @@ const StackedChart = ({
                 display: false
               },
               ticks: {
-                color: "#004A55",
+                color: colors.text,
                 font: {
                   size: tickSize,
                   weight: 500
@@ -71,10 +73,11 @@ const StackedChart = ({
             y: {
               grid: {
                 display: true,
+                color: colors.grid,
                 drawTicks: false
               },
               ticks: {
-                color: "#004A55",
+                color: colors.text,
                 padding: compact ? 10 : 20,
                 stepSize: compact ? undefined : 5,
                 font: {

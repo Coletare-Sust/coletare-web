@@ -2,6 +2,60 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Cores por função, em canais RGB para aceitar opacidade (bg-card/90).
+   As telas de login usam a paleta brand-* direto e não mudam com o tema. */
+@layer base {
+  :root {
+    --background: 249 247 249; /* #f9f7f9 */
+    --card: 250 247 250; /* #faf7fa */
+    --popover: 255 255 255; /* #ffffff */
+    --heading: 0 74 85; /* #004a55 */
+    --foreground: 35 43 34; /* #232b22 */
+    --muted-foreground: 77 83 76; /* #4d534c */
+    --subtle-foreground: 119 124 118; /* #777c76 */
+    --muted: 232 241 241; /* #e8f1f1 */
+    --accent: 196 231 232; /* #c4e7e8 */
+    --accent-strong: 147 216 219; /* #93d8db */
+    --primary: 0 74 85; /* #004a55 */
+    --primary-hover: 49 108 117; /* #316c75 */
+    --primary-foreground: 250 247 250; /* #faf7fa */
+    --border: 147 177 181; /* #93b1b5 */
+    --divider: 196 211 213; /* #c4d3d5 */
+    --input: 49 108 117; /* #316c75 */
+    --scrollbar: 147 216 219; /* #93d8db */
+    --destructive: 237 48 48; /* #ed3030 */
+    --destructive-foreground: 250 247 250; /* #faf7fa */
+  }
+
+  /* Petróleo da marca em camadas: quanto mais alto o elemento, mais claro
+     (fundo, cartão, menu). Aqua só na ação principal e nos destaques. */
+  .dark {
+    --background: 0 38 43; /* #00262b */
+    --card: 0 55 64; /* #003740 */
+    --popover: 0 74 85; /* #004a55 */
+    --heading: 250 247 250; /* #faf7fa */
+    --foreground: 250 247 250; /* #faf7fa */
+    --muted-foreground: 196 231 232; /* #c4e7e8 */
+    --subtle-foreground: 196 211 213; /* #c4d3d5 */
+    --muted: 0 65 75; /* #00414b */
+    --accent: 49 108 117; /* #316c75 */
+    --accent-strong: 59 118 127; /* #3b767f */
+    --primary: 0 173 180; /* #00adb4 */
+    --primary-hover: 49 187 193; /* #31bbc1 */
+    --primary-foreground: 0 38 43; /* #00262b */
+    --border: 49 108 117; /* #316c75 */
+    --divider: 29 92 103; /* #1d5c67 */
+    --input: 98 142 149; /* #628e95 */
+    --scrollbar: 49 108 117; /* #316c75 */
+    --destructive: 255 180 166; /* #ffb4a6 */
+    --destructive-foreground: 58 10 4; /* #3a0a04 */
+  }
+
+  .dark ::placeholder {
+    color: rgb(var(--subtle-foreground));
+  }
+}
+
 /* Login: a gota cai na onda e forma uma ondulação (uma única vez, ao carregar) */
 @keyframes login-drop {
   0% {
@@ -173,10 +227,51 @@
   }
 }
 
+/* Notificação: a barra na base esvazia no tempo que falta para ela fechar.
+   Pausa junto com o relógio do Sonner: mouse em cima, arrastando ou aba oculta. */
+@keyframes toast-time {
+  from {
+    background-size: 100% 3px;
+  }
+  to {
+    background-size: 0% 3px;
+  }
+}
+
+.toast-timer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+      rgb(var(--subtle-foreground) / 0.6),
+      rgb(var(--subtle-foreground) / 0.6)
+    )
+    left bottom / 100% 3px no-repeat;
+  animation: toast-time var(--toast-duration) linear forwards;
+}
+
+[data-sonner-toast] [data-content],
+[data-sonner-toast] [data-title] {
+  border-radius: inherit;
+}
+
+[data-sonner-toast][data-expanded="true"] .toast-timer,
+[data-sonner-toaster]:has([data-swiping="true"]) .toast-timer,
+.toasts-paused .toast-timer {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-timer {
+    animation-timing-function: steps(5);
+  }
+}
+
 /* Barra de rolagem da marca */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #93d8db transparent;
+  scrollbar-color: rgb(var(--scrollbar)) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -189,7 +284,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #93d8db;
+  background: rgb(var(--scrollbar));
   border-radius: 999px;
 }
 
@@ -197,15 +292,10 @@
   background: #00adb4;
 }
 
-/* Toasts na paleta da marca */
 body {
-  background-color: #f9f7f9;
-  --toastify-color-success: #00adb4;
-  --toastify-color-error: #ed3030;
-  --toastify-color-info: #004a55;
-  --toastify-font-family: inherit;
+  background-color: rgb(var(--background));
 }
 
-.Toastify__toast {
-  border-radius: 14px;
+.dark body {
+  color: rgb(var(--foreground));
 }

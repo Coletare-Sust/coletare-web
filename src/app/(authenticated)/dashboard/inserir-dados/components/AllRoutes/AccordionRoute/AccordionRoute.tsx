@@ -48,9 +48,11 @@ const AccordionRoute = ({ route, isAdmin }: AccordionRouteProps) => {
   return (
     <div className="space-y-8 pb-[54px]">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Title className="text-[28px]"> {route.name}</Title>
+        <Title className="text-xl leading-tight sm:text-[28px]">
+          {route.name}
+        </Title>
         {paginatedCollects && !date && (
-          <p className="text-sm font-medium text-gray-500">
+          <p className="text-sm font-medium text-muted-foreground">
             {paginatedCollects.totalElements} coletas
           </p>
         )}
@@ -71,7 +73,7 @@ const AccordionRoute = ({ route, isAdmin }: AccordionRouteProps) => {
                   <AddCollectData collectData={collect} isAdmin={isAdmin} />
                 ),
                 triggerClassName: !collect.mass
-                  ? "border-[1.5px] border-error"
+                  ? "border-[1.5px] border-destructive"
                   : ""
               })) ?? []
             }
@@ -81,18 +83,18 @@ const AccordionRoute = ({ route, isAdmin }: AccordionRouteProps) => {
               <button
                 type="button"
                 disabled={page === 0 || isFetchingPage}
-                className="rounded-[8px] border border-greenBlue-1000 px-4 py-2 text-sm font-medium text-greenBlue-1000 transition-all hover:bg-greenBlue-1000 hover:text-white-1000 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-[8px] border border-heading px-4 py-2 text-sm font-medium text-heading transition-all hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={() => setPage((currentPage) => currentPage - 1)}
               >
                 Anterior
               </button>
-              <span className="text-sm font-medium text-gray-500">
+              <span className="text-sm font-medium text-muted-foreground">
                 {page + 1} de {paginatedCollects?.totalPages}
               </span>
               <button
                 type="button"
                 disabled={paginatedCollects?.last || isFetchingPage}
-                className="rounded-[8px] border border-greenBlue-1000 px-4 py-2 text-sm font-medium text-greenBlue-1000 transition-all hover:bg-greenBlue-1000 hover:text-white-1000 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-[8px] border border-heading px-4 py-2 text-sm font-medium text-heading transition-all hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={() => setPage((currentPage) => currentPage + 1)}
               >
                 Proxima

@@ -124,8 +124,8 @@ export default function ListaDeAvisosPag() {
   return (
     <div className="flex min-h-[calc(100dvh-8rem)] flex-col items-center justify-start">
       <Title className="mt-12">Lista de Avisos</Title>
-      <div className="mb-8 mt-4 flex w-full max-w-[1377px] flex-1 flex-col items-center justify-start gap-8 rounded-xl bg-slate-100 p-4 pt-0 sm:p-8 sm:pt-0">
-        <div className="border-white mt-8 flex w-full flex-col items-stretch gap-4 border-b pb-4 sm:flex-row sm:items-center sm:justify-start">
+      <div className="mb-8 mt-4 flex w-full max-w-[1377px] flex-1 flex-col items-center justify-start gap-8 rounded-xl bg-muted p-4 pt-0 sm:p-8 sm:pt-0">
+        <div className="mt-8 flex w-full flex-col items-stretch gap-4 border-b border-divider pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-start">
           {canCreate && (
             <Button onClick={() => router.push("/avisos/cadastrar")}>
               Criar novo aviso
@@ -140,14 +140,16 @@ export default function ListaDeAvisosPag() {
             label="Periodo"
           />
           <input
-            className="min-w-0 rounded-lg border border-greenBlue-400 bg-white-1000 px-4 py-3 outline-none focus:border-greenBlue-1000 sm:min-w-[280px]"
+            className="min-w-0 rounded-lg border border-border bg-card px-4 py-3 outline-none focus:border-heading sm:min-w-[280px]"
             placeholder="Buscar aviso"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
         </div>
-        {isLoading && <p className="text-sm text-gray-500">Carregando...</p>}
-        <div className="grid w-full grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {isLoading && (
+          <p className="text-sm text-muted-foreground">Carregando...</p>
+        )}
+        <div className="grid w-full grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {warnings && warnings.length > 0 ? (
             warnings
               .sort(
@@ -158,23 +160,28 @@ export default function ListaDeAvisosPag() {
               .map((e) => {
                 return (
                   <div
-                    className="flex min-h-[420px] w-full flex-col justify-between rounded-xl bg-white-900 p-6 shadow-md transition-shadow hover:shadow-lg sm:h-[480px]"
+                    className="flex min-h-[240px] w-full flex-col justify-between rounded-xl bg-popover p-6 shadow-md transition-shadow hover:shadow-lg sm:h-[480px]"
                     key={e.id}
                   >
                     {e.image && (
                       <div className="relative my-4 h-40 w-full overflow-hidden rounded-md">
                         <Image
                           src={e.image}
-                          layout="fill"
-                          objectFit="cover"
+                          fill
+                          sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+                          className="object-cover"
                           alt={`Imagem de aviso sobre: ${e.title}`}
                         />
                       </div>
                     )}
-                    <Title className="mb-2 truncate text-xl">{e.title}</Title>
-                    <p className="line-clamp-5 text-justify">{e.description}</p>
-                    <div className="relative mt-auto grid w-full grid-cols-2 items-center gap-4 border-t border-gray-200 pt-4">
-                      <p className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 bg-white-900 px-2 text-sm text-gray-500">
+                    <Title className="mb-2 line-clamp-2 text-xl leading-tight sm:leading-tight">
+                      {e.title}
+                    </Title>
+                    <p className="line-clamp-5 [overflow-wrap:anywhere]">
+                      {e.description}
+                    </p>
+                    <div className="relative mt-auto grid w-full grid-cols-2 items-center gap-4 border-t border-divider pt-4">
+                      <p className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 bg-popover px-2 text-sm text-muted-foreground">
                         {new Date(e.createdAt).toLocaleDateString("pt-BR")}
                       </p>
 
@@ -203,7 +210,7 @@ export default function ListaDeAvisosPag() {
               })
           ) : (
             <div className="flex h-full w-full items-center justify-center overflow-hidden">
-              <p className="text-gray-500">
+              <p className="text-muted-foreground">
                 Nenhum aviso para exibir no momento.
               </p>
             </div>
