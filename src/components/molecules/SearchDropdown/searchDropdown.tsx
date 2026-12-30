@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { defaultFilter } from "cmdk";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,7 +48,12 @@ export function SearchDropdown({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[var(--radix-popover-trigger-width)] rounded-lg border-input bg-card p-0 shadow-md">
-        <Command className={""}>
+        <Command
+          // O valor é um id: a busca olha só o nome que aparece na lista.
+          filter={(_value, search, keywords) =>
+            defaultFilter(keywords?.join(" ") ?? "", search)
+          }
+        >
           <CommandInput placeholder={placeholder} className="h-9" />
           <CommandList>
             <CommandEmpty>Sem resultados</CommandEmpty>
@@ -56,8 +62,9 @@ export function SearchDropdown({
                 <CommandItem
                   key={option.value}
                   value={option.value}
-                  onSelect={(currentValue: string) => {
-                    setValue(currentValue === value ? "" : currentValue);
+                  keywords={[option.label]}
+                  onSelect={() => {
+                    setValue(option.value === value ? "" : option.value);
                     setOpen(false);
                   }}
                 >
