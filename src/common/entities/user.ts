@@ -1,6 +1,8 @@
 import type { Timestamp } from "@/common/entities/timestamp";
 import { ColorsOptions } from "./colors";
 
+export type CityStatus = "Ativo" | "Inativo";
+
 export interface UserEntity {
   id: string;
   name: string;
@@ -35,6 +37,7 @@ export interface UserEntity {
     initialDate: Timestamp; // não pode ser null
   };
   tokens?: string[];
-  status?: string;
+  /** Situação do município: só para a conta principal e a equipe dela. */
+  status?: CityStatus;
   permissions?: string[];
 }

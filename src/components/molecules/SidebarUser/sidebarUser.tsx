@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import ConfirmationModal from "@molecules/ConfirmationModal/confirmationModal";
 import ThemeSlider from "@molecules/ThemeSlider/themeSlider";
 import { cn } from "@/utils";
+import { getInitials } from "@/utils/getInitials";
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Prefeitura",
@@ -36,15 +37,6 @@ type SidebarUserProps = {
   /** Lado em que o menu abre. */
   menuSide?: "top" | "right" | "bottom";
 };
-
-function getInitials(name?: string) {
-  return (name ?? "C")
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
 
 /** Foto, nome e menu de ações da conta, no rodapé da sidebar. */
 export default function SidebarUser({

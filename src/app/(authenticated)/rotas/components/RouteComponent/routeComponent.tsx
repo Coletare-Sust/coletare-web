@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import { Marker, Polyline } from "@react-google-maps/api";
-import ThemedMap from "@atoms/ThemedMap/themedMap";
+import { Marker } from "@react-google-maps/api";
+import AppMap from "@molecules/AppMap/appMap";
+import PlannedRoute from "@molecules/AppMap/plannedRoute";
 import { useState } from "react";
 
 import Button from "@atoms/Button/button";
@@ -25,7 +26,6 @@ const RouteComponent = ({
   isAdmin
 }: RouteProps) => {
   const fallbackCenter = route.waypoints[0] ?? { lat: -8.047, lng: -34.945 };
-  const [, setMap] = useState<google.maps.Map>();
   const [path, setPath] = useState<google.maps.LatLngLiteral[]>([]);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -47,8 +47,7 @@ const RouteComponent = ({
     }
   );
 
-  const onMapLoad = (map: google.maps.Map) => {
-    setMap(map);
+  const onMapLoad = () => {
     if (route.polylinePoints && route.polylinePoints.length > 0) {
       setPath(route.polylinePoints);
       return;
@@ -107,22 +106,12 @@ const RouteComponent = ({
       <div className="flex h-[320px] w-full items-start justify-between gap-3 sm:h-[420px] xl:col-span-3 xl:h-[518px]">
         <div className="relative flex h-full min-w-0 flex-1 xl:w-[95%] xl:flex-none">
           <>
-            <ThemedMap
+            <AppMap
               onLoad={onMapLoad}
-              mapContainerStyle={{ width: "100%", height: "100%" }}
               center={path[0] ?? fallbackCenter}
               zoom={15}
             >
-              {path.length > 1 && (
-                <Polyline
-                  path={path}
-                  options={{
-                    strokeColor: "#00ADB4",
-                    strokeOpacity: 1,
-                    strokeWeight: 4
-                  }}
-                />
-              )}
+              <PlannedRoute path={path} />
               {route.waypoints.map((waypoint, index) => (
                 <Marker
                   key={index}
@@ -138,7 +127,7 @@ const RouteComponent = ({
                   // }}
                 />
               ))}
-            </ThemedMap>
+            </AppMap>
           </>
         </div>
         <Image

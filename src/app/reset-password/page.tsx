@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import AuthSubmit from "@atoms/AuthSubmit";
 import PasswordField from "@molecules/AuthField/passwordField";
 import AuthShell from "@organisms/AuthShell";
+import PasswordLockScene from "@organisms/PasswordLockScene";
 import ResetPasswordSchema from "@/validations/resetPassword";
 import { confirmPasswordReset } from "@/store/services/auth";
 
@@ -130,6 +131,7 @@ export default function ResetPasswordPage() {
     <AuthShell
       title="Crie sua senha de acesso"
       description="Use pelo menos 8 caracteres e não repita a senha de outro serviço."
+      illustration={<PasswordLockScene />}
     >
       <Suspense fallback={null}>
         <ResetPasswordContent />

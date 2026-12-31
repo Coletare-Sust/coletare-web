@@ -25,7 +25,7 @@ Nas telas, use as cores **por função**. Elas trocam de valor sozinhas (`src/ap
 
 - No escuro, a base é o petróleo da marca em camadas: quanto mais alto o elemento, mais claro (fundo, cartão, menu ou modal). Aqua fica só na ação principal e nos destaques; excluir é contorno salmão, para não competir com ela.
 - A paleta da marca (`brand-*`, `greenAqua`, `greenBlue`...) é igual nos dois temas. Use só no que não muda com o tema, como o login, ou com um par `dark:`.
-- Gráficos usam `useChartColors()`. Mapas usam `atoms/ThemedMap` no lugar de `GoogleMap`.
+- Gráficos usam `useChartColors()`. Mapas usam `molecules/AppMap` (ver [Mapas](#mapas)).
 - Ícone escuro em arquivo (`<Image>`): `dark:invert`, ou `dark:brightness-0 dark:invert` se for colorido.
 - `e2e/temaEscuro.spec.ts` mede o contraste do texto de todas as telas no escuro (mínimo 4,5, ou 3 para texto grande).
 - Evite hex solto e as paletas padrão do Tailwind (`slate`, `teal`, `emerald`, `gray`).
@@ -39,7 +39,7 @@ Nas telas, use as cores **por função**. Elas trocam de valor sozinhas (`src/ap
 
 - O layout autenticado (`src/app/(authenticated)/layout.tsx`) usa `h-dvh`, sidebar fixa em `lg+` e **gaveta** (`MobileSidebar`, baseada em `ui/sheet`) abaixo de `lg`. O header é sticky, com breadcrumb e menu da conta.
 - O `<main>` já aplica o espaçamento lateral (`p-4 sm:p-6 lg:px-8`). Páginas novas devem usar `PageContainer` + `PageHeader` (`src/components/molecules`) em vez do `wrapper` inline.
-- Páginas de mapa em tela cheia: contêiner `relative -m-4 h-[calc(100dvh-4rem)] overflow-hidden sm:-m-6`.
+- Páginas de mapa em tela cheia: inclua a rota em `fullScreenMaps`, no layout autenticado (tira margens e rodapé, para a página não rolar), e use o contêiner `absolute inset-0`. Todas têm a sidebar.
 
 ## Componentes
 
@@ -49,8 +49,19 @@ Nas telas, use as cores **por função**. Elas trocam de valor sozinhas (`src/ap
 - `ui/*` (shadcn): `sheet`, `table`, `tabs`, `select`, `tooltip`, `avatar`, `breadcrumb`, `skeleton`, `separator`. `ui/dialog` rola quando o conteúdo é alto.
 - `atoms/Button` tem `variant`: `primary` (ação principal da tela/formulário), `secondary` (ação de apoio, ex.: calcular, ativar/desativar), `outline` (cancelar, copiar, editar, rotacionar), `destructive` (excluir, revogar, suspender) e `ghost`. Use uma só `primary` por grupo de ações. `ConfirmationModal` aceita `destructive` para pintar o botão de confirmar de vermelho.
 - Notificações: `successToast` e `errorToast` (`src/hooks/useAppToast.tsx`), sobre o `ui/sonner` do shadcn. Cartão sem borda; a cor (aqua no sucesso, vermelho no erro) fica só no ícone. A barra na base mostra o tempo até fechar e pausa com o mouse em cima.
+- `molecules/ScreenMessage`: aviso no lugar da tela (acesso restrito, acesso pausado). Aceita figura, linha de apoio e ação.
 - Alvos de toque com no mínimo 44px (`min-h-11`); efeitos de hover com `scale` só em `lg:`.
+
+## Mapas
+
+Todas as telas usam `molecules/AppMap`, o único lugar que cria mapa (o ESLint barra o `GoogleMap`). Visual, controles e temas ficam em `AppMap/mapStyles.ts`: mudou ali, mudou em todas.
+
+- `PlannedRoute`: rota planejada, tracejada em aqua. O trajeto já percorrido é contínuo, petróleo no claro e menta no escuro.
+- `MapOverlay`: elemento HTML que se move no mapa, como o caminhão. O `OverlayViewF` da biblioteca recria o elemento a cada posição e perde cliques.
+- Para linhas, `PolylineF`; a `Polyline` de classe deixa linhas para trás em desenvolvimento.
+
+**Cada chamada ao Google custa.** O `AppMap` guarda o mapa ao sair da tela e o entrega à próxima, e troca de tema sem criar outro. Endereço a partir de um ponto só por `utils/reverseGeocode.ts`, que não pergunta o mesmo ponto duas vezes. Nunca chame rota ou endereço em um `useEffect` que dependa do que a própria resposta altera: já gerou uma cobrança alta. `e2e/custoMapa.spec.ts` protege esses limites.
 
 ## Animações
 
-Keyframes `login-*` em `globals.css` (gota, ondulação, pulso "ao vivo"). Toda animação nova deve respeitar `prefers-reduced-motion`.
+Keyframes `login-*` em `globals.css` (gota, ondulação, pulso "ao vivo") e `paused-*` (caminhão estacionado do aviso "Acesso pausado", `organisms/PausedTruckScene`). Toda animação nova deve respeitar `prefers-reduced-motion`.

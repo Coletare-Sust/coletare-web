@@ -60,9 +60,17 @@ export default function MapPanel({
       </button>
       <div
         id={contentId}
-        className={cn("lg:h-full", !expanded && "max-lg:hidden")}
+        className={cn(
+          // A altura do conteúdo varia: a linha do grid vai de 0 até ela. Fechado, também sai do teclado.
+          "transition-[grid-template-rows,visibility] duration-300 ease-out motion-reduce:transition-none max-lg:grid lg:h-full",
+          expanded
+            ? "max-lg:grid-rows-[1fr]"
+            : "max-lg:invisible max-lg:grid-rows-[0fr]"
+        )}
       >
-        {children}
+        <div className="min-h-0 max-lg:overflow-hidden lg:h-full">
+          {children}
+        </div>
       </div>
     </div>
   );

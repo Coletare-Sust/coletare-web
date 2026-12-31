@@ -63,7 +63,7 @@ Seguem o atomic design: cada nível usa só os níveis à esquerda.
 
 ```mermaid
 flowchart LR
-  ui["<b>ui</b><br/>shadcn e Radix"] --> atoms["<b>atoms</b><br/>Button, Title, ThemedMap"]
+  ui["<b>ui</b><br/>shadcn e Radix"] --> atoms["<b>atoms</b><br/>Button, Title"]
   atoms --> molecules["<b>molecules</b><br/>PageHeader, ThemeSlider"]
   molecules --> organisms["<b>organisms</b><br/>ChartsSection, WarningForm"]
   organisms --> paginas["<b>páginas</b><br/>app/(authenticated)"]

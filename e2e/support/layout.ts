@@ -71,7 +71,9 @@ export function layoutProblems(page: Page): Promise<string[]> {
         // Com o menu recolhido, só o símbolo do logo aparece.
         el.matches("aside img") ||
         // Os cartões seguintes do carrossel esperam fora da tela.
-        el.closest("[aria-roledescription=carousel]")
+        el.closest("[aria-roledescription=carousel]") ||
+        // O que está desenhado no mapa sai da tela conforme a pessoa o arrasta.
+        el.closest(".app-map")
       )
         continue;
       if (!(el as HTMLElement).checkVisibility({ visibilityProperty: true }))

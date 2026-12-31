@@ -187,6 +187,82 @@
   animation: login-live 1.6s ease-out infinite;
 }
 
+/* Cadeado da troca de senha: a chave entra, gira, a haste abre, e tudo volta. */
+@keyframes login-lock-float {
+  0%,
+  100% {
+    transform: rotate(-3deg) translateY(0);
+  }
+  50% {
+    transform: rotate(3deg) translateY(-10px);
+  }
+}
+
+@keyframes login-lock-key {
+  0%,
+  100% {
+    transform: translateY(80px);
+    opacity: 0;
+  }
+  10%,
+  92% {
+    transform: translateY(80px);
+    opacity: 1;
+  }
+  26%,
+  82% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes login-lock-turn {
+  0%,
+  30%,
+  78%,
+  100% {
+    transform: scaleX(1);
+  }
+  40%,
+  68% {
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes login-lock-shackle {
+  0%,
+  40%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  48%,
+  62% {
+    transform: translateY(-38px);
+  }
+}
+
+.login-lock-float {
+  animation: login-lock-float 7s ease-in-out infinite;
+}
+
+.login-lock-key {
+  animation: login-lock-key 7s ease-in-out infinite;
+}
+
+.login-lock-turn {
+  animation: login-lock-turn 7s ease-in-out infinite;
+}
+
+.login-lock-shackle {
+  transform: translateY(-38px);
+  animation: login-lock-shackle 7s ease-in-out infinite;
+}
+
+/* O mapa é o mesmo nos dois temas, e o Google só pinta os botões ao criá-lo. */
+.dark .app-map .gm-bundled-control button {
+  filter: invert(1) hue-rotate(180deg);
+}
+
 @media (min-width: 1024px) {
   .login-panel-in {
     animation: login-panel-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -211,6 +287,10 @@
   .login-bin,
   .login-stop-pop,
   .login-truck-pulse,
+  .login-lock-float,
+  .login-lock-key,
+  .login-lock-turn,
+  .login-lock-shackle,
   .login-live {
     animation: none !important;
   }
@@ -224,6 +304,60 @@
   .login-drop,
   .login-ripple {
     display: none;
+  }
+}
+
+/* Acesso pausado: o caminhão em ponto morto, o farol piscando e o selo de pausa pulsando. */
+@keyframes paused-truck {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes paused-headlight {
+  0%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes paused-badge {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.paused-truck {
+  animation: paused-truck 1.2s ease-in-out infinite;
+}
+
+.paused-headlight {
+  animation: paused-headlight 2.4s ease-in-out infinite;
+}
+
+.paused-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: paused-badge 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paused-truck,
+  .paused-headlight,
+  .paused-badge {
+    animation: none;
   }
 }
 

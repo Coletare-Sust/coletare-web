@@ -2,8 +2,9 @@
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Marker, Polyline } from "@react-google-maps/api";
-import ThemedMap from "@atoms/ThemedMap/themedMap";
+import { Marker } from "@react-google-maps/api";
+import AppMap from "@molecules/AppMap/appMap";
+import PlannedRoute from "@molecules/AppMap/plannedRoute";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -161,17 +162,11 @@ const Rota = () => {
         <div className="mb-10 grid grid-cols-1 justify-center gap-6 lg:mb-28 lg:grid-cols-5 lg:gap-28">
           <div className="h-72 w-full sm:h-96 lg:col-span-3">
             <>
-              <ThemedMap
-                mapContainerStyle={{ width: "100%", height: "100%" }}
+              <AppMap
                 center={path[0] || { lat: -8.047, lng: -34.945 }}
                 zoom={15}
               >
-                {path.length > 0 && (
-                  <Polyline
-                    path={path}
-                    options={{ strokeColor: "#00ADB4", strokeWeight: 4 }}
-                  />
-                )}
+                <PlannedRoute path={path} />
                 {route?.waypoints?.map((w: any, i: number) => (
                   <Marker
                     key={i}
@@ -179,7 +174,7 @@ const Rota = () => {
                     label={{ text: String(i + 1), color: "white" }}
                   />
                 ))}
-              </ThemedMap>
+              </AppMap>
             </>
           </div>
           <div className="flex flex-col items-center gap-8 lg:col-span-2">

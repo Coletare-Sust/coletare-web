@@ -9,9 +9,16 @@ import {
   signInWithEmailAndPasswordLocal,
   waitForUser
 } from "@/store/services/auth";
-import { deleteUserDoc, mapUserResponseToEntity } from "@/store/services/user";
+import {
+  deleteUserDoc,
+  getMe,
+  mapUserResponseToEntity
+} from "@/store/services/user";
 import { UserEntity as UserDoc } from "@/common/entities/user";
-import { AUTHORIZATION_EXPIRED_EVENT } from "@/utils/apiFetch";
+import {
+  AUTHORIZATION_EXPIRED_EVENT,
+  CITY_INACTIVE_EVENT
+} from "@/utils/apiFetch";
 import { clearQueryCache, queryClient } from "@/store/providers/queryClient";
 import { getProfileQueryKey } from "@/hooks/queries/useProfile";
 
@@ -41,6 +48,30 @@ const AuthProvider = ({ children }: Props) => {
     clearQueryCache();
     setUserUid("");
   }, []);
+
+  const refreshProfile = useCallback(async () => {
+    const profile = await getMe();
+    // Uma falha de rede não pode apagar o perfil: sem ele, o painel encerra a sessão.
+    if (profile) {
+      queryClient.setQueryData(getProfileQueryKey(profile.id), profile);
+    }
+    return profile;
+  }, []);
+
+  useEffect(() => {
+    // Uma tela faz vários pedidos ao mesmo tempo, e todos são recusados juntos.
+    let refreshing = false;
+    const handleCityInactive = async () => {
+      if (refreshing) return;
+      refreshing = true;
+      await refreshProfile();
+      refreshing = false;
+    };
+
+    window.addEventListener(CITY_INACTIVE_EVENT, handleCityInactive);
+    return () =>
+      window.removeEventListener(CITY_INACTIVE_EVENT, handleCityInactive);
+  }, [refreshProfile]);
 
   useEffect(() => {
     const handleAuthorizationExpired = () => {
@@ -138,6 +169,7 @@ const AuthProvider = ({ children }: Props) => {
         logoutUser,
         setUserUid,
         waitForUserSync,
+        refreshProfile,
         deleteUserAuth,
         redefinePassword
       }}

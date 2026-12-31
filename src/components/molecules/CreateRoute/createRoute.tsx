@@ -14,6 +14,7 @@ import Button from "@atoms/Button/button";
 import Dropdown from "@atoms/Dropdown/dropdown";
 import FormErrorLabel from "@atoms/FormError/formError";
 import { RouteEntity } from "@/common/entities/route";
+import { reverseGeocode } from "@/utils/reverseGeocode";
 import { createRoute, updateRouteDoc } from "@/store/services/route";
 import { errorToast, successToast } from "@/hooks/useAppToast";
 import useRoute from "@/hooks/queries/useRoute";
@@ -92,6 +93,12 @@ const CreateRoute = ({
   const router = useRouter();
   const queryClient = useQueryClient();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const hasNewAddressRef = useRef(false);
+
+  const addAddress = () => {
+    hasNewAddressRef.current = true;
+    setCount((prev) => prev + 1);
+  };
 
   const openSolicitations = solicitations?.filter((solicitation) => {
     if (!activeResidue) {
@@ -126,33 +133,12 @@ const CreateRoute = ({
         setInitialCenter(route.waypoints[0]);
       }
 
-      const geocoder = new google.maps.Geocoder();
-
-      const geocodePromises = route.waypoints.map(
-        (waypoint, index) =>
-          new Promise((resolve, reject) => {
-            geocoder.geocode({ location: waypoint }, (results, status) => {
-              if (status === google.maps.GeocoderStatus.OK) {
-                if (results) {
-                  resolve({
-                    adress: results[0].formatted_address,
-                    index
-                  });
-                } else {
-                  console.warn("No results found");
-                  resolve(null);
-                }
-              } else {
-                console.error("Geocoder failed due to: " + status);
-                reject(new Error("Geocoder failed due to: " + status));
-              }
-            });
-          })
-      );
-
-      Promise.all(geocodePromises).then((adressesArray) => {
-        setAdresses(adressesArray as { adress: string; index: number }[]);
-      });
+      Promise.all(
+        route.waypoints.map(async (waypoint, index) => ({
+          adress: (await reverseGeocode(waypoint)) ?? "",
+          index
+        }))
+      ).then(setAdresses);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, isLoadingRoute, isEdit]);
@@ -231,7 +217,7 @@ const CreateRoute = ({
         };
         setAdresses(newArray);
       } else {
-        setCount((prev) => prev + 1);
+        addAddress();
         newArray[count] = {
           adress: solicitation.fullAddress,
           index: count
@@ -338,11 +324,12 @@ const CreateRoute = ({
     }
   };
 
+  // Mostra o campo recém-adicionado. Ao abrir a tela, o formulário começa no topo.
   useEffect(() => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop =
-        scrollContainerRef.current.scrollHeight;
-    }
+    if (!hasNewAddressRef.current || !scrollContainerRef.current) return;
+    hasNewAddressRef.current = false;
+    scrollContainerRef.current.scrollTop =
+      scrollContainerRef.current.scrollHeight;
   }, [count]);
 
   return (
@@ -523,7 +510,7 @@ const CreateRoute = ({
               );
             })}
             <div
-              onClick={() => setCount((prev) => prev + 1)}
+              onClick={addAddress}
               className="flex cursor-pointer items-center gap-2"
             >
               <Image

@@ -2,13 +2,7 @@
 
 import { ReactNode } from "react";
 import { Marker } from "@react-google-maps/api";
-import ThemedMap from "@atoms/ThemedMap/themedMap";
-
-// Fora do componente: um objeto novo a cada render faria o mapa reaplicar as opções.
-const mapOptions: google.maps.MapOptions = {
-  disableDefaultUI: true,
-  zoomControl: true
-};
+import AppMap from "@molecules/AppMap/appMap";
 
 interface LocationDetailProps {
   lat: number;
@@ -55,14 +49,9 @@ const LocationDetail = ({
       </div>
 
       <div className="h-[240px] w-full overflow-hidden rounded-xl border border-divider shadow-md sm:h-[300px] xl:w-[500px] xl:shrink-0">
-        <ThemedMap
-          mapContainerStyle={{ width: "100%", height: "100%" }}
-          center={center}
-          zoom={16}
-          options={mapOptions}
-        >
+        <AppMap center={center} zoom={16}>
           <Marker position={center} />
-        </ThemedMap>
+        </AppMap>
       </div>
     </div>
   );
