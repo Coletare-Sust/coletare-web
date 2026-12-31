@@ -49,6 +49,7 @@ URL da API (`config/api.ts`): `NEXT_PUBLIC_API_URL`; sem ela, `http://localhost:
 1. Conecta em `${apiUrl}/ws` com `@stomp/stompjs` e `SockJS` (nova instância a cada reconexão, `reconnectDelay` 3 s).
 2. Assina `/topic/locations/{cityId}` (o backend só permite a cidade do usuário).
 3. Cada mensagem (`LiveLocationPayload`: `collectId, vehicleId, vehicleName, carPlate, routeId, latitude, longitude, routePath[], points[], hasEnded, timestamp, recordedAt`) traz em `points[]` os pontos novos do lote enviado pelo app (ou só `latitude`/`longitude`, no backend antigo). Os pontos entram numa fila de reprodução e o marcador os percorre no ritmo em que foram medidos, 5 s atrás do tempo real (`utils/livePlayback.ts`, `hooks/usePlaybackFrame.ts`): com a rede do celular irregular, o caminhão anda contínuo em vez de parar e saltar. A diferença entre o relógio do celular e o do navegador é estimada pela menor diferença entre chegada e horário do ponto nas últimas mensagens. O trajeto anterior vem do `routePath[]` completo (backend antigo) ou de `GET /collect/{id}/track`, quando o backend manda só os pontos novos. Sem mensagem há 30 s, a lista mostra "Sem sinal há X s". `hasEnded=true` remove o veículo e mostra um toast.
+4. A tela abre com todos os caminhões enquadrados, cada um com rota planejada (tracejada) e trajeto. Clicar em um, na lista ou no mapa, mostra só ele; se a coleta dele terminar, volta para todos. O enquadramento se refaz quando um caminhão entra ou sai, mas não depois que a pessoa mexe no mapa (`rotas-andamento/camera.ts`).
 
 ## Rotas de servidor (`src/app/api`)
 - `POST /api/email`: envia e-mail via nodemailer; exige papel ADMIN/PLATFORM_ADMIN validado no backend (`serverSession.requireRole`).
@@ -57,4 +58,12 @@ URL da API (`config/api.ts`): `NEXT_PUBLIC_API_URL`; sem ela, `http://localhost:
 
 ## Segurança do front
 Cabeçalhos em `next.config.js`: CSP em modo **Report-Only**, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` (geolocalização só `self`), HSTS. O `connect-src` inclui a origem da API e o `ws(s)` correspondente. Ao mudar de domínio da API, o `next.config.js` acompanha `NEXT_PUBLIC_API_URL`.
+
+### Pendente: tirar do navegador as chamadas ao Google Maps
+O cálculo de rota já é do backend. Ainda saem direto do navegador:
+- endereço a partir de um ponto (`utils/reverseGeocode.ts`), em criar/editar rota, ecoponto e destino. O backend já tem `GoogleMapsGateway.reverseGeocode`; faltam endpoint, permissão e cache. Guardar o endereço de cada parada junto da rota evitaria buscá-los ao editar;
+- busca de endereço digitado (`AdressInput` e `EcopontoAddressInput`, com `SearchBox`).
+
+Desenhar o mapa sempre exige uma chave visível no navegador (`NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`). Ela deve ser diferente da chave do backend, restrita aos domínios do painel e às APIs em uso, com cota diária e alerta de orçamento no Google Cloud. Também falta remover de `api/email/route.ts` a reserva `NEXT_PUBLIC_NODEMAILER_*`: segredo não deve ter nome de variável pública.
+
 A conta de serviço do Firebase Admin **não é versionada** (`chore/untrack-firebase-adminsdk`).
