@@ -14,7 +14,7 @@ type AuthShellProps = {
 export default function AuthShell({
   title,
   description,
-  illustration = <LoginRouteMap />,
+  illustration,
   children
 }: AuthShellProps) {
   return (
@@ -50,12 +50,22 @@ export default function AuthShell({
           />
         </div>
 
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 top-[48%] hidden lg:block"
-        >
-          {illustration}
-        </div>
+        {illustration ? (
+          // Centralizado no espaço livre: abaixo do texto e à esquerda da onda, que cobre 4rem da direita.
+          <div
+            aria-hidden="true"
+            className="pointer-events-none relative my-8 hidden min-h-0 flex-1 -translate-x-8 lg:block"
+          >
+            <div className="absolute inset-0">{illustration}</div>
+          </div>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 top-[48%] hidden lg:block"
+          >
+            <LoginRouteMap />
+          </div>
+        )}
       </section>
 
       {/* Onda (apenas mobile) */}

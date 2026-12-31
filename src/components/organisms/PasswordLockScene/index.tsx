@@ -11,7 +11,7 @@ export default function PasswordLockScene() {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 1000 520"
+      viewBox="230 -20 540 540"
       preserveAspectRatio="xMidYMid meet"
       className="h-full w-full overflow-visible"
     >
