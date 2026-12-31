@@ -38,6 +38,7 @@ Nas telas, use as cores **por função**. Elas trocam de valor sozinhas (`src/ap
 ## Estrutura de página
 
 - O layout autenticado (`src/app/(authenticated)/layout.tsx`) usa `h-dvh`, sidebar fixa em `lg+` e **gaveta** (`MobileSidebar`, baseada em `ui/sheet`) abaixo de `lg`. O header é sticky, com breadcrumb e menu da conta.
+- O menu lateral é dividido em grupos (Indicadores, Logística, Frota e equipe, Administração), definidos em `navigationSections` (`molecules/MainHeader/constants.tsx`). Tela nova entra no grupo certo; cada pessoa vê só os itens que pode acessar, e grupo vazio some. Recolhida, a sidebar troca o título por uma linha. Para criar subitens, dê `children` ao item: ele passa a só abrir e fechar (ou mostrar um menu ao lado, com a sidebar recolhida), e a `url` dele só o identifica. Nenhuma tela usa subitens hoje.
 - O `<main>` já aplica o espaçamento lateral (`p-4 sm:p-6 lg:px-8`). Páginas novas devem usar `PageContainer` + `PageHeader` (`src/components/molecules`) em vez do `wrapper` inline.
 - Páginas de mapa em tela cheia: inclua a rota em `fullScreenMaps`, no layout autenticado (tira margens e rodapé, para a página não rolar), e use o contêiner `absolute inset-0`. Todas têm a sidebar.
 
