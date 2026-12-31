@@ -15,7 +15,7 @@ src/
       rotas-andamento/                   mapa em tempo real (WebSocket)
       ecopontos/, avisos/, solicitacoes-retirada/
       veiculos/, colaboradores/, veiculos-colaboradores/, cadastrar-veiculo/, cadastrar-colaborador/
-      municipios/ (+ cadastrar)          somente PLATFORM_ADMIN na prática
+      municipios/ (+ cadastrar)          somente a Pegasus (CITY_CREATE)
       permissoes/                        gestão de permissões por usuário (RBAC)
     api/email, api/notifications         rotas de servidor (exigem sessão no backend)
   common/        accessControl, constants, dtos, entities, mappers, validation
@@ -38,7 +38,8 @@ URL da API (`config/api.ts`): `NEXT_PUBLIC_API_URL`; sem ela, `http://localhost:
 
 ## Sessão e controle de acesso
 - Login: `POST /auth/login`; o backend define o cookie HttpOnly `jwt`. Não há token em JavaScript nem `onAuthStateChanged`.
-- `FetchAuth` sincroniza a sessão via `/auth/me` e carrega o perfil; `Authenticated` redireciona para `/` quando não há usuário; `BlockInactiveUser` bloqueia o acesso de usuário com `status === "Inativo"`.
+- `FetchAuth` sincroniza a sessão via `/auth/me` e carrega o perfil; `Authenticated` redireciona para `/` quando não há usuário.
+- Município inativo: o layout autenticado mostra um aviso no lugar da tela (`isCityInactive`), sem montá-la; menu e logout continuam. O bloqueio real é do backend. Se a inativação acontece com o painel aberto, o 403 `CITY_INACTIVE` faz o `apiFetch` disparar `coletare:city-inactive`, e o provider de Auth relê o perfil. Enquanto inativo, o cache é descartado, para que os pedidos recusados não virem listas vazias depois da reativação.
 - Permissões: `/auth/me` devolve o usuário com suas permissões (as mesmas do enum `Permission` do backend). `common/accessControl/routes.ts` mapeia cada rota a permissões exigidas (regra aninhada `[A, B]` = qualquer uma) e `permissions.ts` oferece `hasPermission`/`canAccessAll`. A UI esconde o que o usuário não pode fazer, mas **a autorização real é do backend**.
 - Resquício: alguns componentes (ex.: `templates/Administrator`) ainda checam `user.role`; a direção é migrar tudo para permissões.
 

@@ -307,6 +307,60 @@
   }
 }
 
+/* Acesso pausado: o caminhão em ponto morto, o farol piscando e o selo de pausa pulsando. */
+@keyframes paused-truck {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes paused-headlight {
+  0%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes paused-badge {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.paused-truck {
+  animation: paused-truck 1.2s ease-in-out infinite;
+}
+
+.paused-headlight {
+  animation: paused-headlight 2.4s ease-in-out infinite;
+}
+
+.paused-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: paused-badge 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paused-truck,
+  .paused-headlight,
+  .paused-badge {
+    animation: none;
+  }
+}
+
 /* Notificação: a barra na base esvazia no tempo que falta para ela fechar.
    Pausa junto com o relógio do Sonner: mouse em cima, arrastando ou aba oculta. */
 @keyframes toast-time {

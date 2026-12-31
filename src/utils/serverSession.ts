@@ -6,6 +6,7 @@ export type SessionUser = {
   id: string;
   role: string;
   cityId: string | null;
+  cityInactive: boolean;
 };
 
 type SessionResult = { user: SessionUser } | { response: NextResponse };
@@ -44,7 +45,8 @@ export async function getSessionUser(
       id: me.id,
       role: me.role,
       // Para a prefeitura (ADMIN) o proprio id e a cidade.
-      cityId: me.role === "ADMIN" ? me.id : me.cityId ?? null
+      cityId: me.role === "ADMIN" ? me.id : me.cityId ?? null,
+      cityInactive: me.status === false
     };
   } catch (error) {
     console.error("Falha ao validar a sessao no backend", error);
@@ -65,6 +67,14 @@ export async function requireRole(
   if (!allowedRoles.includes(user.role)) {
     return {
       response: NextResponse.json({ error: "Sem permissão" }, { status: 403 })
+    };
+  }
+  if (user.cityInactive) {
+    return {
+      response: NextResponse.json(
+        { error: "O acesso do município está pausado" },
+        { status: 403 }
+      )
     };
   }
   return { user };

@@ -21,6 +21,7 @@ import { wrapper } from "@/common/constants/wrapper";
 import { createUser, updateUser } from "@/store/services/user";
 import { queryClient } from "@/store/providers/queryClient";
 import { ColorsOptions } from "@/common/entities/colors";
+import { CityStatus } from "@/common/entities/user";
 
 import { colors, inputsData } from "./constants";
 import Radio from "@/components/atoms/Radio/Radio";
@@ -309,7 +310,11 @@ const Cadastrar = () => {
                           </p>
                           <Radio
                             value={watch("status")}
-                            onValueChange={(value) => setValue("status", value)}
+                            onValueChange={(value) =>
+                              setValue("status", value as CityStatus, {
+                                shouldValidate: true
+                              })
+                            }
                             options={statusOptions}
                           />
                           {errors.status && (
