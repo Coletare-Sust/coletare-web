@@ -93,6 +93,12 @@ const CreateRoute = ({
   const router = useRouter();
   const queryClient = useQueryClient();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const hasNewAddressRef = useRef(false);
+
+  const addAddress = () => {
+    hasNewAddressRef.current = true;
+    setCount((prev) => prev + 1);
+  };
 
   const openSolicitations = solicitations?.filter((solicitation) => {
     if (!activeResidue) {
@@ -211,7 +217,7 @@ const CreateRoute = ({
         };
         setAdresses(newArray);
       } else {
-        setCount((prev) => prev + 1);
+        addAddress();
         newArray[count] = {
           adress: solicitation.fullAddress,
           index: count
@@ -318,11 +324,12 @@ const CreateRoute = ({
     }
   };
 
+  // Mostra o campo recém-adicionado. Ao abrir a tela, o formulário começa no topo.
   useEffect(() => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop =
-        scrollContainerRef.current.scrollHeight;
-    }
+    if (!hasNewAddressRef.current || !scrollContainerRef.current) return;
+    hasNewAddressRef.current = false;
+    scrollContainerRef.current.scrollTop =
+      scrollContainerRef.current.scrollHeight;
   }, [count]);
 
   return (
@@ -503,7 +510,7 @@ const CreateRoute = ({
               );
             })}
             <div
-              onClick={() => setCount((prev) => prev + 1)}
+              onClick={addAddress}
               className="flex cursor-pointer items-center gap-2"
             >
               <Image
