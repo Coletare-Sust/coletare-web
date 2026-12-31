@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { lowContrast } from "./support/contrast";
 import { API_URL, expect, login, menu, openMenu, test } from "./support/panel";
 
 const PAUSED_TITLE = "Acesso pausado";
@@ -35,7 +36,8 @@ test.describe("município inativo", () => {
   test.beforeEach(async ({ newPerson }) => {
     pegasus = await newPerson();
     await login(pegasus, "pegasus@e2e.test");
-    await expect(pegasus).toHaveURL(/\/dashboard/);
+    // O dashboard da Pegasus ainda navega sozinho para a primeira cidade.
+    await expect(pegasus).toHaveURL(/\/dashboard\?city=/);
     // O formulário exige cor, custos, facilitador e e-mail de suporte.
     const response = await pegasus.request.put(`${API_URL}/user/pausada`, {
       data: {
@@ -165,6 +167,50 @@ test.describe("município inativo", () => {
     });
   }
 
+  test("o aviso tem figura, orienta a falar com a Pegasus e cabe na tela", async ({
+    page
+  }) => {
+    await setStatus(pegasus, false);
+    await login(page, "pausada@e2e.test");
+    const main = page.locator("main").first();
+    await expect(main).toContainText(PAUSED_TITLE);
+    await expect(main).toContainText("Entre em contato com a Pegasus");
+    const scene = main.locator("svg");
+    await expect(scene).toBeVisible();
+
+    const moving = () =>
+      scene.evaluate(
+        (svg) =>
+          document
+            .getAnimations()
+            .filter((animation) =>
+              svg.contains((animation.effect as KeyframeEffect).target)
+            ).length
+      );
+    expect(await moving()).toBeGreaterThan(0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await moving()).toBe(0);
+
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate(
+        (value) => localStorage.setItem("coletapp-tema", value),
+        theme
+      );
+      for (const [width, height] of [
+        [360, 740],
+        [1280, 720]
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.reload();
+        await expect(
+          main.getByRole("button", { name: "Verificar novamente" })
+        ).toBeInViewport({ ratio: 1 });
+        await expect(scene).toBeInViewport({ ratio: 1 });
+        expect(await lowContrast(page), `${theme} ${width}`).toEqual([]);
+      }
+    }
+  });
+
   test("chamar a API ou as rotas do painel direto não contorna o bloqueio", async ({
     page
   }) => {
@@ -217,5 +263,6 @@ test.describe("município inativo", () => {
     ).toHaveCount(0);
     await page.goto("/municipios");
     await expect(page.getByText("Acesso restrito")).toBeVisible();
+    await expect(page.locator("main").first().locator("svg")).toHaveCount(0);
   });
 });
