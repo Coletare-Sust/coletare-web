@@ -14,6 +14,7 @@ import Button from "@atoms/Button/button";
 import Dropdown from "@atoms/Dropdown/dropdown";
 import FormErrorLabel from "@atoms/FormError/formError";
 import { RouteEntity } from "@/common/entities/route";
+import { reverseGeocode } from "@/utils/reverseGeocode";
 import { createRoute, updateRouteDoc } from "@/store/services/route";
 import { errorToast, successToast } from "@/hooks/useAppToast";
 import useRoute from "@/hooks/queries/useRoute";
@@ -126,33 +127,12 @@ const CreateRoute = ({
         setInitialCenter(route.waypoints[0]);
       }
 
-      const geocoder = new google.maps.Geocoder();
-
-      const geocodePromises = route.waypoints.map(
-        (waypoint, index) =>
-          new Promise((resolve, reject) => {
-            geocoder.geocode({ location: waypoint }, (results, status) => {
-              if (status === google.maps.GeocoderStatus.OK) {
-                if (results) {
-                  resolve({
-                    adress: results[0].formatted_address,
-                    index
-                  });
-                } else {
-                  console.warn("No results found");
-                  resolve(null);
-                }
-              } else {
-                console.error("Geocoder failed due to: " + status);
-                reject(new Error("Geocoder failed due to: " + status));
-              }
-            });
-          })
-      );
-
-      Promise.all(geocodePromises).then((adressesArray) => {
-        setAdresses(adressesArray as { adress: string; index: number }[]);
-      });
+      Promise.all(
+        route.waypoints.map(async (waypoint, index) => ({
+          adress: (await reverseGeocode(waypoint)) ?? "",
+          index
+        }))
+      ).then(setAdresses);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, isLoadingRoute, isEdit]);
