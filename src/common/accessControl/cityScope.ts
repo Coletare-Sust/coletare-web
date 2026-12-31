@@ -7,3 +7,8 @@ import type { UserEntity } from "@/common/entities/user";
 export function getWorkingCityId(user: UserEntity | null | undefined) {
   return (user?.cityId ?? user?.id) as string;
 }
+
+/** Com o município inativo, o backend recusa tudo menos login, perfil e logout. */
+export function isCityInactive(user: UserEntity | null | undefined) {
+  return user?.status === "Inativo";
+}
