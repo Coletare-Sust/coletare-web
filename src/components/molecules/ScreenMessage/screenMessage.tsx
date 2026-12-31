@@ -22,7 +22,7 @@ export default function ScreenMessage({
       className={cn(
         "flex min-h-[60vh] flex-col items-center justify-center gap-3 text-center",
         // Com figura, centraliza na altura livre entre o cabeçalho e o rodapé.
-        illustration && "min-h-[calc(100dvh-12rem)]"
+        Boolean(illustration) && "min-h-[calc(100dvh-12rem)]"
       )}
     >
       {illustration && (
@@ -31,7 +31,7 @@ export default function ScreenMessage({
       <h1
         className={cn(
           "text-2xl font-semibold text-foreground",
-          illustration && "font-display text-heading sm:text-[30px]"
+          Boolean(illustration) && "font-display text-heading sm:text-[30px]"
         )}
       >
         {title}
@@ -39,7 +39,7 @@ export default function ScreenMessage({
       <p
         className={cn(
           "max-w-md text-sm text-muted-foreground",
-          illustration && "text-base leading-relaxed"
+          Boolean(illustration) && "text-base leading-relaxed"
         )}
       >
         {description}
