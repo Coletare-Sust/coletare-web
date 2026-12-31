@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/breadcrumb";
 
 import SidebarUser from "@molecules/SidebarUser/sidebarUser";
-import { linksAdmin, linksCity } from "./constants";
+import { navigationSections } from "./constants";
 
 type Props = {
   /** Mostra o menu da conta no header (quando não há sidebar). */
@@ -28,11 +28,17 @@ type Props = {
 
 /** Telas que não estão no menu, mas também têm nome no cabeçalho. */
 const pagesOutsideMenu = [
+  { url: "/criar-rota", label: "Cadastrar rota" },
   { url: "/veiculos", label: "Veículos" },
-  { url: "/colaboradores", label: "Colaboradores" }
+  { url: "/cadastrar-veiculo", label: "Cadastrar novo veículo" },
+  { url: "/colaboradores", label: "Colaboradores" },
+  { url: "/cadastrar-colaborador", label: "Cadastrar novo colaborador" }
 ];
 
-const allLinks = [...linksCity, ...linksAdmin, ...pagesOutsideMenu];
+const allLinks = [
+  ...navigationSections.flatMap((section) => section.links),
+  ...pagesOutsideMenu
+];
 
 function getDetailLabel(pathname: string, baseUrl: string) {
   const rest = pathname.slice(baseUrl.length).replace(/^\//, "");

@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useId, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import type { NavigationLink } from "@molecules/MainHeader/constants";
+import type {
+  NavigationLink,
+  NavigationSection
+} from "@molecules/MainHeader/constants";
 import { brandColors } from "@/common/constants/brandColors";
 import {
   Sheet,
@@ -25,7 +28,7 @@ import SidebarUser from "@molecules/SidebarUser/sidebarUser";
 import { cn } from "@/utils";
 
 type NavProps = {
-  links: NavigationLink[];
+  sections: NavigationSection[];
   collapsed?: boolean;
   onNavigate?: () => void;
 };
@@ -67,65 +70,99 @@ function Brand({ collapsed }: { collapsed?: boolean }) {
   );
 }
 
-export function SidebarNav({ links, collapsed, onNavigate }: NavProps) {
+export function SidebarNav({ sections, collapsed, onNavigate }: NavProps) {
   const pathname = usePathname();
+  const id = useId();
 
   const activeUrl = useMemo(() => {
-    const matches = links
+    const matches = sections
+      .flatMap((section) => section.links)
       .filter((link) => isLinkActive(pathname, link.url))
       .sort((a, b) => b.url.length - a.url.length);
     return matches[0]?.url;
-  }, [links, pathname]);
+  }, [sections, pathname]);
+
+  const renderLink = (link: NavigationLink) => {
+    const active = link.url === activeUrl;
+    const iconSrc = link.icon(brandColors.deep);
+
+    const item = (
+      <Link
+        href={link.url}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "relative flex min-h-12 items-center rounded-xl px-3 py-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-aqua",
+          collapsed ? "justify-center" : "gap-3",
+          active
+            ? "bg-accent font-semibold text-heading before:absolute before:-left-3 before:top-2.5 before:h-7 before:w-1 before:rounded-full before:bg-brand-aqua"
+            : "text-muted-foreground hover:bg-muted"
+        )}
+      >
+        <span className="relative flex h-6 w-6 shrink-0 items-center justify-center">
+          <Image
+            src={iconSrc}
+            alt=""
+            width={22}
+            height={22}
+            className="dark:brightness-0 dark:invert"
+          />
+          {link.alertNumber > 0 && (
+            <span className="absolute -right-3 -top-3 flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-bold leading-none text-destructive-foreground ring-2 ring-card">
+              {link.alertNumber > 99 ? "99+" : link.alertNumber}
+            </span>
+          )}
+        </span>
+        {!collapsed && (
+          <span className="min-w-0 flex-1 truncate leading-normal">
+            {link.label}
+          </span>
+        )}
+      </Link>
+    );
+
+    if (!collapsed) return <li key={link.url}>{item}</li>;
+
+    return (
+      <li key={link.url}>
+        <Tooltip>
+          <TooltipTrigger asChild>{item}</TooltipTrigger>
+          <TooltipContent side="right">{link.label}</TooltipContent>
+        </Tooltip>
+      </li>
+    );
+  };
 
   return (
     <TooltipProvider delayDuration={150}>
-      <nav aria-label="Principal" className="flex flex-col gap-2">
-        {links.map((link) => {
-          const active = link.url === activeUrl;
-          const iconSrc = link.icon(brandColors.deep);
-
-          const item = (
-            <Link
-              href={link.url}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "relative flex min-h-12 items-center rounded-xl px-3 py-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-aqua",
-                collapsed ? "justify-center" : "gap-3",
-                active
-                  ? "bg-accent font-semibold text-heading before:absolute before:-left-3 before:top-2.5 before:h-7 before:w-1 before:rounded-full before:bg-brand-aqua"
-                  : "text-muted-foreground hover:bg-muted"
-              )}
-            >
-              <span className="relative flex h-6 w-6 shrink-0 items-center justify-center">
-                <Image
-                  src={iconSrc}
-                  alt=""
-                  width={22}
-                  height={22}
-                  className="dark:brightness-0 dark:invert"
-                />
-                {link.alertNumber > 0 && (
-                  <span className="absolute -right-3 -top-3 flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-bold leading-none text-destructive-foreground ring-2 ring-card">
-                    {link.alertNumber > 99 ? "99+" : link.alertNumber}
-                  </span>
-                )}
-              </span>
-              {!collapsed && (
-                <span className="min-w-0 flex-1 truncate leading-normal">
-                  {link.label}
-                </span>
-              )}
-            </Link>
-          );
-
-          if (!collapsed) return <div key={link.url}>{item}</div>;
+      <nav aria-label="Principal" className="flex flex-col">
+        {sections.map((section, index) => {
+          const titleId = `${id}-${index}`;
 
           return (
-            <Tooltip key={link.url}>
-              <TooltipTrigger asChild>{item}</TooltipTrigger>
-              <TooltipContent side="right">{link.label}</TooltipContent>
-            </Tooltip>
+            <div key={section.title}>
+              {/* Recolhida, o título não cabe: uma linha separa os grupos. */}
+              {collapsed ? (
+                index > 0 && <hr className="mx-1 my-3 border-divider" />
+              ) : (
+                <p
+                  id={titleId}
+                  className={cn(
+                    "px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground",
+                    index > 0 && "pt-5"
+                  )}
+                >
+                  {section.title}
+                </p>
+              )}
+              <ul
+                aria-label={collapsed ? section.title : undefined}
+                aria-labelledby={collapsed ? undefined : titleId}
+                className="flex flex-col gap-1"
+              >
+                {section.links.map(renderLink)}
+              </ul>
+            </div>
           );
         })}
       </nav>
@@ -135,7 +172,7 @@ export function SidebarNav({ links, collapsed, onNavigate }: NavProps) {
 
 type SidebarProps = {
   isOpen: boolean;
-  links: NavigationLink[];
+  sections: NavigationSection[];
 };
 
 type SidebarToggleProps = {
@@ -171,7 +208,7 @@ export function SidebarToggle({ isOpen, onToggle }: SidebarToggleProps) {
  * margem esquerda igual à largura dela (`lg:ml-20` recolhida, `lg:ml-72` aberta).
  * No celular use MobileSidebar.
  */
-export default function Sidebar({ isOpen, links }: SidebarProps) {
+export default function Sidebar({ isOpen, sections }: SidebarProps) {
   return (
     <aside
       className={cn(
@@ -189,7 +226,7 @@ export default function Sidebar({ isOpen, links }: SidebarProps) {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1 pb-4 pt-3">
-        <SidebarNav links={links} collapsed={!isOpen} />
+        <SidebarNav sections={sections} collapsed={!isOpen} />
       </div>
 
       <div className="mt-auto shrink-0 border-t border-divider/60 py-2">
@@ -202,14 +239,14 @@ export default function Sidebar({ isOpen, links }: SidebarProps) {
 type MobileSidebarProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  links: NavigationLink[];
+  sections: NavigationSection[];
 };
 
 /** Gaveta de navegação para telas pequenas. Fecha ao trocar de rota. */
 export function MobileSidebar({
   open,
   onOpenChange,
-  links
+  sections
 }: MobileSidebarProps) {
   const pathname = usePathname();
 
@@ -229,7 +266,10 @@ export function MobileSidebar({
           <Brand />
         </SheetHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-3">
-          <SidebarNav links={links} onNavigate={() => onOpenChange(false)} />
+          <SidebarNav
+            sections={sections}
+            onNavigate={() => onOpenChange(false)}
+          />
         </div>
         <div className="mt-auto shrink-0 border-t border-divider/60 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
           <SidebarUser menuSide="top" />

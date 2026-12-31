@@ -27,7 +27,7 @@ import {
 } from "@/common/accessControl/permissions";
 import { getRouteAccessRule } from "@/common/accessControl/routes";
 
-import { linksAdmin, linksCity } from "@molecules/MainHeader/constants";
+import { navigationSections } from "@molecules/MainHeader/constants";
 import { cn } from "@/utils";
 import {
   getWorkingCityId,
@@ -81,29 +81,24 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const baseLinks = [...linksCity, ...linksAdmin];
-
   const { data: openedSolicitationsCount = 0 } = useWithdrawalRequestCount(
     getWorkingCityId(user),
     !cityInactive && hasPermission(user, "WITHDRAWAL_REQUEST_READ")
   );
 
-  const linksComNotificacao = baseLinks
-    .filter((link) => canAccessAll(user, link.permissions))
-    .filter(
-      (link, index, links) =>
-        links.findIndex((item) => item.url === link.url) === index
-    )
-    .filter((link) => !link.hiddenInSidebar)
-    .map((link) => {
-      if (
-        link.url === "/solicitacoes-retirada" &&
-        openedSolicitationsCount > 0
-      ) {
-        return { ...link, alertNumber: openedSolicitationsCount };
-      }
-      return link;
-    });
+  // Cada pessoa vê só o que pode acessar; um grupo sem nenhum item some junto com o título.
+  const menuSections = navigationSections
+    .map((section) => ({
+      ...section,
+      links: section.links
+        .filter((link) => canAccessAll(user, link.permissions))
+        .map((link) =>
+          link.url === "/solicitacoes-retirada" && openedSolicitationsCount > 0
+            ? { ...link, alertNumber: openedSolicitationsCount }
+            : link
+        )
+    }))
+    .filter((section) => section.links.length > 0);
 
   const rotasComSidebar = [
     "/dashboard",
@@ -134,7 +129,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // O login e o logo levam ao dashboard; quem não o acessa começa na primeira tela que pode ver.
   const homeUrl =
     pathname === "/dashboard" && user && !canAccessCurrentRoute
-      ? linksComNotificacao[0]?.url
+      ? menuSections[0]?.links[0].url
       : undefined;
 
   useEffect(() => {
@@ -198,7 +193,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <div className="flex h-dvh overflow-hidden bg-background">
         {deveMostrarSidebar && (
           <>
-            <Sidebar isOpen={isSidebarOpen} links={linksComNotificacao} />
+            <Sidebar isOpen={isSidebarOpen} sections={menuSections} />
             <SidebarToggle
               isOpen={isSidebarOpen}
               onToggle={() => setIsSidebarOpen((prev) => !prev)}
@@ -206,7 +201,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <MobileSidebar
               open={isMobileMenuOpen}
               onOpenChange={setIsMobileMenuOpen}
-              links={linksComNotificacao}
+              sections={menuSections}
             />
           </>
         )}
