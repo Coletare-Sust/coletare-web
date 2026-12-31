@@ -3,6 +3,7 @@ import MapIcon from "@atoms/Icons/MapIcon";
 import TrashIcon from "@atoms/Icons/TrashIcon";
 import TruckIcon from "@atoms/Icons/TruckIcon";
 import BellIcon from "@atoms/Icons/BellIcon";
+import type { ComponentType } from "react";
 import { renderToString } from "react-dom/server";
 import {
   Building2,
@@ -20,254 +21,96 @@ export type NavigationLink = {
   url: string;
   icon: (color?: string) => string;
   alertNumber: number;
-  hiddenInSidebar: boolean;
   permissions: PermissionRule[];
+  /**
+   * Subitens. Com eles, o item só abre e fecha o grupo: a `url` não é uma tela,
+   * apenas identifica o item.
+   */
+  children?: NavigationLink[];
 };
 
-export const linksCity: NavigationLink[] = [
-  {
-    label: "Dashboard",
-    url: "/dashboard",
-    icon: (color?: string) => {
-      const svgString = renderToString(<DashboardIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: ["METRICS_DASHBOARD_READ"]
-  },
-  {
-    label: "Rotas em tempo real",
-    url: "/rotas-andamento",
-    icon: (color?: string) => {
-      const svgString = renderToString(<TruckIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: ["COLLECT_READ"]
-  },
-  {
-    label: "Visualizar rota",
-    url: "/rotas",
-    icon: (color?: string) => {
-      const svgString = renderToString(<MapIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: ["ROUTE_READ"]
-  },
-  {
-    label: "Cadastrar rota",
-    url: "/criar-rota",
-    icon: (color?: string) => {
-      const svgString = renderToString(<MapIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: true,
-    permissions: ["ROUTE_CREATE"]
-  },
-  {
-    label: "Cadastrar ecopontos",
-    url: "/ecopontos",
-    icon: (color?: string) => {
-      const svgString = renderToString(<RecycleIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: ["ECOPOINT_READ"]
-  },
-  {
-    label: "Destinos de resíduos",
-    url: "/destinos",
-    icon: (color?: string) => {
-      const svgString = renderToString(<Factory color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: ["DISPOSAL_SITE_READ"]
-  },
-  {
-    label: "Solicitação de retirada de lixo ",
-    url: "/solicitacoes-retirada",
-    icon: (color?: string) => {
-      const svgString = renderToString(<TrashIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: ["WITHDRAWAL_REQUEST_READ"]
-  },
-  {
-    label: "Colaboradores e veículos",
-    url: "/veiculos-colaboradores",
-    icon: (color?: string) => {
-      const svgString = renderToString(<ColaboratorIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: [["VEHICLE_READ", "EMPLOYEE_READ"]]
-  },
-  {
-    label: "Cadastrar novo veículo",
-    url: "/cadastrar-veiculo",
-    icon: (color?: string) => {
-      const svgString = renderToString(<ColaboratorIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: true,
-    permissions: ["VEHICLE_CREATE"]
-  },
-  {
-    label: "Cadastrar novo colaborador",
-    url: "/cadastrar-colaborador",
-    icon: (color?: string) => {
-      const svgString = renderToString(<ColaboratorIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: true,
-    permissions: ["EMPLOYEE_CREATE"]
-  },
-  {
-    label: "Avisos",
-    url: "/avisos",
-    icon: (color?: string) => {
-      const svgString = renderToString(<BellIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: ["WARNING_READ"]
-  }
-];
+export type NavigationSection = {
+  title: string;
+  links: NavigationLink[];
+};
 
-export const linksAdmin: NavigationLink[] = [
-  {
-    label: "Dashboard",
-    url: "/dashboard",
-    icon: (color?: string) => {
-      const svgString = renderToString(<DashboardIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: ["METRICS_DASHBOARD_READ"]
-  },
-  {
-    label: "Todas as rotas",
-    url: "/rotas",
-    icon: (color?: string) => {
-      const svgString = renderToString(<MapIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: ["ROUTE_READ"]
-  },
+const svgIcon =
+  (Icon: ComponentType<{ color?: string }>) => (color?: string) => {
+    const svgString = renderToString(<Icon color={color} />);
+    return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
+      "base64"
+    )}`;
+  };
 
+const link = (
+  label: string,
+  url: string,
+  Icon: ComponentType<{ color?: string }>,
+  permissions: PermissionRule[]
+): NavigationLink => ({
+  label,
+  url,
+  icon: svgIcon(Icon),
+  alertNumber: -1,
+  permissions
+});
+
+/** Itens do menu lateral, na ordem em que aparecem. */
+export const navigationSections: NavigationSection[] = [
   {
-    label: "Retirada de lixo ",
-    url: "/solicitacoes-retirada",
-    icon: (color?: string) => {
-      const svgString = renderToString(<TrashIcon color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: ["WITHDRAWAL_REQUEST_READ"]
+    title: "Indicadores",
+    links: [
+      link("Dashboard", "/dashboard", DashboardIcon, ["METRICS_DASHBOARD_READ"])
+    ]
   },
   {
-    label: "Municípios",
-    url: "/municipios",
-    icon: (color?: string) => {
-      const svgString = renderToString(<Building2 color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: ["CITY_CREATE"]
+    title: "Logística",
+    links: [
+      link("Rotas em tempo real", "/rotas-andamento", TruckIcon, [
+        "COLLECT_READ"
+      ]),
+      link("Rotas", "/rotas", MapIcon, ["ROUTE_READ"]),
+      link("Retiradas de lixo", "/solicitacoes-retirada", TrashIcon, [
+        "WITHDRAWAL_REQUEST_READ"
+      ]),
+      link("Avisos", "/avisos", BellIcon, ["WARNING_READ"]),
+      link("Ecopontos", "/ecopontos", RecycleIcon, ["ECOPOINT_READ"]),
+      link("Destinos de resíduos", "/destinos", Factory, ["DISPOSAL_SITE_READ"])
+    ]
   },
   {
-    label: "Equipe",
-    url: "/equipe",
-    icon: (color?: string) => {
-      const svgString = renderToString(<Users color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: ["CITY_MEMBER_READ"]
+    title: "Frota e equipe",
+    links: [
+      link(
+        "Colaboradores e veículos",
+        "/veiculos-colaboradores",
+        ColaboratorIcon,
+        [["VEHICLE_READ", "EMPLOYEE_READ"]]
+      ),
+      link("Equipe", "/equipe", Users, ["CITY_MEMBER_READ"])
+    ]
   },
   {
-    label: "Integrações",
-    url: "/integracoes",
-    icon: (color?: string) => {
-      const svgString = renderToString(<Plug color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: [["INTEGRATION_CLIENT_READ", "CITY_INTEGRATION_READ"]]
-  },
-  {
-    label: "Permissoes",
-    url: "/permissoes",
-    icon: (color?: string) => {
-      const svgString = renderToString(<KeyRound color={color} />);
-      return `data:image/svg+xml;base64,${Buffer.from(svgString).toString(
-        "base64"
-      )}`;
-    },
-    alertNumber: -1,
-    hiddenInSidebar: false,
-    permissions: [
-      "RBAC_PERMISSION_READ",
-      "RBAC_USER_PERMISSION_READ",
-      "RBAC_USER_PERMISSION_UPDATE"
+    title: "Administração",
+    links: [
+      link("Municípios", "/municipios", Building2, ["CITY_CREATE"]),
+      link("Permissões", "/permissoes", KeyRound, [
+        "RBAC_PERMISSION_READ",
+        "RBAC_USER_PERMISSION_READ",
+        "RBAC_USER_PERMISSION_UPDATE"
+      ]),
+      link("Integrações", "/integracoes", Plug, [
+        ["INTEGRATION_CLIENT_READ", "CITY_INTEGRATION_READ"]
+      ])
     ]
   }
 ];
+
+/** As telas do menu: itens sem subitens e os subitens dos demais. */
+export const flattenLinks = (links: NavigationLink[]): NavigationLink[] =>
+  links.flatMap((item) =>
+    item.children ? flattenLinks(item.children) : [item]
+  );
 
 export const colors = [
   { name: "red", hex: "#AD0000" },
