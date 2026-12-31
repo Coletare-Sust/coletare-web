@@ -138,7 +138,7 @@ test("cada tela aberta pelo menu começa no topo", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.locator("main canvas")).toHaveCount(3);
   await page.locator("main canvas").last().scrollIntoViewIfNeeded();
-  await menu(page).getByRole("link").nth(3).click();
+  await menu(page).locator('a[href="/ecopontos"]').click();
   await expect(page).toHaveURL(/\/ecopontos/);
   const title = page.getByRole("heading", { name: "Ecopontos", exact: true });
   await expect(title).toBeInViewport();

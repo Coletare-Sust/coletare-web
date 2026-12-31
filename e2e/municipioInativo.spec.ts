@@ -239,7 +239,7 @@ test.describe("município inativo", () => {
     await login(page, "pausada@e2e.test");
     await expect(page).toHaveURL(/\/dashboard/);
     await openMenu(page);
-    await menu(page).getByRole("link", { name: "Cadastrar ecopontos" }).click();
+    await menu(page).getByRole("link", { name: "Ecopontos" }).click();
     await expect(page.getByText("Ecoponto pausada")).toBeVisible();
 
     await setStatus(pegasus, false);

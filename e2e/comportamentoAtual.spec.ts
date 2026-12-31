@@ -4,7 +4,8 @@ import { API_URL, expect, login, menuItems, test } from "./support/panel";
 /**
  * CA6.1 e CA6.2: quem já usa o painel continua com as mesmas telas e os mesmos pedidos ao backend.
  * Os snapshots foram gravados antes da equipe da cidade; depois dela, só mudaram o menu da Pegasus
- * (Equipe) e a busca de cidades em /integracoes, que a lista vazia não faz mais.
+ * (Equipe) e a busca de cidades em /integracoes, que a lista vazia não faz mais. Os do menu
+ * foram regravados quando ele passou a ser dividido em grupos.
  */
 const CITY_SCREENS = [
   "/dashboard?city=antiga",
