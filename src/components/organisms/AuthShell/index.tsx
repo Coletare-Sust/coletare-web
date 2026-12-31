@@ -5,6 +5,8 @@ import LoginRouteMap from "@organisms/LoginRouteMap";
 type AuthShellProps = {
   title: string;
   description: string;
+  /** Desenho ao lado do formulário, só no desktop. Sem ela, o caminhão coletando. */
+  illustration?: React.ReactNode;
   children: React.ReactNode;
 };
 
@@ -12,6 +14,7 @@ type AuthShellProps = {
 export default function AuthShell({
   title,
   description,
+  illustration = <LoginRouteMap />,
   children
 }: AuthShellProps) {
   return (
@@ -51,7 +54,7 @@ export default function AuthShell({
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 top-[48%] hidden lg:block"
         >
-          <LoginRouteMap />
+          {illustration}
         </div>
       </section>
 
