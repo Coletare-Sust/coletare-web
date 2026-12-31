@@ -39,7 +39,7 @@ Nas telas, use as cores **por função**. Elas trocam de valor sozinhas (`src/ap
 
 - O layout autenticado (`src/app/(authenticated)/layout.tsx`) usa `h-dvh`, sidebar fixa em `lg+` e **gaveta** (`MobileSidebar`, baseada em `ui/sheet`) abaixo de `lg`. O header é sticky, com breadcrumb e menu da conta.
 - O `<main>` já aplica o espaçamento lateral (`p-4 sm:p-6 lg:px-8`). Páginas novas devem usar `PageContainer` + `PageHeader` (`src/components/molecules`) em vez do `wrapper` inline.
-- Páginas de mapa em tela cheia: contêiner `relative -m-4 h-[calc(100dvh-4rem)] overflow-hidden sm:-m-6 lg:-mx-8`.
+- Páginas de mapa em tela cheia: inclua a rota em `fullScreenMaps`, no layout autenticado (tira margens e rodapé, para a página não rolar), e use o contêiner `absolute inset-0`. Todas têm a sidebar.
 
 ## Componentes
 

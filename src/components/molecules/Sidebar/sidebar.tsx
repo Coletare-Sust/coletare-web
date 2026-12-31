@@ -30,7 +30,11 @@ type NavProps = {
   onNavigate?: () => void;
 };
 
+/** Telas de rota com endereço próprio, fora de `/rotas`. */
+const routeScreens = /^\/(criar-rota|rota)(\/|$)/;
+
 function isLinkActive(pathname: string, url: string) {
+  if (url === "/rotas" && routeScreens.test(pathname)) return true;
   return pathname === url || pathname.startsWith(`${url}/`);
 }
 

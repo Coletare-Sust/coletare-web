@@ -256,7 +256,7 @@ const CriarRota = () => {
   };
 
   return (
-    <div className="relative -m-4 h-[calc(100dvh-4rem)] overflow-hidden sm:-m-6">
+    <div className="absolute inset-0">
       <div className="h-full w-full">
         <>
           <AppMap

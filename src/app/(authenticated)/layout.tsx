@@ -29,6 +29,14 @@ import { getWorkingCityId } from "@/common/accessControl/cityScope";
 
 const libraries: Libraries = ["places", "geometry", "drawing", "visualization"];
 
+/** O mapa ocupa tudo abaixo do cabeçalho: sem margens nem rodapé, que fariam a página rolar. */
+const fullScreenMaps = [
+  "/criar-rota",
+  "/rotas-andamento",
+  "/ecopontos/criar-ecoponto",
+  "/destinos/cadastrar"
+];
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -71,6 +79,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const rotasComSidebar = [
     "/dashboard",
     "/rotas",
+    "/rota",
+    "/criar-rota",
     "/ecopontos",
     "/destinos",
     "/equipe",
@@ -85,6 +95,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const deveMostrarSidebar = rotasComSidebar.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
+  const isFullScreenMap = fullScreenMaps.includes(pathname);
   const routeAccessRule = getRouteAccessRule(pathname);
   const canAccessCurrentRoute =
     !routeAccessRule || canAccessAll(user, routeAccessRule.permissions);
@@ -165,11 +176,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               showAccount={!deveMostrarSidebar}
             />
 
-            <main className="flex-1 bg-background p-4 sm:p-6 lg:px-8">
+            <main
+              className={cn(
+                "flex-1 bg-background",
+                isFullScreenMap
+                  ? "relative min-h-0 overflow-hidden"
+                  : "p-4 sm:p-6 lg:px-8"
+              )}
+            >
               {renderContent()}
             </main>
 
-            <Footer />
+            {!isFullScreenMap && <Footer />}
           </div>
         </div>
       </BlockInactiveUserWrapper>

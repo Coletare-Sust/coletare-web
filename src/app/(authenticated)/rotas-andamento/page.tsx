@@ -462,7 +462,7 @@ const RotasAndamento = () => {
   const visibleTrucks = selectedTruck ? [selectedTruck] : trucks;
 
   return (
-    <div className="relative -m-4 h-[calc(100dvh-4rem)] overflow-hidden sm:-m-6 lg:-mx-8">
+    <div className="absolute inset-0">
       <div
         className="absolute inset-0"
         onPointerDownCapture={markMapMoved}
