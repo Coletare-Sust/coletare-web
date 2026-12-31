@@ -49,8 +49,9 @@ Nas telas, use as cores **por função**. Elas trocam de valor sozinhas (`src/ap
 - `ui/*` (shadcn): `sheet`, `table`, `tabs`, `select`, `tooltip`, `avatar`, `breadcrumb`, `skeleton`, `separator`. `ui/dialog` rola quando o conteúdo é alto.
 - `atoms/Button` tem `variant`: `primary` (ação principal da tela/formulário), `secondary` (ação de apoio, ex.: calcular, ativar/desativar), `outline` (cancelar, copiar, editar, rotacionar), `destructive` (excluir, revogar, suspender) e `ghost`. Use uma só `primary` por grupo de ações. `ConfirmationModal` aceita `destructive` para pintar o botão de confirmar de vermelho.
 - Notificações: `successToast` e `errorToast` (`src/hooks/useAppToast.tsx`), sobre o `ui/sonner` do shadcn. Cartão sem borda; a cor (aqua no sucesso, vermelho no erro) fica só no ícone. A barra na base mostra o tempo até fechar e pausa com o mouse em cima.
+- `molecules/ScreenMessage`: aviso no lugar da tela (acesso restrito, acesso pausado). Aceita figura, linha de apoio e ação.
 - Alvos de toque com no mínimo 44px (`min-h-11`); efeitos de hover com `scale` só em `lg:`.
 
 ## Animações
 
-Keyframes `login-*` em `globals.css` (gota, ondulação, pulso "ao vivo"). Toda animação nova deve respeitar `prefers-reduced-motion`.
+Keyframes `login-*` em `globals.css` (gota, ondulação, pulso "ao vivo") e `paused-*` (caminhão estacionado do aviso "Acesso pausado", `organisms/PausedTruckScene`). Toda animação nova deve respeitar `prefers-reduced-motion`.

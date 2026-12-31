@@ -8,6 +8,7 @@ import AuthenticatedOnlyFeatureWrapper from "@/components/templates/Authenticate
 import MainHeader from "@molecules/MainHeader/mainHeader";
 import Footer from "@molecules/Footer/footer";
 import ScreenMessage from "@molecules/ScreenMessage/screenMessage";
+import PausedTruckScene from "@organisms/PausedTruckScene";
 import Sidebar, {
   MobileSidebar,
   SidebarToggle
@@ -132,9 +133,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       return (
         <ScreenMessage
           title="Acesso pausado"
-          description={`O acesso de ${
+          description={`O plano de ${
             user.cityName ?? user.name
-          } está pausado. Existem algumas pendências no plano. Assim que forem resolvidas, tudo volta como estava; seus dados continuam guardados.`}
+          } está em pausa por causa de algumas pendências. Entre em contato com a Pegasus para resolver, e tudo volta de onde parou.`}
+          note="Seus dados continuam guardados."
+          illustration={<PausedTruckScene />}
           action={
             <Button
               buttonType="button"
