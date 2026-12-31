@@ -168,28 +168,24 @@ test("o gráfico acompanha o tema", async ({ page }) => {
   ).toHaveCSS("background-color", "rgb(196, 231, 232)");
 });
 
-test("o mapa acompanha o tema", async ({ page }) => {
-  const lastMap = () =>
+test("o mapa troca de cores com o tema, sem criar outro (cada um é cobrado)", async ({
+  page
+}) => {
+  const lands = () =>
     page.evaluate(
       () =>
         (
           window as unknown as {
-            createdMaps?: { colorScheme: string; backgroundColor?: string }[];
+            createdMaps?: { styles: { stylers: { color: string }[] }[] }[];
           }
-        ).createdMaps?.at(-1)
+        ).createdMaps?.map((map) => map.styles[0].stylers[0].color)
     );
   await login(page, "piloto@e2e.test");
   await expect(page).toHaveURL(/\/dashboard/);
   await page.goto("/rotas-andamento");
-  await expect.poll(lastMap).toMatchObject({
-    colorScheme: "LIGHT",
-    backgroundColor: "#dbe9ed"
-  });
+  await expect.poll(lands).toEqual(["#F1F4F4"]);
   await chooseTheme(page, "Escuro");
-  await expect.poll(lastMap).toMatchObject({
-    colorScheme: "DARK",
-    backgroundColor: "#00262B"
-  });
+  await expect.poll(lands).toEqual(["#003740"]);
 });
 
 test("a notificação de erro é legível no escuro", async ({ page }) => {
