@@ -17,7 +17,7 @@ const InfoTable = ({ data }: InfoTableProps) => {
       }
     });
   return (
-    <BackgroundWrapper className="space-y-3 bg-white-800 px-3 py-4 sm:px-8 sm:py-6 lg:space-y-2">
+    <BackgroundWrapper className="space-y-3 bg-background px-3 py-4 sm:px-8 sm:py-6 lg:space-y-2">
       {!sortedData || sortedData?.length === 0 ? (
         <p className="text-center"> Sem resultados! </p>
       ) : (

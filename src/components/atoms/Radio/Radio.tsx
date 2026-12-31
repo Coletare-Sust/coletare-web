@@ -18,7 +18,9 @@ const Radio = ({
         return (
           <div className="flex items-center space-x-2" key={index}>
             <RadioGroupItem value={option.value} id={option.id} />
-            <p>{option.text}</p>
+            <label htmlFor={option.id} className="cursor-pointer">
+              {option.text}
+            </label>
           </div>
         );
       })}

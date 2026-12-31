@@ -26,7 +26,13 @@ type Props = {
   onOpenMenu?: () => void;
 };
 
-const allLinks = [...linksCity, ...linksAdmin];
+/** Telas que não estão no menu, mas também têm nome no cabeçalho. */
+const pagesOutsideMenu = [
+  { url: "/veiculos", label: "Veículos" },
+  { url: "/colaboradores", label: "Colaboradores" }
+];
+
+const allLinks = [...linksCity, ...linksAdmin, ...pagesOutsideMenu];
 
 function getDetailLabel(pathname: string, baseUrl: string) {
   const rest = pathname.slice(baseUrl.length).replace(/^\//, "");
@@ -50,13 +56,13 @@ const MainHeader = ({ onOpenMenu, showAccount }: Props) => {
     : null;
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-3 border-b border-greenBlue-200/60 bg-brand-paper/90 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-3 border-b border-divider/60 bg-card/90 px-4 backdrop-blur sm:px-6">
       {onOpenMenu && (
         <button
           type="button"
           onClick={onOpenMenu}
           aria-label="Abrir menu"
-          className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-brand-deep outline-none transition-colors hover:bg-greenBebe-200 focus-visible:ring-2 focus-visible:ring-brand-aqua lg:hidden"
+          className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-heading outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand-aqua lg:hidden"
         >
           <Menu size={22} />
         </button>

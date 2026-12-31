@@ -7,7 +7,7 @@ Referência de endpoints e permissões: `coletapp-backend/docs/api-reference.md`
 | Service | Endpoints do backend | Telas |
 | --- | --- | --- |
 | `auth.ts` | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/password-reset/request`, `POST /auth/password-reset/confirm`, `POST /auth/register/{vehicle,employee,city}` | login, `/reset-password` (link do e-mail), cadastro de veículo/colaborador/município |
-| `user.ts` | `GET /user/all`, `GET /user/{id}`, `GET /user/{id}/city`, `GET /user/all-cities`, `POST /auth/register/*`, `PUT /user/{id}`, `DELETE /user/{id}` e listas por cidade (`vehicles`, `employees`, `citizens`, `.../page`) | municípios, veículos, colaboradores |
+| `user.ts` | `GET /user/all`, `GET /user/{id}`, `GET /user/{id}/city`, `GET /user/all-cities`, `GET /admin/cities/page` (Pegasus, com status), `POST /auth/register/*`, `PUT /user/{id}`, `DELETE /user/{id}` e listas por cidade (`vehicles`, `employees`, `citizens`, `.../page`) | municípios, veículos, colaboradores |
 | `route.ts` | `GET/POST /route/{cityId}/city`, `GET/PUT/DELETE /route/{id}`, `POST /route/calculate-polyline` | rotas, criar-rota |
 | `collect.ts`, `collects.ts` | `GET /collect/{cityId}/city`, `GET /collect/{id}`, `GET /collect/route/{routeId}`, `PUT /collect/{id}`, `GET /metrics/{cityId}/dashboard` | dashboard, rota, inserir-dados |
 | `ecopoint.ts` | `GET/POST /ecopoint/{cityId}/city`, `GET/PUT/DELETE /ecopoint/{id}` | ecopontos |
@@ -26,6 +26,7 @@ Notificações push: o web envia por `POST /api/notifications` (Expo Push) usand
 - Para saber de qual cidade buscar ou gravar, use `getWorkingCityId(user)` (`common/accessControl/cityScope.ts`), nunca `user.id`.
 - As telas `/equipe` e `/integracoes` só aparecem na cidade em que a Pegasus ligou `CITY_MEMBER_*` e `CITY_INTEGRATION_*` em `/permissoes`.
 - Botões de criar, editar e excluir seguem a permissão da ação. Quem não acessa o dashboard começa na primeira tela que pode ver.
+- Município inativo: 403 com `code: "CITY_INACTIVE"` em tudo, menos login, `/auth/me` e logout. `requireRole` também recusa a conta da cidade nas rotas `/api/*`.
 - `/api/email` e `/api/notifications` não aceitam `CITY_MEMBER`: nenhuma tela da equipe as usa.
 
 ## Contrato de sessão
@@ -37,7 +38,7 @@ Notificações push: o web envia por `POST /api/notifications` (Expo Push) usand
 ## Pendências da migração
 - O SDK do Firebase foi removido (#133): `Timestamp`/`DocumentData` são tipos locais e `NEXT_PUBLIC_FIREBASE_*` não é mais lido.
 - `firebaseStorage.ts` é um stub: uploads devem ir como multipart ao backend (já é assim para avisos e retiradas).
-- Edição de município (`cor`, `endereço`, `status`, `calcData`, ...) usa `PUT /user/{id}`; confirmar no backend se esses campos já são aceitos (a proposta de RBAC apontava a falta de `PUT /city/{id}`).
+- Edição de município (`cor`, `endereço`, `status`, `calcData`, ...) usa `PUT /user/{id}`. O `status` vai como booleano, e só a Pegasus pode mudá-lo.
 - Trocar checagens por `role` por checagens de permissão.
 - Persistência do cache em `localStorage` expõe dados no navegador; avaliar reduzir o que é persistido.
 - Rotas `/api/*` do Next dependem de `NEXT_PUBLIC_API_URL` apontando para o backend alcançável pelo servidor Next.

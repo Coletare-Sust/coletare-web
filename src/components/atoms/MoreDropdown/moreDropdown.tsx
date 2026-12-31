@@ -15,7 +15,7 @@ const MoreDropdown = ({ options, disabled = false }: MoraDropdownProps) => {
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger
         className={twMerge(
-          `cursor-pointer rounded-[8px]  px-[10px] py-[10px] tracking-wide text-white-1000 ${
+          `cursor-pointer rounded-[8px]  px-[10px] py-[10px] tracking-wide text-primary-foreground ${
             (options === undefined || options.length === 0 || disabled) &&
             "cursor-not-allowed opacity-60"
           }`,
@@ -32,7 +32,7 @@ const MoreDropdown = ({ options, disabled = false }: MoraDropdownProps) => {
         </span>
       </DropdownMenuTrigger>
       {options && !disabled && (
-        <DropdownMenuContent className="-translate-x-[40%] -translate-y-2 bg-[#fff] text-greenBlue-1000">
+        <DropdownMenuContent className="-translate-x-[40%] -translate-y-2 bg-popover text-heading">
           {options?.map((item, key) =>
             options.indexOf(item) === options.length - 1 ? (
               <div key={key} onClick={item.onClick}>

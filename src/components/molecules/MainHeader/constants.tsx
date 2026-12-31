@@ -222,7 +222,7 @@ export const linksAdmin: NavigationLink[] = [
     },
     alertNumber: -1,
     hiddenInSidebar: false,
-    permissions: ["CITY_READ"]
+    permissions: ["CITY_CREATE"]
   },
   {
     label: "Equipe",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import React, { useEffect } from "react";
+import React, { useEffect, type JSX } from "react";
 import FetchAuthState from "@templates/FetchAuth/fetchAuth";
 import useAuth from "@/hooks/useAuth";
 

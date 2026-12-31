@@ -1,7 +1,7 @@
 # Guia de desenvolvimento (web)
 
 ## Pré-requisitos
-Node 18+ (o Dockerfile usa Node 20), Yarn, Git. Backend rodando localmente (`coletapp-backend/docs/development.md`) ou apontando `NEXT_PUBLIC_API_URL` para um ambiente existente.
+Node 24 (o mesmo do Dockerfile e do campo `engines`, que a Vercel usa), Yarn, Git. Backend rodando localmente (`coletapp-backend/docs/development.md`) ou apontando `NEXT_PUBLIC_API_URL` para um ambiente existente.
 
 ## Setup
 ```bash
@@ -32,7 +32,7 @@ Nada sai da máquina: Google Maps é simulado, os e-mails viram arquivos e as de
 `comportamentoAtual.spec.ts` compara telas e chamadas à API com snapshots gravados. Se ele falhar, algo mudou para quem já usa o painel: só atualize com `--update-snapshots` se a mudança for intencional.
 
 ## Build e deploy
-- `Dockerfile` multi-stage (Node 20 alpine, saída `standalone`, porta 3000). As `NEXT_PUBLIC_*` entram como build args:
+- `Dockerfile` multi-stage (Node 24 alpine, saída `standalone`, porta 3000). As `NEXT_PUBLIC_*` entram como build args:
   ```bash
   docker build \
     --build-arg NEXT_PUBLIC_API_URL=https://api.exemplo \
@@ -50,6 +50,6 @@ Nada sai da máquina: Google Maps é simulado, os e-mails viram arquivos e as de
 
 ## Convenções
 - Textos de interface em português; identificadores em inglês.
-- Prettier (`trailingComma: none`) + ESLint (`next lint`).
+- Prettier (`trailingComma: none`) + ESLint 9 (`yarn lint`, regras em `eslint.config.mjs`). Avisos não barram; erros barram o `yarn build`.
 - Componentes seguem atomic design (atoms -> molecules -> organisms -> templates).
 - Dados sempre via `store/services` + `hooks/queries`; nunca `fetch` direto em componentes.

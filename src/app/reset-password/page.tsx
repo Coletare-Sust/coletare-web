@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import AuthSubmit from "@atoms/AuthSubmit";
 import PasswordField from "@molecules/AuthField/passwordField";
 import AuthShell from "@organisms/AuthShell";
+import PasswordLockScene from "@organisms/PasswordLockScene";
 import ResetPasswordSchema from "@/validations/resetPassword";
 import { confirmPasswordReset } from "@/store/services/auth";
 
@@ -117,7 +118,7 @@ function ResetPasswordContent() {
 
       <Link
         href="/"
-        className="self-center rounded text-[15px] text-brand-mint underline underline-offset-4 outline-none hover:text-white-900 focus-visible:ring-4 focus-visible:ring-brand-mint/50"
+        className="flex min-h-11 items-center self-center rounded text-[15px] text-brand-mint underline underline-offset-4 outline-none hover:text-white-900 focus-visible:ring-4 focus-visible:ring-brand-mint/50"
       >
         Voltar para o login
       </Link>
@@ -130,6 +131,7 @@ export default function ResetPasswordPage() {
     <AuthShell
       title="Crie sua senha de acesso"
       description="Use pelo menos 8 caracteres e não repita a senha de outro serviço."
+      illustration={<PasswordLockScene />}
     >
       <Suspense fallback={null}>
         <ResetPasswordContent />

@@ -1,6 +1,10 @@
 import { getApiUrl } from "@/config/api";
 
 export const AUTHORIZATION_EXPIRED_EVENT = "coletare:authorization-expired";
+export const CITY_INACTIVE_EVENT = "coletare:city-inactive";
+
+/** `code` do 403 que o backend devolve a quem é de um município inativo. */
+const CITY_INACTIVE_CODE = "CITY_INACTIVE";
 
 const publicAuthPaths = [
   "/auth/login",
@@ -42,6 +46,9 @@ export async function apiFetch<T>(
     }
 
     const error = await res.json().catch(() => ({}));
+    if (error.code === CITY_INACTIVE_CODE && typeof window !== "undefined") {
+      window.dispatchEvent(new Event(CITY_INACTIVE_EVENT));
+    }
     throw new Error(error.message ?? `HTTP ${res.status}`);
   }
 

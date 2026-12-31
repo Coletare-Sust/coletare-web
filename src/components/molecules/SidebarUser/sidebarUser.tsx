@@ -18,7 +18,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import ConfirmationModal from "@molecules/ConfirmationModal/confirmationModal";
+import ThemeSlider from "@molecules/ThemeSlider/themeSlider";
 import { cn } from "@/utils";
+import { getInitials } from "@/utils/getInitials";
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Prefeitura",
@@ -35,15 +37,6 @@ type SidebarUserProps = {
   /** Lado em que o menu abre. */
   menuSide?: "top" | "right" | "bottom";
 };
-
-function getInitials(name?: string) {
-  return (name ?? "C")
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
 
 /** Foto, nome e menu de ações da conta, no rodapé da sidebar. */
 export default function SidebarUser({
@@ -68,7 +61,7 @@ export default function SidebarUser({
   const image = user.image as string | null;
 
   const avatar = (
-    <Avatar className="h-10 w-10 shrink-0 border-2 border-brand-paper ring-2 ring-brand-aqua">
+    <Avatar className="h-10 w-10 shrink-0 border-2 border-card ring-2 ring-brand-aqua">
       {image ? <AvatarImage src={image} alt={user.name} /> : null}
       <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
     </Avatar>
@@ -80,7 +73,7 @@ export default function SidebarUser({
         <DropdownMenuTrigger
           aria-label="Menu da conta"
           className={cn(
-            "flex w-full items-center rounded-xl p-2 text-left outline-none transition-colors hover:bg-greenBebe-200 focus-visible:ring-2 focus-visible:ring-brand-aqua data-[state=open]:bg-greenBebe-200",
+            "flex w-full items-center rounded-xl p-2 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand-aqua data-[state=open]:bg-muted",
             collapsed ? "justify-center" : "gap-3"
           )}
         >
@@ -88,16 +81,16 @@ export default function SidebarUser({
           {!collapsed && (
             <>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-brand-deep">
+                <span className="block truncate text-sm font-semibold text-heading">
                   {user.name}
                 </span>
                 {(user.email || roleLabel) && (
-                  <span className="block truncate text-xs text-brand-ink">
+                  <span className="block truncate text-xs text-muted-foreground">
                     {user.email ?? roleLabel}
                   </span>
                 )}
               </span>
-              <ChevronsUpDown className="h-4 w-4 shrink-0 text-brand-ink" />
+              <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
             </>
           )}
         </DropdownMenuTrigger>
@@ -116,20 +109,22 @@ export default function SidebarUser({
           <DropdownMenuLabel className="flex items-center gap-3 p-2 font-normal">
             {avatar}
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-brand-deep">
+              <span className="block truncate text-sm font-semibold text-heading">
                 {user.name}
               </span>
               {roleLabel && (
-                <span className="block truncate text-xs text-brand-ink">
+                <span className="block truncate text-xs text-muted-foreground">
                   {roleLabel}
                 </span>
               )}
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <ThemeSlider />
+          <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem
-              className="min-h-11 cursor-pointer gap-2 rounded-lg text-brand-deep"
+              className="min-h-11 cursor-pointer gap-2 rounded-lg text-heading"
               onSelect={() => setIsLogoutModalOpen(true)}
             >
               <LogOut size={18} />

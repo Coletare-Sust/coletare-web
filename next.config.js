@@ -61,6 +61,8 @@ const nextConfig = {
     ]
   },
   output: "standalone",
+  // Sem isto o `next dev` cria um AGENTS.md na raiz; as orientações do projeto ficam no CLAUDE.md.
+  agentRules: false,
   env: {
     NEXT_PUBLIC_BUILD_ID: buildId
   },

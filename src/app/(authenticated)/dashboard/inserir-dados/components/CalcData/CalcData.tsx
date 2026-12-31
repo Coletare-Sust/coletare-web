@@ -45,9 +45,9 @@ const CalcData = ({ cityId }: CalcDataProps) => {
   }, [city, reset]);
 
   return (
-    <form className="space-y-12 rounded-lg bg-white-800 p-8">
+    <form className="space-y-12 rounded-lg bg-background p-4 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-12">
+        <div className="flex flex-wrap items-center gap-4 sm:gap-12">
           <Subtitle className="text-[28px]">Dados para cálculo</Subtitle>
           <DatePicker
             disabled
@@ -57,11 +57,11 @@ const CalcData = ({ cityId }: CalcDataProps) => {
             classNameButton="opacity-50 cursor-not-allowed pointer-events-none"
           />
         </div>
-        <p className="max-w-xs text-right text-sm text-greenDark-800">
+        <p className="max-w-xs text-sm text-muted-foreground sm:text-right">
           A atualização destes valores ainda não está disponível no painel.
         </p>
       </div>
-      <div className="mt-4 flex gap-12">
+      <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:gap-12">
         <LateralInputField
           label={
             <>
@@ -69,7 +69,7 @@ const CalcData = ({ cityId }: CalcDataProps) => {
             </>
           }
           placeholder="Digite um valor"
-          className="w-full text-center sm:w-[150px]"
+          className="w-full text-center sm:w-[130px]"
           formErrorLabelClassName="self-end"
           name="landfillDelivery"
           formRegister={register}
@@ -83,7 +83,7 @@ const CalcData = ({ cityId }: CalcDataProps) => {
             </>
           }
           placeholder="Digite um valor"
-          className="w-full text-center sm:w-[150px]"
+          className="w-full text-center sm:w-[130px]"
           formErrorLabelClassName="self-end"
           name="fuel"
           formRegister={register}

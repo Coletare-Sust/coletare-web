@@ -35,11 +35,12 @@ const InserirDadosRota = () => {
     <section style={wrapper} className="space-y-[64px] py-[77px]">
       <Title
         className={`flex cursor-pointer items-center gap-2 hover:underline ${
-          isAdmin && "text-greenDark-1000"
+          isAdmin && "text-foreground"
         }`}
         onClick={() => router.back()}
       >
-        <ChevronLeft size={32} /> Inserir dados de rotas - {cityName}
+        <ChevronLeft size={32} className="shrink-0" /> Inserir dados de rotas -{" "}
+        {cityName}
       </Title>
       {isAdmin && <CalcData cityId={cityId as string} />}
       <AllRoutes isAdmin={isAdmin} />

@@ -44,14 +44,11 @@ const FilterBar = ({
   const cityName = cities?.find((item) => item.id === cityId)?.name as string;
   const { data: routes } = useAllRoutes(cityId as string);
   const routesSearchDropdownOptions = routes?.map((route) => ({
-    value: route.name.toLowerCase(),
+    value: route.id,
     label: route.name
   }));
   const [routeValue, setRouteValue] = useState<string>("");
-  const routeLabel = routesSearchDropdownOptions?.find(
-    (item) => item.value === routeValue
-  )?.label;
-  const routeId = routes?.find((item) => item.name === routeLabel)?.id;
+  const routeId = routes?.find((item) => item.id === routeValue)?.id;
 
   const collectsByRoute = cityCollects?.filter(
     (collect) => collect.routeId === routeId
@@ -134,13 +131,15 @@ const FilterBar = ({
       className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
       onSubmit={(e) => handleSubmit(e)}
     >
-      <SearchDropdown
-        placeholder="Pesquisar rota ..."
-        options={routesSearchDropdownOptions}
-        value={routeValue}
-        setValue={setRouteValue}
-      />
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:gap-6 xl:gap-16">
+      {hasPermission(user, "ROUTE_READ") && (
+        <SearchDropdown
+          placeholder="Pesquisar rota ..."
+          options={routesSearchDropdownOptions}
+          value={routeValue}
+          setValue={setRouteValue}
+        />
+      )}
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:gap-6 xl:gap-16">
         {pathname !== "/rotas" && (routeValue !== "" || alwaysOpen) && (
           <DatePicker date={date} setDate={setDate} activeDays={activeDays} />
         )}
@@ -161,7 +160,7 @@ const FilterBar = ({
               width={32}
               height={32}
               alt="Ícone de fechar "
-              className="cursor-pointer opacity-80 transition-all hover:scale-[105%] hover:opacity-100"
+              className="cursor-pointer opacity-80 transition-all hover:scale-[105%] hover:opacity-100 dark:brightness-0 dark:invert"
               onClick={() => handleRemove()}
             />
           </div>

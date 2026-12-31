@@ -6,6 +6,13 @@ export default function FormErrorLabel({
   className
 }: FormErrorProps) {
   return (
-    <p className={twMerge("text-xs text-red-600", className)}>{children}</p>
+    <p
+      className={twMerge(
+        "text-xs text-red-600 dark:text-destructive",
+        className
+      )}
+    >
+      {children}
+    </p>
   );
 }

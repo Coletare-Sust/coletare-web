@@ -4,7 +4,9 @@ import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { twMerge } from "tailwind-merge";
-import { GoogleMap, Marker } from "@react-google-maps/api";
+import { Marker } from "@react-google-maps/api";
+import AppMap from "@molecules/AppMap/appMap";
+import { reverseGeocode } from "@/utils/reverseGeocode";
 
 import Title from "@atoms/Title/title";
 import InputField from "@molecules/InputField/inputField";
@@ -92,21 +94,13 @@ const CriarEcopontoPage = () => {
       setLng(String(clickedLng));
       setMarkerPosition({ lat: clickedLat, lng: clickedLng });
 
-      const geocoder = new window.google.maps.Geocoder();
-
-      geocoder.geocode(
-        { location: { lat: clickedLat, lng: clickedLng } },
-        (results, status) => {
-          if (status === "OK" && results && results[0]) {
-            setDescription(results[0].formatted_address);
-          } else {
-            setDescription(
-              `Localização selecionada (${clickedLat.toFixed(
-                4
-              )}, ${clickedLng.toFixed(4)})`
-            );
-          }
-        }
+      reverseGeocode({ lat: clickedLat, lng: clickedLng }).then((found) =>
+        setDescription(
+          found ??
+            `Localização selecionada (${clickedLat.toFixed(
+              4
+            )}, ${clickedLng.toFixed(4)})`
+        )
       );
     }
   }, []);
@@ -193,22 +187,17 @@ const CriarEcopontoPage = () => {
   };
 
   return (
-    <div className="relative -m-4 h-[calc(100dvh-4rem)] overflow-hidden sm:-m-6">
+    <div className="absolute inset-0">
       <>
         <div className="absolute inset-0 h-full w-full">
-          <GoogleMap
+          <AppMap
             onLoad={onMapLoad}
-            mapContainerStyle={{ width: "100%", height: "100%" }}
             center={initialCenter}
             zoom={15}
             onClick={handleMapClick}
-            options={{
-              disableDefaultUI: true,
-              zoomControl: true
-            }}
           >
             {markerPosition && <Marker position={markerPosition} />}
-          </GoogleMap>
+          </AppMap>
         </div>
 
         <MapPanel
@@ -218,7 +207,7 @@ const CriarEcopontoPage = () => {
           <div
             className={twMerge(
               "max-h-[50dvh] w-full overflow-y-auto p-5 font-medium",
-              "lg:h-full lg:max-h-none lg:rounded-xl lg:bg-white-1000 lg:p-8 lg:shadow-2xl"
+              "lg:h-full lg:max-h-none lg:rounded-xl lg:bg-card lg:p-8 lg:shadow-2xl"
             )}
           >
             <Title className="mb-8 flex items-center gap-2 text-2xl">
@@ -228,13 +217,15 @@ const CriarEcopontoPage = () => {
                 width={13}
                 alt="Seta"
                 onClick={() => router.back()}
-                className="cursor-pointer"
+                className="cursor-pointer dark:invert"
               />
               {isEdit ? "Editar Ecoponto" : "Novo Ecoponto"}
             </Title>
 
             {isEdit && loadingEcopoint ? (
-              <p className="text-center text-gray-500">Carregando dados...</p>
+              <p className="text-center text-muted-foreground">
+                Carregando dados...
+              </p>
             ) : (
               <form
                 className="flex flex-col gap-6"
@@ -243,7 +234,7 @@ const CriarEcopontoPage = () => {
                   handleSubmit();
                 }}
               >
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   Clique no mapa para definir a localização ou busque o
                   endereço.
                 </p>
@@ -265,7 +256,7 @@ const CriarEcopontoPage = () => {
                 />
 
                 <div className="flex flex-col gap-2">
-                  <label className="font-medium text-greenDark-800">
+                  <label className="font-medium text-muted-foreground">
                     Tipo de Resíduo
                   </label>
                   <Dropdown

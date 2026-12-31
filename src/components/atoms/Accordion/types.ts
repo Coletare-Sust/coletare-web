@@ -13,5 +13,4 @@ export interface AccordionChildrenProps {
   itemClassName?: string;
   openItem?: string;
   setOpenItem?: (value: string) => void;
-  isRoute?: boolean;
 }

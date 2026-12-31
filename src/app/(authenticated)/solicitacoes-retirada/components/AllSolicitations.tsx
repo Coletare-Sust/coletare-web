@@ -9,6 +9,7 @@ import LoadingComponent from "@atoms/Loading/loading";
 import InfoTable from "@molecules/InfoTable/infoTable";
 import PaginationControls from "@/components/molecules/PaginationControls/paginationControls";
 import usePaginatedWithdrawalsRequests from "@/hooks/queries/usePaginatedWithdrawalsRequests";
+import { scrollToTop } from "@/utils/scrollToTop";
 import { RESIDUE_TYPE_LABELS } from "@/common/mappers/backendEnums";
 
 const PAGE_SIZE = 10;
@@ -54,7 +55,7 @@ const AllSolicitations = () => {
           scroll: false
         }
       );
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToTop();
     }
   }));
 

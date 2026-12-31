@@ -23,7 +23,7 @@ const RadioDropdown = ({
     <DropdownMenu modal={false} open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger
         className={twMerge(
-          `cursor-pointer rounded-[8px] border border-greenBlue-1000 bg-greenBebe-200 px-[12px] py-[8px] text-center text-xs font-medium tracking-wide text-greenBlue-1000 ${
+          `cursor-pointer rounded-[8px] border border-heading bg-muted px-[12px] py-[8px] text-center text-xs font-medium tracking-wide text-heading ${
             (active === undefined || disabled) &&
             "cursor-not-allowed opacity-60"
           }`,
@@ -33,7 +33,7 @@ const RadioDropdown = ({
       >
         {children}
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="bg-[#fff] text-greenBlue-1000">
+      <DropdownMenuContent className="bg-popover text-heading">
         <DropdownMenuItem className="cursor-pointer justify-start">
           <Radio
             orientation="vertical"

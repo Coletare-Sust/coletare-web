@@ -7,6 +7,9 @@ import {
 
 import type { CollectEntity } from "@common/entities/Collect";
 import { getAllCollectsByCity } from "@/store/services/collects";
+import useAuth from "@/hooks/useAuth";
+import useProfile from "@/hooks/queries/useProfile";
+import { hasPermission } from "@/common/accessControl/permissions";
 import type { DocumentData } from "@/common/entities/documentData";
 
 // Get de todas as cidades (que no caso são users).
@@ -23,13 +26,17 @@ const useAllCollectsByCity = <T = CollectEntity[]>(
   cityId: string,
   select?: (data: DocumentData) => T
 ) => {
+  const { userUid } = useAuth();
+  const { data: user } = useProfile(userUid);
+
   return useQuery(
     getAllCollectsQueryKey(cityId),
     getAllCollectsQueryFn(cityId),
     {
       select,
       staleTime: FORTY_FIVE_MINUTES_IN_MS,
-      cacheTime: ONE_DAY_IN_MS
+      cacheTime: ONE_DAY_IN_MS,
+      enabled: !!cityId && hasPermission(user, "COLLECT_READ")
     }
   );
 };

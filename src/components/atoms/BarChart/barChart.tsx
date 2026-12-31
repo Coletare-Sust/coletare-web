@@ -5,10 +5,10 @@ import ChartDataLabels from "chartjs-plugin-datalabels";
 import "chart.js/auto";
 import { twMerge } from "tailwind-merge";
 import { monthsArray } from "@/common/constants/chartData";
+import useChartColors from "@/hooks/useChartColors";
 import useMediaQuery from "@/hooks/useMediaQuery";
 
 import { BarChartProps } from "./types";
-import { generateColorsBarChart } from "./generateColorsBarChart";
 
 function BarChart({
   barLabel,
@@ -17,7 +17,7 @@ function BarChart({
   labelsX = monthsArray,
   barThickness = 50
 }: BarChartProps) {
-  const bgColors = generateColorsBarChart(chartData.length);
+  const colors = useChartColors();
   const compact = useMediaQuery("(max-width: 639px)");
   const tickSize = compact ? 12 : 18;
   return (
@@ -35,14 +35,16 @@ function BarChart({
                 align: "top",
                 offset: compact ? 2 : 4,
                 font: { size: compact ? 11 : 13, weight: 600 },
-                color: "#004A55",
+                color: colors.text,
                 formatter: (value) => {
                   return parseFloat(value).toFixed(2).replace(".", ",");
                 }
               },
               label: barLabel,
               data: chartData,
-              backgroundColor: bgColors,
+              backgroundColor: chartData.map(
+                (_, index) => colors.series[index % colors.series.length]
+              ),
               borderWidth: 1,
               barThickness: compact ? 22 : barThickness // Ajuste aqui a largura das barras conforme necessário
             }
@@ -61,7 +63,7 @@ function BarChart({
                 display: false // Não exibir linhas de grade para o eixo X,
               },
               ticks: {
-                color: "#004A55",
+                color: colors.text,
                 font: {
                   size: tickSize,
                   weight: 500
@@ -71,10 +73,11 @@ function BarChart({
             y: {
               grid: {
                 display: true, // Exibir linhas de grade para o eixo Y
+                color: colors.grid,
                 drawTicks: false // Não desenhar os ticks do eixo Y
               },
               ticks: {
-                color: "#004A55",
+                color: colors.text,
                 padding: compact ? 10 : 20,
                 font: {
                   size: tickSize,

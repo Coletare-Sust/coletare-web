@@ -2,7 +2,7 @@ import { getFuelTypeLabel } from "@/common/mappers/backendEnums";
 import type { BiomassOutput } from "@/store/services/biomass";
 
 const BiomassSummary = ({ biomass }: { biomass: BiomassOutput }) => (
-  <dl className="grid grid-cols-2 gap-4 text-greenDark-800">
+  <dl className="grid grid-cols-2 gap-4 text-muted-foreground">
     <div>
       <dt className="font-semibold">Composição</dt>
       <dd>

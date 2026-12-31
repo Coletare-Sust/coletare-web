@@ -21,6 +21,7 @@ import { wrapper } from "@/common/constants/wrapper";
 import { createUser, updateUser } from "@/store/services/user";
 import { queryClient } from "@/store/providers/queryClient";
 import { ColorsOptions } from "@/common/entities/colors";
+import { CityStatus } from "@/common/entities/user";
 
 import { colors, inputsData } from "./constants";
 import Radio from "@/components/atoms/Radio/Radio";
@@ -51,7 +52,7 @@ const Cadastrar = () => {
     values: city
       ? {
           name: city?.name ?? "",
-          password: "asdfasdf1" ?? "",
+          password: "asdfasdf1",
           facilitatorName: city?.facilitatorName ?? "",
           email: city?.email ?? "",
           supportEmail: city?.supportEmail ?? "",
@@ -209,7 +210,7 @@ const Cadastrar = () => {
     <section style={wrapper} className="space-y-[32px] ">
       <Title>
         <div
-          className="flex cursor-pointer items-center gap-2 text-greenDark-1000 hover:underline"
+          className="flex cursor-pointer items-center gap-2 text-foreground hover:underline"
           onClick={() => router.back()}
         >
           <ChevronLeft size={32} />
@@ -268,7 +269,7 @@ const Cadastrar = () => {
                         key={key}
                         className={`rounded-md border-2 ${
                           color === item.name
-                            ? " border-black/40"
+                            ? "border-black/40 dark:border-heading"
                             : "border-transparent"
                         }`}
                       >
@@ -304,16 +305,20 @@ const Cadastrar = () => {
                           }}
                         />
                         <div className="space-y-2">
-                          <p className="text-sm font-medium text-gray-700">
+                          <p className="text-sm font-medium text-muted-foreground">
                             Status
                           </p>
                           <Radio
                             value={watch("status")}
-                            onValueChange={(value) => setValue("status", value)}
+                            onValueChange={(value) =>
+                              setValue("status", value as CityStatus, {
+                                shouldValidate: true
+                              })
+                            }
                             options={statusOptions}
                           />
                           {errors.status && (
-                            <span className="text-sm text-red-500">
+                            <span className="text-sm text-red-500 dark:text-destructive">
                               {errors.status.message?.toString()}
                             </span>
                           )}
@@ -337,7 +342,7 @@ const Cadastrar = () => {
               </div>
             </div>
             {city && (
-              <p className="max-w-[724px] text-center text-sm text-greenDark-800">
+              <p className="max-w-[724px] text-center text-sm text-muted-foreground">
                 A imagem do município ainda não pode ser alterada por aqui.
               </p>
             )}
