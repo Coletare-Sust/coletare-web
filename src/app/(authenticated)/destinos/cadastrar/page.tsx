@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { twMerge } from "tailwind-merge";
 import { Marker } from "@react-google-maps/api";
-import ThemedMap from "@atoms/ThemedMap/themedMap";
+import AppMap from "@molecules/AppMap/appMap";
+import { reverseGeocode } from "@/utils/reverseGeocode";
 
 import Title from "@atoms/Title/title";
 import InputField from "@molecules/InputField/inputField";
@@ -28,12 +29,6 @@ import {
 import type { DisposalSiteType } from "@/store/services/disposalSite";
 
 const initialCenter = { lat: -8.05224, lng: -34.928612 };
-
-// Fora do componente: um objeto novo a cada render faria o GoogleMap chamar setOptions sempre.
-const mapOptions: google.maps.MapOptions = {
-  disableDefaultUI: true,
-  zoomControl: true
-};
 
 const CadastrarDestinoPage = () => {
   const router = useRouter();
@@ -83,19 +78,13 @@ const CadastrarDestinoPage = () => {
 
     setPosition({ lat: clickedLat, lng: clickedLng });
 
-    new window.google.maps.Geocoder().geocode(
-      { location: { lat: clickedLat, lng: clickedLng } },
-      (results, status) => {
-        if (status === "OK" && results && results[0]) {
-          setAddress(results[0].formatted_address);
-        } else {
-          setAddress(
-            `Localização selecionada (${clickedLat.toFixed(
-              4
-            )}, ${clickedLng.toFixed(4)})`
-          );
-        }
-      }
+    reverseGeocode({ lat: clickedLat, lng: clickedLng }).then((found) =>
+      setAddress(
+        found ??
+          `Localização selecionada (${clickedLat.toFixed(
+            4
+          )}, ${clickedLng.toFixed(4)})`
+      )
     );
   }, []);
 
@@ -163,16 +152,14 @@ const CadastrarDestinoPage = () => {
   return (
     <div className="relative -m-4 h-[calc(100dvh-4rem)] overflow-hidden sm:-m-6">
       <div className="absolute inset-0 h-full w-full">
-        <ThemedMap
+        <AppMap
           onLoad={setMap}
-          mapContainerStyle={{ width: "100%", height: "100%" }}
           center={initialCenter}
           zoom={15}
           onClick={handleMapClick}
-          options={mapOptions}
         >
           {position && <Marker position={position} />}
-        </ThemedMap>
+        </AppMap>
       </div>
 
       <MapPanel

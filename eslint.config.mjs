@@ -17,6 +17,25 @@ export default defineConfig([
     }
   },
   {
+    files: ["src/**"],
+    ignores: ["src/components/molecules/AppMap/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@react-google-maps/api",
+              importNames: ["GoogleMap"],
+              message:
+                "Cada mapa criado é cobrado. Use `AppMap`, que reaproveita os existentes."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
     // O `use` das fixtures do Playwright não é o hook do React.
     files: ["e2e/**"],
     rules: { "react-hooks/rules-of-hooks": "off" }

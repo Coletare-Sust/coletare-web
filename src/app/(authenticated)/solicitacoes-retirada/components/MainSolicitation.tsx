@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { Marker } from "@react-google-maps/api";
-import ThemedMap from "@atoms/ThemedMap/themedMap";
+import AppMap from "@molecules/AppMap/appMap";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ptBR } from "date-fns/locale";
 import { format } from "date-fns";
@@ -88,11 +88,6 @@ const Solicitations = () => {
           }
         ]
       : [];
-
-  const [, setMap] = useState<google.maps.Map>();
-  const onMapLoad = (map: google.maps.Map) => {
-    setMap(map);
-  };
 
   const dropdownOptions = cities?.map((city) => ({
     label: city.name,
@@ -209,9 +204,7 @@ const Solicitations = () => {
                 <div className="flex h-[320px] w-full items-center justify-center sm:h-[420px] xl:h-[518px]">
                   {!isViewingImage ? (
                     <>
-                      <ThemedMap
-                        onLoad={onMapLoad}
-                        mapContainerStyle={{ width: "100%", height: "100%" }}
+                      <AppMap
                         center={{
                           lat: filteredData.latitude,
                           lng: filteredData.longitude
@@ -229,7 +222,7 @@ const Solicitations = () => {
                             fontSize: "12px"
                           }}
                         />
-                      </ThemedMap>
+                      </AppMap>
                     </>
                   ) : (
                     <Image

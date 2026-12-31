@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { twMerge } from "tailwind-merge";
 import { Marker } from "@react-google-maps/api";
-import ThemedMap from "@atoms/ThemedMap/themedMap";
+import AppMap from "@molecules/AppMap/appMap";
+import { reverseGeocode } from "@/utils/reverseGeocode";
 
 import Title from "@atoms/Title/title";
 import InputField from "@molecules/InputField/inputField";
@@ -31,8 +32,6 @@ const initialCenter = {
   lat: -8.05224,
   lng: -34.928612
 };
-
-const mapOptions = { disableDefaultUI: true, zoomControl: true };
 
 const CriarEcopontoPage = () => {
   // Removemos o useJsApiLoader daqui
@@ -95,21 +94,13 @@ const CriarEcopontoPage = () => {
       setLng(String(clickedLng));
       setMarkerPosition({ lat: clickedLat, lng: clickedLng });
 
-      const geocoder = new window.google.maps.Geocoder();
-
-      geocoder.geocode(
-        { location: { lat: clickedLat, lng: clickedLng } },
-        (results, status) => {
-          if (status === "OK" && results && results[0]) {
-            setDescription(results[0].formatted_address);
-          } else {
-            setDescription(
-              `Localização selecionada (${clickedLat.toFixed(
-                4
-              )}, ${clickedLng.toFixed(4)})`
-            );
-          }
-        }
+      reverseGeocode({ lat: clickedLat, lng: clickedLng }).then((found) =>
+        setDescription(
+          found ??
+            `Localização selecionada (${clickedLat.toFixed(
+              4
+            )}, ${clickedLng.toFixed(4)})`
+        )
       );
     }
   }, []);
@@ -199,16 +190,14 @@ const CriarEcopontoPage = () => {
     <div className="relative -m-4 h-[calc(100dvh-4rem)] overflow-hidden sm:-m-6">
       <>
         <div className="absolute inset-0 h-full w-full">
-          <ThemedMap
+          <AppMap
             onLoad={onMapLoad}
-            mapContainerStyle={{ width: "100%", height: "100%" }}
             center={initialCenter}
             zoom={15}
             onClick={handleMapClick}
-            options={mapOptions}
           >
             {markerPosition && <Marker position={markerPosition} />}
-          </ThemedMap>
+          </AppMap>
         </div>
 
         <MapPanel

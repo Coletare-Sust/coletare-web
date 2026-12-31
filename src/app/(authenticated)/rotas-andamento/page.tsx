@@ -1,20 +1,14 @@
 "use client";
 
 import MapPanel from "@/components/molecules/MapPanel/mapPanel";
-import {
-  Marker,
-  Polyline,
-  OverlayView,
-  OverlayViewF
-} from "@react-google-maps/api";
-import ThemedMap from "@atoms/ThemedMap/themedMap";
-import { brandColors } from "@/common/constants/brandColors";
+import AppMap from "@molecules/AppMap/appMap";
 import useIsDark from "@/hooks/useIsDark";
-import { liveMapOptions } from "./mapOptions";
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { ChevronRight, Truck } from "lucide-react";
 import Title from "@/components/atoms/Title/title";
-import PlaybackPosition from "@/components/molecules/PlaybackPosition/playbackPosition";
+import TruckLayer from "./components/truckLayer";
+import { fitTrucks } from "./camera";
+import { LiveTruck } from "./types";
 
 import { Client, ReconnectionTimeMode } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
@@ -26,42 +20,17 @@ import useRoutes from "@hooks/queries/useAllRoutes";
 import { successToast } from "@/hooks/useAppToast";
 import { getCollect } from "@/store/services/collect";
 
-import { decodePolyline } from "@utils/decodePolyline";
-import {
-  getRoutePointHeading,
-  isRoutePoint,
-  normalizeRoutePoint,
-  RoutePoint
-} from "@/utils/coordinates";
+import { getRoutePointHeading } from "@/utils/coordinates";
 import {
   isNewerFix,
   PayloadPoint,
   payloadPoints,
   timedRoutePath
 } from "@/utils/liveTrack";
-import { mergePlaybackPoints, TimedPoint } from "@/utils/livePlayback";
+import { mergePlaybackPoints } from "@/utils/livePlayback";
 import { RouteEntity } from "@/common/entities/route";
 import { getApiUrl } from "@/config/api";
 import { apiFetch, AUTHORIZATION_EXPIRED_EVENT } from "@/utils/apiFetch";
-
-interface LiveTruck {
-  id: string;
-  lat: number;
-  lng: number;
-  carPlate: string;
-  vehicleName: string;
-  routeId: string;
-  /** Trajeto já percorrido (antes dos pontos em reprodução). */
-  routePath: RoutePoint[];
-  /** Pontos recentes, com horário do GPS, que o marcador percorre com alguns segundos de atraso. */
-  playback: TimedPoint[];
-  heading: number;
-  lastSeenAt: number;
-  /** Horário (ms) do GPS do último fix aplicado; mensagens com fix mais antigo são ignoradas. */
-  lastRecordedAt: number | null;
-  /** O backend não mandou o trajeto completo: buscar em `GET /collect/{id}/track`. */
-  needsHistory: boolean;
-}
 
 interface LiveLocationPayload {
   collectId: string;
@@ -92,6 +61,10 @@ const SIGNAL_CLOCK_INTERVAL_MS = 5 * 1000;
 const LIVE_TRUCK_CLEANUP_INTERVAL_MS = 15 * 1000;
 const COLLECT_STATUS_RECONCILIATION_MS = 30 * 1000;
 const FOLLOW_ZOOM = 16;
+// Mais longe que isso, não se veem as ruas: ao escolher um caminhão, aproxima.
+const MIN_FOLLOW_ZOOM = 15;
+// Permite ver o município inteiro, inclusive a zona rural.
+const MIN_ZOOM = 9;
 const STOMP_RECONNECT_BASE_DELAY_MS = 3000;
 const STOMP_RECONNECT_MAX_DELAY_MS = 30 * 1000;
 // Depois de N handshakes seguidos sem sucesso (ex.: JWT de 1 h expirou e o /ws responde 401),
@@ -125,47 +98,25 @@ function hasCollectEnded(payload: LiveLocationPayload) {
 
 const RotasAndamento = () => {
   const isDark = useIsDark();
-  const mapOptions = useMemo(() => liveMapOptions(isDark), [isDark]);
-  const mapRef = useRef<google.maps.Map | null>(null);
+  const [map, setMap] = useState<google.maps.Map | null>(null);
 
   const { userUid } = useAuth();
   const { data: user } = useProfile(userUid);
   const { data: city } = useCity(user?.cityId ?? null);
 
   const [trucks, setTrucks] = useState<LiveTruck[]>([]);
-  const [hoveredTruck, setHoveredTruck] = useState<LiveTruck | null>(null);
+  // `null`: todos os caminhões.
   const [selectedTruckId, setSelectedTruckId] = useState<string | null>(null);
 
   const [center, setCenter] = useState(defaultMapCenter);
-  const [mapZoom, setMapZoom] = useState(FOLLOW_ZOOM);
   const locationStatus = useRef<"pending" | "success" | "error">("pending");
-  const selectedTruckIdRef = useRef<string | null>(null);
+  // A pessoa mexeu no mapa: a visão de todos para de se reenquadrar sozinha.
+  const hasMovedMapRef = useRef(false);
   const trucksRef = useRef<LiveTruck[]>([]);
   const endedCollectIdsRef = useRef(new Set<string>());
 
   const cityId = user?.cityId;
   const { data: allRoutes } = useRoutes(cityId ?? "");
-
-  const onMapLoad = (map: google.maps.Map) => {
-    mapRef.current = map;
-  };
-
-  // Guarda onde o usuário deixou o mapa, para qualquer re-render reaplicar essa posição.
-  const onMapDragEnd = () => {
-    const nextCenter = mapRef.current?.getCenter();
-
-    if (nextCenter) {
-      setCenter({ lat: nextCenter.lat(), lng: nextCenter.lng() });
-    }
-  };
-
-  const onMapZoomChanged = () => {
-    const nextZoom = mapRef.current?.getZoom();
-
-    if (nextZoom) {
-      setMapZoom(nextZoom);
-    }
-  };
 
   const routesMap = useMemo(() => {
     if (!allRoutes) return {};
@@ -181,17 +132,22 @@ const RotasAndamento = () => {
     [selectedTruckId, trucks]
   );
 
-  const focusTruck = (truck: LiveTruck) => {
-    const position = { lat: truck.lat, lng: truck.lng };
+  const focusTruck = useCallback(
+    (truck: LiveTruck) => {
+      setSelectedTruckId(truck.id);
+      map?.panTo({ lat: truck.lat, lng: truck.lng });
+      if ((map?.getZoom() ?? FOLLOW_ZOOM) < MIN_FOLLOW_ZOOM) {
+        map?.setZoom(FOLLOW_ZOOM);
+      }
+    },
+    [map]
+  );
 
-    setSelectedTruckId(truck.id);
-    setCenter(position);
-    mapRef.current?.panTo(position);
+  const showAllTrucks = () => {
+    hasMovedMapRef.current = false;
+    setSelectedTruckId(null);
+    if (map) fitTrucks(map, trucksRef.current);
   };
-
-  useEffect(() => {
-    selectedTruckIdRef.current = selectedTruckId;
-  }, [selectedTruckId]);
 
   useEffect(() => {
     trucksRef.current = trucks;
@@ -202,7 +158,7 @@ const RotasAndamento = () => {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           locationStatus.current = "success";
-          if (selectedTruckIdRef.current) return;
+          if (trucksRef.current.length) return;
 
           setCenter({
             lat: position.coords.latitude,
@@ -211,11 +167,7 @@ const RotasAndamento = () => {
         },
         () => {
           locationStatus.current = "error";
-          if (
-            !selectedTruckIdRef.current &&
-            city?.latitude &&
-            city?.longitude
-          ) {
+          if (!trucksRef.current.length && city?.latitude && city?.longitude) {
             setCenter({ lat: city.latitude, lng: city.longitude });
           }
         }
@@ -228,11 +180,11 @@ const RotasAndamento = () => {
       city?.latitude &&
       city?.longitude &&
       locationStatus.current !== "success" &&
-      !selectedTruckId
+      !trucksRef.current.length
     ) {
       setCenter({ lat: city.latitude, lng: city.longitude });
     }
-  }, [city?.latitude, city?.longitude, selectedTruckId]);
+  }, [city?.latitude, city?.longitude]);
 
   useEffect(() => {
     if (!user?.cityId) return;
@@ -490,279 +442,150 @@ const RotasAndamento = () => {
     return () => window.clearInterval(interval);
   }, []);
 
+  // O caminhão acompanhado terminou a coleta ou ficou sem sinal: volta para todos.
   useEffect(() => {
-    setSelectedTruckId((currentId) => {
-      if (currentId && trucks.some((truck) => truck.id === currentId)) {
-        return currentId;
-      }
+    if (!selectedTruckId || selectedTruck) return;
+    hasMovedMapRef.current = false;
+    setSelectedTruckId(null);
+  }, [selectedTruckId, selectedTruck]);
 
-      return trucks[0]?.id ?? null;
-    });
-  }, [trucks]);
-
-  // Centraliza apenas quando o veículo selecionado muda. Reagir a cada posição nova
-  // (selectedTruck é recriado a cada mensagem) devolvia a câmera ao caminhão e
-  // descartava o pan/zoom que o usuário tinha escolhido.
+  // Reenquadra quando um caminhão entra ou sai, e não a cada posição nova.
+  const truckIds = trucks.map((truck) => truck.id).join("|");
   useEffect(() => {
-    if (!selectedTruckId) return;
+    if (!map || selectedTruckId || hasMovedMapRef.current) return;
+    fitTrucks(map, trucksRef.current);
+  }, [map, selectedTruckId, truckIds]);
 
-    const truck = trucksRef.current.find((item) => item.id === selectedTruckId);
-    if (!truck) return;
-
-    const position = { lat: truck.lat, lng: truck.lng };
-    setCenter(position);
-    mapRef.current?.panTo(position);
-  }, [selectedTruckId]);
+  const markMapMoved = () => {
+    hasMovedMapRef.current = true;
+  };
+  const visibleTrucks = selectedTruck ? [selectedTruck] : trucks;
 
   return (
-    <div className="w-full">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4">
-        <header className="flex flex-col gap-1 px-1 sm:flex-row sm:items-end sm:justify-between">
-          <Title>Monitoramento de Rotas</Title>
-          <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-            <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-              <span className="login-live absolute inline-flex h-full w-full rounded-full bg-brand-aqua" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-brand-aqua" />
-            </span>
-            {trucks.length} veiculos ativos
-          </p>
-        </header>
+    <div className="relative -m-4 h-[calc(100dvh-4rem)] overflow-hidden sm:-m-6 lg:-mx-8">
+      <div
+        className="absolute inset-0"
+        onPointerDownCapture={markMapMoved}
+        onWheelCapture={markMapMoved}
+      >
+        <AppMap
+          onLoad={setMap}
+          center={center}
+          zoom={FOLLOW_ZOOM}
+          minZoom={MIN_ZOOM}
+        >
+          {visibleTrucks.map((truck) => (
+            <TruckLayer
+              key={truck.id}
+              truck={truck}
+              route={routesMap[truck.routeId]}
+              alwaysShowName={!selectedTruck}
+              isDark={isDark}
+              onSelect={focusTruck}
+            />
+          ))}
+        </AppMap>
+      </div>
 
-        <main>
-          <div className="relative h-[calc(100dvh-15rem)] min-h-[420px] w-full overflow-hidden rounded-lg border border-divider bg-muted shadow-sm lg:h-[72vh] lg:min-h-[540px]">
-            <div className="absolute inset-0">
-              <ThemedMap
-                onLoad={onMapLoad}
-                onZoomChanged={onMapZoomChanged}
-                onDragEnd={onMapDragEnd}
-                mapContainerStyle={{ width: "100%", height: "100%" }}
-                zoom={mapZoom}
-                center={center}
-                options={mapOptions}
+      <MapPanel
+        label="lista de veículos"
+        defaultExpanded={false}
+        className="lg:left-4 lg:top-4 lg:max-w-[21rem]"
+      >
+        <aside className="flex max-h-[45dvh] w-full flex-col overflow-hidden bg-popover/95 backdrop-blur lg:max-h-[calc(100dvh-6rem)] lg:rounded-lg lg:border lg:border-divider lg:shadow-lg">
+          <header className="flex flex-col gap-1 border-b border-divider px-4 py-4">
+            <Title className="text-lg sm:text-lg">Monitoramento de Rotas</Title>
+            <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                <span className="login-live absolute inline-flex h-full w-full rounded-full bg-brand-aqua" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-brand-aqua" />
+              </span>
+              {trucks.length} veiculos ativos
+            </p>
+          </header>
+
+          {trucks.length > 0 && (
+            <div className="border-b border-divider p-2">
+              <button
+                type="button"
+                aria-pressed={!selectedTruck}
+                onClick={showAllTrucks}
+                className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-semibold transition-colors ${
+                  selectedTruck
+                    ? "text-heading hover:bg-muted"
+                    : "bg-primary text-primary-foreground"
+                }`}
               >
-                {selectedTruck &&
-                  (() => {
-                    const truck = selectedTruck;
-                    const currentRoute = routesMap[truck.routeId];
-
-                    const path = currentRoute
-                      ? decodePolyline(currentRoute.polyline)
-                          .map((point) =>
-                            normalizeRoutePoint(point.lat, point.lng)
-                          )
-                          .filter(isRoutePoint)
-                      : [];
-
-                    return (
-                      <div key={truck.id}>
-                        {path.length > 1 && (
-                          <Polyline
-                            path={path}
-                            options={{
-                              strokeColor: "#00ADB4",
-                              strokeOpacity: 0.72,
-                              strokeWeight: 5,
-                              zIndex: 1
-                            }}
-                          />
-                        )}
-
-                        {currentRoute &&
-                          currentRoute.waypoints?.map(
-                            (wp: any, idx: number) => (
-                              <Marker
-                                key={`${truck.id}-wp-${idx}`}
-                                position={{ lat: wp.lat, lng: wp.lng }}
-                                icon={{
-                                  path: window.google?.maps.SymbolPath.CIRCLE,
-                                  scale: 5,
-                                  fillColor: isDark
-                                    ? brandColors.mint
-                                    : brandColors.deep,
-                                  fillOpacity: 1,
-                                  strokeWeight: 1,
-                                  strokeColor: "white"
-                                }}
-                              />
-                            )
-                          )}
-
-                        <PlaybackPosition
-                          points={truck.playback}
-                          fallback={{ lat: truck.lat, lng: truck.lng }}
-                          fallbackHeading={truck.heading}
-                        >
-                          {({ position, heading, reached }) => (
-                            <>
-                              {truck.routePath.length + reached > 0 && (
-                                <Polyline
-                                  // Só o que o caminhão já percorreu: o traço termina nele, não à frente.
-                                  path={[
-                                    ...truck.routePath,
-                                    ...truck.playback.slice(0, reached),
-                                    position
-                                  ]}
-                                  options={{
-                                    strokeColor: isDark
-                                      ? brandColors.mint
-                                      : brandColors.deep,
-                                    strokeOpacity: 0.95,
-                                    strokeWeight: 6,
-                                    zIndex: 2
-                                  }}
-                                />
-                              )}
-
-                              <OverlayViewF
-                                position={position}
-                                mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
-                                getPixelPositionOffset={(width, height) => ({
-                                  x: -(width / 2),
-                                  y: -(height / 2)
-                                })}
-                              >
-                                <button
-                                  type="button"
-                                  aria-label={`Acompanhar ${truck.vehicleName}`}
-                                  onMouseEnter={() => setHoveredTruck(truck)}
-                                  onMouseLeave={() => setHoveredTruck(null)}
-                                  onClick={() => focusTruck(truck)}
-                                  className="flex h-[54px] w-[54px] cursor-pointer items-center justify-center bg-transparent p-0"
-                                >
-                                  <img
-                                    src="/truck-3d-top.png"
-                                    alt=""
-                                    className="h-[54px] w-[54px] select-none object-contain drop-shadow-[0_4px_4px_rgba(15,23,42,0.35)] transition-transform duration-700 ease-out"
-                                    style={{
-                                      transform: `rotate(${heading}deg)`
-                                    }}
-                                  />
-                                </button>
-                              </OverlayViewF>
-
-                              {hoveredTruck?.id === truck.id && (
-                                <OverlayViewF
-                                  position={position}
-                                  mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
-                                  getPixelPositionOffset={(width, height) => ({
-                                    x: -(width / 2),
-                                    y: -height - 20
-                                  })}
-                                >
-                                  <div className="pointer-events-none flex flex-col items-center">
-                                    <div className="relative rounded-lg bg-primary px-4 py-3 shadow-xl">
-                                      <div className="flex flex-col items-center gap-1">
-                                        <span className="whitespace-nowrap text-xs font-bold text-primary-foreground">
-                                          {truck.vehicleName}
-                                        </span>
-                                        <span className="whitespace-nowrap text-[10px] font-medium text-greenAqua-200 dark:text-primary-foreground">
-                                          {truck.carPlate}
-                                        </span>
-                                      </div>
-
-                                      <div className="absolute -bottom-1 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-primary"></div>
-                                    </div>
-                                  </div>
-                                </OverlayViewF>
-                              )}
-                            </>
-                          )}
-                        </PlaybackPosition>
-                      </div>
-                    );
-                  })()}
-              </ThemedMap>
+                <Truck className="h-5 w-5 shrink-0" aria-hidden="true" />
+                Todos os caminhões
+              </button>
             </div>
+          )}
 
-            <MapPanel
-              label="lista de veículos"
-              defaultExpanded={false}
-              className="lg:left-4 lg:top-4 lg:max-w-[21rem]"
-            >
-              <aside className="flex max-h-[45dvh] w-full flex-col overflow-hidden bg-popover/95 backdrop-blur lg:max-h-[calc(72vh-2rem)] lg:rounded-lg lg:border lg:border-divider lg:shadow-lg">
-                <div className="flex items-center gap-3 border-b border-divider px-4 py-4">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md bg-accent text-heading">
-                    <Truck className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-heading">
-                      Veiculos em rota
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Selecione um veiculo para acompanhar
-                    </p>
-                  </div>
-                </div>
+          <div className="overflow-y-auto p-2">
+            {trucks.length ? (
+              trucks.map((truck) => {
+                const isSelected = truck.id === selectedTruckId;
 
-                <div className="overflow-y-auto p-2">
-                  {trucks.length ? (
-                    trucks.map((truck) => {
-                      const isSelected = truck.id === selectedTruckId;
-
-                      return (
-                        <button
-                          key={truck.id}
-                          type="button"
-                          onClick={() => focusTruck(truck)}
-                          className={`mb-1 flex w-full items-center gap-3 rounded-md px-3 py-3 text-left transition-colors last:mb-0 ${
+                return (
+                  <button
+                    key={truck.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => focusTruck(truck)}
+                    className={`mb-1 flex w-full items-center gap-3 rounded-md px-3 py-3 text-left transition-colors last:mb-0 ${
+                      isSelected
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    <span
+                      className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                        isSelected ? "bg-brand-mint" : "bg-brand-aqua"
+                      }`}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">
+                        {truck.vehicleName}
+                      </span>
+                      <span
+                        className={`block truncate text-xs ${
+                          isSelected
+                            ? "text-greenAqua-200 dark:text-primary-foreground"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {truck.carPlate}
+                      </span>
+                      {signalClock - truck.lastSeenAt > STALE_SIGNAL_MS && (
+                        <span
+                          className={`block truncate text-xs font-medium ${
                             isSelected
-                              ? "bg-primary text-primary-foreground"
-                              : "text-muted-foreground hover:bg-muted"
+                              ? "text-greenAqua-200 dark:text-primary-foreground"
+                              : "text-amber-700 dark:text-amber-300"
                           }`}
                         >
-                          <span
-                            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                              isSelected ? "bg-brand-mint" : "bg-brand-aqua"
-                            }`}
-                          />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-semibold">
-                              {truck.vehicleName}
-                            </span>
-                            <span
-                              className={`block truncate text-xs ${
-                                isSelected
-                                  ? "text-greenAqua-200 dark:text-primary-foreground"
-                                  : "text-muted-foreground"
-                              }`}
-                            >
-                              {truck.carPlate}
-                            </span>
-                            {signalClock - truck.lastSeenAt >
-                              STALE_SIGNAL_MS && (
-                              <span
-                                className={`block truncate text-xs font-medium ${
-                                  isSelected
-                                    ? "text-greenAqua-200 dark:text-primary-foreground"
-                                    : "text-amber-700 dark:text-amber-300"
-                                }`}
-                              >
-                                Sem sinal há{" "}
-                                {Math.round(
-                                  (signalClock - truck.lastSeenAt) / 1000
-                                )}{" "}
-                                s
-                              </span>
-                            )}
-                          </span>
-                          <ChevronRight
-                            className="h-4 w-4 shrink-0"
-                            aria-hidden="true"
-                          />
-                        </button>
-                      );
-                    })
-                  ) : (
-                    <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                      Nenhuma coleta ativa agora.
-                    </p>
-                  )}
-                </div>
-              </aside>
-            </MapPanel>
+                          Sem sinal há{" "}
+                          {Math.round((signalClock - truck.lastSeenAt) / 1000)}{" "}
+                          s
+                        </span>
+                      )}
+                    </span>
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                  </button>
+                );
+              })
+            ) : (
+              <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+                Nenhuma coleta ativa agora.
+              </p>
+            )}
           </div>
-        </main>
-      </div>
+        </aside>
+      </MapPanel>
     </div>
   );
 };

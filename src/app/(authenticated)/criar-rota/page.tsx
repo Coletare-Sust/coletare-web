@@ -2,17 +2,14 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Marker,
-  OverlayView,
-  OverlayViewF,
-  Polyline
-} from "@react-google-maps/api";
-import ThemedMap from "@atoms/ThemedMap/themedMap";
+import { Marker, OverlayView, OverlayViewF } from "@react-google-maps/api";
+import AppMap from "@molecules/AppMap/appMap";
+import PlannedRoute from "@molecules/AppMap/plannedRoute";
 
 import CreateRoute from "@/components/molecules/CreateRoute/createRoute";
 import MapPanel from "@/components/molecules/MapPanel/mapPanel";
 import { apiFetch } from "@/utils/apiFetch";
+import { reverseGeocode } from "@/utils/reverseGeocode";
 import { useSearchParams } from "next/navigation";
 import { WithdrawalsRequestEntity } from "@/common/entities/WithdrawalsRequest";
 import { errorToast } from "@/hooks/useAppToast";
@@ -189,23 +186,17 @@ const CriarRota = () => {
     </OverlayViewF>
   );
 
-  const getAddressFromCoordinates = (latLng: google.maps.LatLng) => {
-    const geocoder = new google.maps.Geocoder();
-    geocoder.geocode({ location: latLng }, (results, status) => {
-      if (status === google.maps.GeocoderStatus.OK) {
-        if (results) {
-          const newArray = [...adresses];
-          newArray[count - 1] = {
-            adress: results[0].formatted_address,
-            index: count - 1
-          };
-          setAdresses(newArray);
-        } else {
-          console.warn("No results found");
-        }
-      } else {
-        console.error("Geocoder failed due to: " + status);
-      }
+  const fillAddress = async (
+    index: number,
+    point: google.maps.LatLngLiteral
+  ) => {
+    const adress = await reverseGeocode(point);
+    if (!adress) return;
+
+    setAdresses((current) => {
+      const next = [...current];
+      next[index] = { adress, index };
+      return next;
     });
   };
 
@@ -223,7 +214,7 @@ const CriarRota = () => {
         lng: event.latLng!.lng()
       };
 
-      getAddressFromCoordinates(event.latLng!);
+      fillAddress(count - 1, location);
 
       const newArray = [...waypoints];
       newArray[count - 1] = location;
@@ -268,9 +259,8 @@ const CriarRota = () => {
     <div className="relative -m-4 h-[calc(100dvh-4rem)] overflow-hidden sm:-m-6">
       <div className="h-full w-full">
         <>
-          <ThemedMap
+          <AppMap
             onLoad={onMapLoad}
-            mapContainerStyle={{ width: "100%", height: "100%" }}
             center={initialCenter}
             zoom={15}
             onClick={handleMapClick}
@@ -303,17 +293,7 @@ const CriarRota = () => {
               />
             </MapPanel>
 
-            {isRouteCalculated && (
-              <Polyline
-                key={polylineEncoded ?? "calculated-route"}
-                path={decodedPath}
-                options={{
-                  strokeColor: "#00ADB4",
-                  strokeWeight: 4,
-                  strokeOpacity: 1
-                }}
-              />
-            )}
+            {isRouteCalculated && <PlannedRoute path={decodedPath} />}
 
             {!isRouteCalculated &&
               waypoints.map((waypoint, index) => (
@@ -339,7 +319,7 @@ const CriarRota = () => {
             {isRouteCalculated &&
               waypoints[waypoints.length - 1] &&
               renderEndpointLabel(waypoints[waypoints.length - 1], "Fim")}
-          </ThemedMap>
+          </AppMap>
         </>
       </div>
     </div>
