@@ -1,1 +1,1 @@
-Municípios Cadastrar Novo Cidade Piloto Login piloto@e2e.test Facilitador Email de contato Cidade Antiga Login antiga@e2e.test Facilitador Email de contato
+Municípios Cadastrar Novo Cidade Pausada Ativo Login pausada@e2e.test Facilitador Email de contato CP Cidade Piloto Ativo Login piloto@e2e.test Facilitador Email de contato CA Cidade Antiga Ativo Login antiga@e2e.test Facilitador Email de contato

@@ -1,3 +1,2 @@
 GET /auth/me 200
-GET /user/all-cities/page?page=0&size=10 200
 GET /withdrawal-request/antiga/city/count 200
