@@ -1,8 +1,8 @@
 Dashboard
 Rotas em tempo real
-Visualizar rota
-Cadastrar ecopontos
-Destinos de resíduos
-Solicitação de retirada de lixo
-Colaboradores e veículos
+Rotas
+Retiradas de lixo
 Avisos
+Ecopontos
+Destinos de resíduos
+Colaboradores e veículos

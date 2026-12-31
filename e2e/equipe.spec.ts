@@ -20,6 +20,18 @@ test("CA5.1 cidade sem liberação não vê Equipe nem Integrações", async ({
     menu(page).getByRole("link", { name: "Integrações" })
   ).toHaveCount(0);
 
+  // Os itens vêm em grupos, e um grupo sem nenhum item liberado não aparece
+  const group = (name: string) => menu(page).getByRole("list", { name });
+  await expect(group("Indicadores").getByRole("link")).toHaveText([
+    "Dashboard"
+  ]);
+  await expect(
+    group("Frota e equipe").getByRole("link", { name: /Colaboradores/ })
+  ).toBeVisible();
+  await expect(group("Logística")).toBeVisible();
+  await expect(group("Administração")).toHaveCount(0);
+  await expect(menu(page).getByText("Administração")).toHaveCount(0);
+
   await page.goto("/equipe");
   await expect(page.getByText("Acesso restrito")).toBeVisible();
 });
