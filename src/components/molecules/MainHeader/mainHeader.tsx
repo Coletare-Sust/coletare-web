@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/breadcrumb";
 
 import SidebarUser from "@molecules/SidebarUser/sidebarUser";
-import { navigationSections } from "./constants";
+import { flattenLinks, navigationSections } from "./constants";
 
 type Props = {
   /** Mostra o menu da conta no header (quando não há sidebar). */
@@ -36,7 +36,7 @@ const pagesOutsideMenu = [
 ];
 
 const allLinks = [
-  ...navigationSections.flatMap((section) => section.links),
+  ...flattenLinks(navigationSections.flatMap((section) => section.links)),
   ...pagesOutsideMenu
 ];
 

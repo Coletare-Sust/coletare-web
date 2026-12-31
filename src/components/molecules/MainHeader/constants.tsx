@@ -22,6 +22,11 @@ export type NavigationLink = {
   icon: (color?: string) => string;
   alertNumber: number;
   permissions: PermissionRule[];
+  /**
+   * Subitens. Com eles, o item só abre e fecha o grupo: a `url` não é uma tela,
+   * apenas identifica o item.
+   */
+  children?: NavigationLink[];
 };
 
 export type NavigationSection = {
@@ -100,6 +105,12 @@ export const navigationSections: NavigationSection[] = [
     ]
   }
 ];
+
+/** As telas do menu: itens sem subitens e os subitens dos demais. */
+export const flattenLinks = (links: NavigationLink[]): NavigationLink[] =>
+  links.flatMap((item) =>
+    item.children ? flattenLinks(item.children) : [item]
+  );
 
 export const colors = [
   { name: "red", hex: "#AD0000" },

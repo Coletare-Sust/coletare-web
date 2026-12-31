@@ -27,7 +27,11 @@ import {
 } from "@/common/accessControl/permissions";
 import { getRouteAccessRule } from "@/common/accessControl/routes";
 
-import { navigationSections } from "@molecules/MainHeader/constants";
+import {
+  flattenLinks,
+  navigationSections,
+  type NavigationLink
+} from "@molecules/MainHeader/constants";
 import { cn } from "@/utils";
 import {
   getWorkingCityId,
@@ -87,17 +91,21 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   );
 
   // Cada pessoa vê só o que pode acessar; um grupo sem nenhum item some junto com o título.
-  const menuSections = navigationSections
-    .map((section) => ({
-      ...section,
-      links: section.links
-        .filter((link) => canAccessAll(user, link.permissions))
-        .map((link) =>
+  const visibleLinks = (links: NavigationLink[]): NavigationLink[] =>
+    links
+      .filter((link) => canAccessAll(user, link.permissions))
+      .map((link) => ({
+        ...link,
+        alertNumber:
           link.url === "/solicitacoes-retirada" && openedSolicitationsCount > 0
-            ? { ...link, alertNumber: openedSolicitationsCount }
-            : link
-        )
-    }))
+            ? openedSolicitationsCount
+            : link.alertNumber,
+        children: link.children && visibleLinks(link.children)
+      }))
+      .filter((link) => !link.children || link.children.length > 0);
+
+  const menuSections = navigationSections
+    .map((section) => ({ ...section, links: visibleLinks(section.links) }))
     .filter((section) => section.links.length > 0);
 
   const rotasComSidebar = [
@@ -129,7 +137,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // O login e o logo levam ao dashboard; quem não o acessa começa na primeira tela que pode ver.
   const homeUrl =
     pathname === "/dashboard" && user && !canAccessCurrentRoute
-      ? menuSections[0]?.links[0].url
+      ? flattenLinks(menuSections.flatMap((section) => section.links))[0]?.url
       : undefined;
 
   useEffect(() => {
