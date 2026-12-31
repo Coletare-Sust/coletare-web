@@ -31,7 +31,7 @@ export const routeAccessRules: RouteAccessRule[] = [
     permissions: [["INTEGRATION_CLIENT_READ", "CITY_INTEGRATION_READ"]]
   },
   { path: "/municipios/cadastrar", permissions: ["CITY_CREATE"] },
-  { path: "/municipios", permissions: ["CITY_READ"] },
+  { path: "/municipios", permissions: ["CITY_CREATE"] },
   {
     path: "/permissoes",
     permissions: [

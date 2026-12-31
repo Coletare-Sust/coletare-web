@@ -348,7 +348,6 @@ export const getCityById = async (
   if (!id) return null;
   try {
     const data = await apiFetch<CityResponseDTO>(`/user/${id}/city`);
-    console.log(data);
     return mapCityResponseToEntity(data);
   } catch (error) {
     console.error(error);
@@ -454,6 +453,7 @@ export const getAllCities = async (): Promise<UserEntity[]> => {
   }
 };
 
+/** Lista da Pegasus, com o status de cada município. */
 export const getCitiesPage = async (
   page = 0,
   size = 10,
@@ -467,11 +467,11 @@ export const getCitiesPage = async (
 
     if (filters?.name?.trim()) params.set("name", filters.name.trim());
 
-    const data = await apiFetch<PageOutputDTO<CityOutputDTO>>(
-      `/user/all-cities/page?${params.toString()}`
+    const data = await apiFetch<PageOutputDTO<CityResponseDTO>>(
+      `/admin/cities/page?${params.toString()}`
     );
 
-    return { ...data, content: data.content.map(mapCityOutputToEntity) };
+    return { ...data, content: data.content.map(mapCityResponseToEntity) };
   } catch (error) {
     console.error(error);
     return null;
@@ -611,7 +611,7 @@ export const updateUser = async (
     };
   }
   if (data.color) input.color = data.color;
-  if (typeof data.status === "boolean") input.status = data.status;
+  if (data.status) input.status = data.status === "Ativo";
   await apiFetch(`/user/${id}`, {
     method: "PUT",
     body: JSON.stringify(input)
