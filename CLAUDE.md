@@ -42,7 +42,7 @@ src/store/services/        one module per backend resource; all HTTP goes throug
 src/store/providers/       Auth (session by polling /auth/me), QueryClientApp (persisted cache), Theme (light/dark)
 src/hooks/queries/         React Query hooks over the services (+ usePermissions/useUserPermissions)
 src/common/accessControl/  permissions.ts (PermissionKey type, check helpers) and routes.ts (route -> required permissions)
-src/components/            atomic design: atoms, molecules, organisms, templates (Authenticated, Administrator, FetchAuth, BlockInactiveUser)
+src/components/            atomic design: atoms, molecules, organisms, templates (Authenticated, Administrator, FetchAuth)
 src/config/api.ts          getApiUrl(): NEXT_PUBLIC_API_URL, else localhost:8080 in dev / https://api.coletapp.com in production build
 src/utils/apiFetch.ts      fetch wrapper (credentials: "include", JSON/FormData, 401 -> authorization-expired event)
 src/utils/serverSession.ts server-side helper that validates the caller against backend /auth/me (used by src/app/api/*)
