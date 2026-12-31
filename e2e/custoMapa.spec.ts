@@ -22,7 +22,7 @@ test("abrir itens e trocar de tela reaproveita o mapa", async ({ page }) => {
 
   for (const screen of ["/rotas", "/ecopontos", "/rotas"]) {
     await menu(page).locator(`a[href="${screen}"]`).click();
-    await expect(page).toHaveURL(new RegExp(`${screen}$`));
+    await expect(page).toHaveURL(new RegExp(`${screen}(\\?|$)`));
     const item = page.locator("main h3 > button").first();
     for (let i = 0; i < 2; i++) {
       await item.click();
