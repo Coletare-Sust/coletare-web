@@ -1,7 +1,8 @@
+import required from "@/common/validation/required";
 import { z } from "zod";
 
 export default z
-  .string({ required_error: "Digite um valor" })
+  .string(required("Digite um valor"))
   .refine(
     (value) => {
       return /^[0-9]+(\.[0-9]+)?$/.test(value);
